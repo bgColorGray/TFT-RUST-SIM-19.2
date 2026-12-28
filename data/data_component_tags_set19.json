@@ -1,0 +1,374 @@
+{
+ "tags": [
+  {
+   "tag": "Data.Component.HintComparisonOperatorCondition",
+   "class": "TFTHintComparisonOperatorConditionDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.FloatingLabels",
+   "class": "TFTFloatingLabelsDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Widget",
+   "class": "TFTWidgetDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ViewModelList",
+   "class": null,
+   "second": "TFTViewModelListDataComponent"
+  },
+  {
+   "tag": "Data.Component.ViewList",
+   "class": null,
+   "second": "TFTViewListDataComponent"
+  },
+  {
+   "tag": "Data.Component.RichTextCurveTable",
+   "class": "TFTRichTextCurveTableDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Unlock",
+   "class": "TFTUnlockDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitTier",
+   "class": "TFTTraitTierDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitProp",
+   "class": "TFTTraitPropDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitPrismaticQuest",
+   "class": "TFTTraitPrismaticQuestDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitPreTierDescription",
+   "class": "TFTTraitPreTierDescriptionDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitPostTierDescription",
+   "class": "TFTTraitPostTierDescriptionDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitFunctionPanel",
+   "class": "TFTTraitFunctionPanelDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitEffect",
+   "class": "TFTTraitEffectDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitDescriptionIcon",
+   "class": "TFTTraitDescriptionIconDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Trait",
+   "class": "TFTTraitDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitCustomButton",
+   "class": "TFTTraitCustomButtonDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TraitClientEditableAttribute",
+   "class": "TFTTraitClientEditableAttributeDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Tooltip",
+   "class": "TFTTooltipDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TacticianPedestalEffect",
+   "class": "TFTTacticianPedestalEffectDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TacticianScoreboardKillEffect",
+   "class": "TFTTacticianScoreboardKillEffectDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TacticianScoreboardHotStreak",
+   "class": "TFTTacticianScoreboardHotStreakDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TacticianCrowd",
+   "class": "TFTTacticianCrowdDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.StoreSectionPresentation",
+   "class": "TFTStoreSectionPresentationDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Shop",
+   "class": "TFTShopDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.SetTelemetry",
+   "class": "TFTSetTelemetryDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.SetTeamPlanner",
+   "class": "TFTSetTeamPlannerDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Phase",
+   "class": "TFTPhaseDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Adventure",
+   "class": "TFTAdventureDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ActorRole",
+   "class": "TFTActorRoleDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Reward",
+   "class": "TFTRewardDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.PassReward",
+   "class": "TFTPassRewardDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.BannerReward",
+   "class": "TFTBannerRewardDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.QuestProgress",
+   "class": "TFTQuestProgressDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.TieredPassMilestoneDetails",
+   "class": "TFTTieredPassMilestoneDetailsDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Niagara",
+   "class": "TFTNiagaraDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.MusicGenre",
+   "class": "TFTMusicGenreDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.MissionObjective",
+   "class": "TFTMissionObjectiveDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ItemTooltip",
+   "class": "TFTItemTooltipDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.RecommendedItems",
+   "class": "TFTRecommendedItemsDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ItemStatLine",
+   "class": "TFTItemStatLineDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ItemHolder",
+   "class": "TFTItemHolderDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ItemEffects",
+   "class": "TFTItemEffectsDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Drag",
+   "class": "TFTDragDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.SpatialWidget",
+   "class": "TFTSpatialWidgetDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Name",
+   "class": "TFTNameDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Illustration",
+   "class": "TFTIllustrationDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Identifier",
+   "class": "TFTIdentifierDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Icon",
+   "class": "TFTIconDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Description",
+   "class": "TFTDescriptionDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Comment",
+   "class": "TFTCommentDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ChampionPlacement",
+   "class": "TFTChampionPlacementDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.DamageTracking",
+   "class": "TFTDamageTrackingDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.CosmeticTier",
+   "class": "TFTCosmeticTierDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.CosmeticImage",
+   "class": "TFTCosmeticImageDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.CosmeticFeature",
+   "class": "TFTCosmeticFeatureDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.CombatScore",
+   "class": "TFTCombatScoreDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.HealthBar",
+   "class": "TFTHealthBarDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Character",
+   "class": "TFTCharacterDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.SpellDescription",
+   "class": "TFTSpellDescriptionDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Spell",
+   "class": "TFTSpellDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ChampionTeamPlanner",
+   "class": "TFTChampionTeamPlannerDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ChampionIcon",
+   "class": "TFTChampionIconDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ChampionHistory",
+   "class": "TFTChampionHistoryDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Catalog",
+   "class": "TFTCatalogDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.AudioEvent",
+   "class": "TFTAudioEventDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Army",
+   "class": "TFTArmyDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.ArmyActor",
+   "class": "TFTArmyActorDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Telemetry",
+   "class": "TFTTelemetryDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.MergeAttributeRules",
+   "class": "TFTMergeAttributeRulesDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.GameplayTags",
+   "class": "TFTGameplayTagsDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.CustomSpatialWidget",
+   "class": "TFTCustomSpatialWidgetDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Calc",
+   "class": "TFTCalcDataComponent",
+   "second": null
+  },
+  {
+   "tag": "Data.Component.Ability",
+   "class": "TFTAbilityDataComponent",
+   "second": null
+  }
+ ]
+}

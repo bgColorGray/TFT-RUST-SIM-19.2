@@ -1,0 +1,3160 @@
+{
+ "config": {
+  "reroll_cooldown_secs": 0.15,
+  "shop_table": "/Set_19/Shared/DataTables/DT_19_ShopTable.DT_19_ShopTable",
+  "default_filters": [
+   {
+    "class": "TFTArmyActorLevelDataTableFilter",
+    "RequiredActorLevels": [],
+    "ExcludedActorLevels": [
+     3,
+     4
+    ],
+    "TraitOverrides": [],
+    "bUseActorBaseData": true
+   },
+   {
+    "class": "TFTUnlockDataTableFilter"
+   }
+  ],
+  "luck_protection": {
+   "struct": "TFTShopWeightedLuckProtection",
+   "threshold": 2.0,
+   "tier_thresholds": {
+    "1": 2.0,
+    "2": 2.0,
+    "3": 2.0,
+    "4": 1.7999999523162842,
+    "5": 1.7999999523162842
+   },
+   "threshold_overrides": {
+    "DA_BaronNashor19_GrantAccordian": 1.100000023841858,
+    "DA_BaronNashor19_GrantBanjo": 1.100000023841858,
+    "DA_BaronNashor19_GrantDrum": 1.100000023841858,
+    "DA_BaronNashor19_GrantRiftHerald": 1.100000023841858,
+    "DA_BaronNashor19_GrantTrumpet": 1.100000023841858
+   },
+   "flat_reduction": true,
+   "appearance_reduction": 1.399999976158142,
+   "switch_on": true,
+   "threshold_setting_override": -1.0,
+   "appearance_setting_override": -1.0
+  },
+  "reroll_cost_effect": "/Set_Shared/Reroll/GE_RerollCostMod.GE_RerollCostMod_C",
+  "shop_slots": 5
+ },
+ "odds": {
+  "path": "/Set_Shared/Config/CT_ShopOdds.CT_ShopOdds",
+  "rows": {
+   "OneCostOdds": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      1.0
+     ],
+     [
+      3.0,
+      0.75
+     ],
+     [
+      4.0,
+      0.55
+     ],
+     [
+      5.0,
+      0.45
+     ],
+     [
+      6.0,
+      0.3
+     ],
+     [
+      7.0,
+      0.16
+     ],
+     [
+      8.0,
+      0.15
+     ],
+     [
+      9.0,
+      0.1
+     ],
+     [
+      10.0,
+      0.05
+     ],
+     [
+      11.0,
+      0.01
+     ]
+    ]
+   },
+   "FourCostOdds": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      5.0,
+      0.02
+     ],
+     [
+      6.0,
+      0.05
+     ],
+     [
+      7.0,
+      0.1
+     ],
+     [
+      8.0,
+      0.3
+     ],
+     [
+      9.0,
+      0.33
+     ],
+     [
+      10.0,
+      0.4
+     ],
+     [
+      11.0,
+      0.5
+     ]
+    ]
+   },
+   "TwoCostOdds": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      3.0,
+      0.25
+     ],
+     [
+      4.0,
+      0.3
+     ],
+     [
+      5.0,
+      0.33
+     ],
+     [
+      6.0,
+      0.4
+     ],
+     [
+      7.0,
+      0.3
+     ],
+     [
+      8.0,
+      0.2
+     ],
+     [
+      9.0,
+      0.17
+     ],
+     [
+      10.0,
+      0.1
+     ],
+     [
+      11.0,
+      0.02
+     ]
+    ]
+   },
+   "FiveCostOdds": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      7.0,
+      0.01
+     ],
+     [
+      8.0,
+      0.03
+     ],
+     [
+      9.0,
+      0.15
+     ],
+     [
+      10.0,
+      0.25
+     ],
+     [
+      11.0,
+      0.35
+     ]
+    ]
+   },
+   "ThreeCostOdds": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.15
+     ],
+     [
+      5.0,
+      0.2
+     ],
+     [
+      6.0,
+      0.25
+     ],
+     [
+      7.0,
+      0.43
+     ],
+     [
+      8.0,
+      0.32
+     ],
+     [
+      9.0,
+      0.25
+     ],
+     [
+      10.0,
+      0.2
+     ],
+     [
+      11.0,
+      0.12
+     ]
+    ]
+   }
+  }
+ },
+ "exp_per_level": {
+  "path": "/Set_Shared/Config/CT_ExpPerLevel.CT_ExpPerLevel",
+  "rows": {
+   "ExpBreakpoints": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      2.0
+     ],
+     [
+      3.0,
+      6.0
+     ],
+     [
+      4.0,
+      10.0
+     ],
+     [
+      5.0,
+      20.0
+     ],
+     [
+      6.0,
+      36.0
+     ],
+     [
+      7.0,
+      60.0
+     ],
+     [
+      8.0,
+      68.0
+     ],
+     [
+      10.0,
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "unit_cost": {
+  "path": "/Set_Shared/UnitLevelUp/CT_UnitCost.CT_UnitCost",
+  "rows": {
+   "OneCost": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      1.0
+     ],
+     [
+      2.0,
+      3.0
+     ],
+     [
+      3.0,
+      9.0
+     ],
+     [
+      4.0,
+      27.0
+     ]
+    ]
+   },
+   "TwoCost": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      2.0
+     ],
+     [
+      2.0,
+      5.0
+     ],
+     [
+      3.0,
+      17.0
+     ],
+     [
+      4.0,
+      53.0
+     ]
+    ]
+   },
+   "ThreeCost": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      3.0
+     ],
+     [
+      2.0,
+      8.0
+     ],
+     [
+      3.0,
+      26.0
+     ],
+     [
+      4.0,
+      80.0
+     ]
+    ]
+   },
+   "FourCost": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      4.0
+     ],
+     [
+      2.0,
+      11.0
+     ],
+     [
+      3.0,
+      35.0
+     ],
+     [
+      4.0,
+      107.0
+     ]
+    ]
+   },
+   "FiveCost": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      5.0
+     ],
+     [
+      2.0,
+      14.0
+     ],
+     [
+      3.0,
+      44.0
+     ],
+     [
+      4.0,
+      134.0
+     ]
+    ]
+   },
+   "SixCost": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      6.0
+     ],
+     [
+      2.0,
+      17.0
+     ],
+     [
+      3.0,
+      53.0
+     ],
+     [
+      4.0,
+      161.0
+     ]
+    ]
+   },
+   "SevenCost": {
+    "interp": "constant",
+    "keys": [
+     [
+      1.0,
+      7.0
+     ],
+     [
+      2.0,
+      20.0
+     ],
+     [
+      3.0,
+      62.0
+     ],
+     [
+      4.0,
+      188.0
+     ]
+    ]
+   }
+  }
+ },
+ "table": {
+  "name": "DT_19_ShopTable",
+  "path": "/Set_19/Shared/DataTables/DT_19_ShopTable.DT_19_ShopTable",
+  "filters": [],
+  "rows": [],
+  "includes": [
+   {
+    "name": "DT_19_ChampionsTable",
+    "path": "/Set_19/Shared/DataTables/DT_19_ChampionsTable.DT_19_ChampionsTable",
+    "filters": [],
+    "rows": [
+     {
+      "data": "DA_Elise19",
+      "path": "/Set_19/Champions/Elise/DA_Elise19.DA_Elise19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Gnar19",
+      "path": "/Set_19/Champions/Gnar/DA_Gnar19.DA_Gnar19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Katarina19",
+      "path": "/Set_19/Champions/Katarina/DA_Katarina19.DA_Katarina19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Kayn19",
+      "path": "/Set_19/Champions/Kayn/DA_Kayn19.DA_Kayn19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Kennen19",
+      "path": "/Set_19/Champions/Kennen/DA_Kennen19.DA_Kennen19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Kobuko19",
+      "path": "/Set_19/Champions/Kobuko/DA_Kobuko19.DA_Kobuko19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Lillia19",
+      "path": "/Set_19/Champions/Lillia/DA_Lillia19.DA_Lillia19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Neeko19",
+      "path": "/Set_19/Champions/Neeko/DA_Neeko19.DA_Neeko19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Olaf19",
+      "path": "/Set_19/Champions/Olaf/DA_Olaf19.DA_Olaf19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Sett19",
+      "path": "/Set_19/Champions/Sett/DA_Sett19.DA_Sett19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Taric19",
+      "path": "/Set_19/Champions/Taric/DA_Taric19.DA_Taric19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Varus19",
+      "path": "/Set_19/Champions/Varus/DA_Varus19.DA_Varus19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Yunara19",
+      "path": "/Set_19/Champions/Yunara/DA_Yunara19.DA_Yunara19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Ziggs19",
+      "path": "/Set_19/Champions/Ziggs/DA_Ziggs19.DA_Ziggs19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Zoe19",
+      "path": "/Set_19/Champions/Zoe/DA_Zoe19.DA_Zoe19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 1,
+      "cost": {
+       "value": 1.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Annie19",
+      "path": "/Set_19/Champions/Annie/DA_Annie19.DA_Annie19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Ashe19",
+      "path": "/Set_19/Champions/Ashe/DA_Ashe19.DA_Ashe19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Camille19",
+      "path": "/Set_19/Champions/Camille_/DA_Camille19.DA_Camille19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Ezreal19",
+      "path": "/Set_19/Champions/Ezreal/DA_Ezreal19.DA_Ezreal19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Gragas19",
+      "path": "/Set_19/Champions/Gragas/DA_Gragas19.DA_Gragas19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Illaoi19",
+      "path": "/Set_19/Champions/Illaoi/DA_Illaoi19.DA_Illaoi19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Jax19",
+      "path": "/Set_19/Champions/Jax/DA_Jax19.DA_Jax19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Karthus19",
+      "path": "/Set_19/Champions/Karthus/DA_Karthus19.DA_Karthus19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Lucian19",
+      "path": "/Set_19/Champions/Lucian/DA_Lucian19.DA_Lucian19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Lulu19",
+      "path": "/Set_19/Champions/Lulu/DA_Lulu19.DA_Lulu19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Lux19",
+      "path": "/Set_19/Champions/Lux/DA_Lux19.DA_Lux19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Nasus19",
+      "path": "/Set_19/Champions/Nasus/DA_Nasus19.DA_Nasus19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Qiyana19",
+      "path": "/Set_19/Champions/Qiyana/DA_Qiyana19.DA_Qiyana19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_RenataGlasc19",
+      "path": "/Set_19/Champions/RenataGlasc/DA_RenataGlasc19.DA_RenataGlasc19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Renekton19",
+      "path": "/Set_19/Champions/Renekton/DA_Renekton19.DA_Renekton19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Samira19",
+      "path": "/Set_19/Champions/Samira/DA_Samira19.DA_Samira19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_SeraphineIndie19",
+      "path": "/Set_19/Champions/Seraphine/DA_SeraphineIndie19.DA_SeraphineIndie19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Tristana19",
+      "path": "/Set_19/Champions/Tristana/DA_Tristana19.DA_Tristana19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 2,
+      "cost": {
+       "value": 1.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Alune19",
+      "path": "/Set_19/Champions/Alune/DA_Alune19.DA_Alune19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Amumu19",
+      "path": "/Set_19/Champions/Amumu/DA_Amumu19.DA_Amumu19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Bard19",
+      "path": "/Set_19/Champions/Bard/DA_Bard19.DA_Bard19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Braum19",
+      "path": "/Set_19/Champions/Braum/DA_Braum19.DA_Braum19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Briar19",
+      "path": "/Set_19/Champions/Briar/DA_Briar19.DA_Briar19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Ekko19",
+      "path": "/Set_19/Champions/Ekko/DA_Ekko19.DA_Ekko19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Evelynn19",
+      "path": "/Set_19/Champions/Evelynn/DA_Evelynn19.DA_Evelynn19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Galio19",
+      "path": "/Set_19/Champions/Galio/DA_Galio19.DA_Galio19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Kaisa19",
+      "path": "/Set_19/Champions/Kaisa/DA_Kaisa19.DA_Kaisa19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_KSante19",
+      "path": "/Set_19/Champions/KSante/DA_KSante19.DA_KSante19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Malzahar19",
+      "path": "/Set_19/Champions/Malzahar/DA_Malzahar19.DA_Malzahar19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Senna19",
+      "path": "/Set_19/Champions/Senna/DA_Senna19.DA_Senna19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Swain19",
+      "path": "/Set_19/Champions/Swain/DA_Swain19.DA_Swain19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Syndra19",
+      "path": "/Set_19/Champions/Syndra/DA_Syndra19.DA_Syndra19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Thresh19",
+      "path": "/Set_19/Champions/Thresh/DA_Thresh19.DA_Thresh19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Tibbers19",
+      "path": "/Set_19/Champions/Tibbers/DA_Tibbers19.DA_Tibbers19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Viego19",
+      "path": "/Set_19/Champions/Viego/DA_Viego19.DA_Viego19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Yuumi19",
+      "path": "/Set_19/Champions/Yuumi/DA_Yuumi19.DA_Yuumi19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Ahri19",
+      "path": "/Set_19/Champions/Ahri/DA_Ahri19.DA_Ahri19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Alistar19",
+      "path": "/Set_19/Champions/Alistar/DA_Alistar19.DA_Alistar19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Aurora19",
+      "path": "/Set_19/Champions/Aurora/DA_Aurora19.DA_Aurora19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Draven19",
+      "path": "/Set_19/Champions/Draven/DA_Draven19.DA_Draven19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 3,
+      "cost": {
+       "value": 1.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Garen19",
+      "path": "/Set_19/Champions/Garen/DA_Garen19.DA_Garen19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Graves19",
+      "path": "/Set_19/Champions/Graves/DA_Graves19.DA_Graves19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Jhin19",
+      "path": "/Set_19/Champions/Jhin/DA_Jhin19.DA_Jhin19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Jinx19",
+      "path": "/Set_19/Champions/Jinx/DA_Jinx19.DA_Jinx19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Kayle19",
+      "path": "/Set_19/Champions/Kayle/DA_Kayle19.DA_Kayle19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Leona19",
+      "path": "/Set_19/Champions/Leona/DA_Leona19.DA_Leona19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Locke19",
+      "path": "/Set_19/Champions/Locke/DA_Locke19.DA_Locke19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Mel19",
+      "path": "/Set_19/Champions/Mel/DA_Mel19.DA_Mel19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Shyvana19",
+      "path": "/Set_19/Champions/Shyvana/DA_Shyvana19.DA_Shyvana19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Vayne19",
+      "path": "/Set_19/Champions/Vayne/DA_Vayne19.DA_Vayne19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Wukong19",
+      "path": "/Set_19/Champions/Wukong/DA_Wukong19.DA_Wukong19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Xayah19",
+      "path": "/Set_19/Champions/Xayah/DA_Xayah19.DA_Xayah19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Yasuo19",
+      "path": "/Set_19/Champions/Yasuo/DA_Yasuo19.DA_Yasuo19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Yone19",
+      "path": "/Set_19/Champions/Yone/DA_Yone19.DA_Yone19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Yorick19",
+      "path": "/Set_19/Champions/Yorick/DA_Yorick19.DA_Yorick19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Zac19",
+      "path": "/Set_19/Champions/Zac/DA_Zac19.DA_Zac19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 4,
+      "cost": {
+       "value": 1.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_AkaliKDA19",
+      "path": "/Set_19/Champions/Akali_KDA/DA_AkaliKDA19.DA_AkaliKDA19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Akali_TrueDamage19",
+      "path": "/Set_19/Champions/Akali_TrueDamage/DA_Akali_TrueDamage19.DA_Akali_TrueDamage19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19",
+      "path": "/Set_19/Champions/BaronNashor/BaronNashor/DA_BaronNashor19.DA_BaronNashor19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "SevenCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Aphelios19",
+      "path": "/Set_19/Champions/Aphelios/DA_Aphelios19.DA_Aphelios19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_DrMundo19",
+      "path": "/Set_19/Champions/DrMundo/DA_DrMundo19.DA_DrMundo19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Gwen19",
+      "path": "/Set_19/Champions/Gwen/DA_Gwen19.DA_Gwen19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Janna19",
+      "path": "/Set_19/Champions/Janna/DA_Janna19.DA_Janna19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_MissFortune19",
+      "path": "/Set_19/Champions/MissFortune/DA_MissFortune19.DA_MissFortune19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Mordekaiser19",
+      "path": "/Set_19/Champions/Mordekaiser/DA_Mordekaiser19.DA_Mordekaiser19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Nidalee19",
+      "path": "/Set_19/Champions/Nidalee/DA_Nidalee19.DA_Nidalee19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Nunu19",
+      "path": "/Set_19/Champions/Nunu/DA_Nunu19.DA_Nunu19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Pyke19",
+      "path": "/Set_19/Champions/Pyke/DA_Pyke19.DA_Pyke19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Rell19",
+      "path": "/Set_19/Champions/Rell/DA_Rell19.DA_Rell19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Sona19",
+      "path": "/Set_19/Champions/Sona/Champion/DA_Sona19.DA_Sona19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "SevenCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Smeech19",
+      "path": "/Set_19/Champions/Smeech/DA_Smeech19.DA_Smeech19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "SevenCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Taliyah19",
+      "path": "/Set_19/Champions/Taliyah/DA_Taliyah19.DA_Taliyah19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Teemo19",
+      "path": "/Set_19/Champions/Teemo/Champion/DA_Teemo19.DA_Teemo19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_TwistedFate19",
+      "path": "/Set_19/Champions/Twisted_Fate/DA_TwistedFate19.DA_TwistedFate19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Vi19",
+      "path": "/Set_19/Champions/Vi/DA_Vi19.DA_Vi19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Vladimir19",
+      "path": "/Set_19/Champions/Vladimir/DA_Vladimir19.DA_Vladimir19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Zeri19",
+      "path": "/Set_19/Champions/Zeri/DA_Zeri19.DA_Zeri19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_LeeSin19",
+      "path": "/Set_19/Champions/LeeSin/DA_LeeSin19.DA_LeeSin19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_Rakan19",
+      "path": "/Set_19/Champions/Rakan/DA_Rakan19.DA_Rakan19",
+      "class": "TFTChampionData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "TFTUnlockDataTableFilter"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false,
+       "modifiers": [
+        "TFTUnlockSkipUnlockWeightModifier",
+        "TFTUnlockNoncontestedOddsWeightModifier"
+       ]
+      },
+      "copies_to_star_up": 3,
+      "tier": 5,
+      "cost": {
+       "value": 1.0,
+       "curve": "SevenCost",
+       "currency": "None.Gold"
+      }
+     }
+    ],
+    "includes": [
+     {
+      "name": "DA_19_NoShopChampions",
+      "path": "/Set_19/Shared/DataTables/DA_19_NoShopChampions.DA_19_NoShopChampions",
+      "filters": [
+       {
+        "class": "TFTRegisteredChampionDataFilter"
+       }
+      ],
+      "rows": [],
+      "includes": []
+     }
+    ]
+   },
+   {
+    "name": "DT_19_BaronTable",
+    "path": "/Set_19/Shared/DataTables/DT_19_BaronTable.DT_19_BaronTable",
+    "filters": [],
+    "rows": [
+     {
+      "data": "DA_BaronNashor19_GrantDrum",
+      "path": "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_GrantDrum.DA_BaronNashor19_GrantDrum",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "DF_BaronNashor19_EnsembleFilter_C",
+        "Champ Data Asset": "DA_BaronNashor19_Drum",
+        "ChampDataTagMap": "<MapProperty>"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 30.0,
+       "bDisabled": false
+      },
+      "tier": 1,
+      "cost": {
+       "value": 0.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_GrantAccordian",
+      "path": "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_GrantAccordian.DA_BaronNashor19_GrantAccordian",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "DF_BaronNashor19_EnsembleFilter_C",
+        "Champ Data Asset": "DA_BaronNashor19_Accordian",
+        "ChampDataTagMap": "<MapProperty>"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 25.0,
+       "bDisabled": false
+      },
+      "tier": 2,
+      "cost": {
+       "value": 0.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_GrantBanjo",
+      "path": "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_GrantBanjo.DA_BaronNashor19_GrantBanjo",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "DF_BaronNashor19_EnsembleFilter_C",
+        "Champ Data Asset": "DA_BaronNashor19_Banjo",
+        "ChampDataTagMap": "<MapProperty>"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 18.0,
+       "bDisabled": false
+      },
+      "tier": 3,
+      "cost": {
+       "value": 0.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_GrantTrumpet",
+      "path": "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_GrantTrumpet.DA_BaronNashor19_GrantTrumpet",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "DF_BaronNashor19_EnsembleFilter_C",
+        "Champ Data Asset": "DA_BaronNashor19_Trumpet",
+        "ChampDataTagMap": "<MapProperty>"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 10.0,
+       "bDisabled": false
+      },
+      "tier": 4,
+      "cost": {
+       "value": 0.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_GrantRiftHerald",
+      "path": "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_GrantRiftHerald.DA_BaronNashor19_GrantRiftHerald",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [
+       {
+        "class": "DF_BaronNashor19_EnsembleFilter_C",
+        "Champ Data Asset": "DA_BaronNashor19_RiftHerald",
+        "ChampDataTagMap": "<MapProperty>"
+       }
+      ],
+      "weight": {
+       "class": "TFTShopPoolTableWeightCalculation",
+       "StartingPoolCount": 9.0,
+       "bDisabled": false
+      },
+      "tier": 5,
+      "cost": {
+       "value": 0.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_3Star5Cost_GrantDrum",
+      "path": "/Set_19/Champions/BaronNashor/BaronNashor/3Star5Cost/InstrumentCharms/DA_BaronNashor19_3Star5Cost_GrantDrum.DA_BaronNashor19_3Star5Cost_GrantDrum",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTDefaultWeightCalculation",
+       "Weight": 0.0
+      },
+      "tier": 1,
+      "cost": {
+       "value": 0.0,
+       "curve": "OneCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_3Star5Cost_GrantAccordion",
+      "path": "/Set_19/Champions/BaronNashor/BaronNashor/3Star5Cost/InstrumentCharms/DA_BaronNashor19_3Star5Cost_GrantAccordion.DA_BaronNashor19_3Star5Cost_GrantAccordion",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTDefaultWeightCalculation",
+       "Weight": 0.0
+      },
+      "tier": 2,
+      "cost": {
+       "value": 0.0,
+       "curve": "TwoCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_3Star5Cost_GrantBanjo",
+      "path": "/Set_19/Champions/BaronNashor/BaronNashor/3Star5Cost/InstrumentCharms/DA_BaronNashor19_3Star5Cost_GrantBanjo.DA_BaronNashor19_3Star5Cost_GrantBanjo",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTDefaultWeightCalculation",
+       "Weight": 0.0
+      },
+      "tier": 3,
+      "cost": {
+       "value": 0.0,
+       "curve": "ThreeCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_3Star5Cost_GrantTrumpet",
+      "path": "/Set_19/Champions/BaronNashor/BaronNashor/3Star5Cost/InstrumentCharms/DA_BaronNashor19_3Star5Cost_GrantTrumpet.DA_BaronNashor19_3Star5Cost_GrantTrumpet",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTDefaultWeightCalculation",
+       "Weight": 0.0
+      },
+      "tier": 4,
+      "cost": {
+       "value": 0.0,
+       "curve": "FourCost",
+       "currency": "None.Gold"
+      }
+     },
+     {
+      "data": "DA_BaronNashor19_3Star5Cost_GrantRiftHerald",
+      "path": "/Set_19/Champions/BaronNashor/BaronNashor/3Star5Cost/InstrumentCharms/DA_BaronNashor19_3Star5Cost_GrantRiftHerald.DA_BaronNashor19_3Star5Cost_GrantRiftHerald",
+      "class": "TFTCharmData",
+      "pick_count": 1,
+      "pick_strategy": 0,
+      "table_pick_count": 1,
+      "filters": [],
+      "weight": {
+       "class": "TFTDefaultWeightCalculation",
+       "Weight": 0.0
+      },
+      "tier": 5,
+      "cost": {
+       "value": 0.0,
+       "curve": "FiveCost",
+       "currency": "None.Gold"
+      }
+     }
+    ],
+    "includes": []
+   }
+  ]
+ },
+ "army": {
+  "bench_capacity": 9,
+  "board_capacity": 28,
+  "merged_champion_destroy_delay_secs": 1.0,
+  "star_level_max_seen_on_units": [
+   4
+  ]
+ },
+ "observed_army_attributes": {
+  "Health": {
+   "base": 100.0,
+   "current": 100.0
+  },
+  "HealthMax": {
+   "base": 100.0,
+   "current": 100.0
+  },
+  "HealthMin": {
+   "base": -1000.0,
+   "current": -1000.0
+  },
+  "WinStreak": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "LossStreak": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "Exp": {
+   "base": 2.0,
+   "current": 2.0
+  },
+  "ExpPerLevelMin": {
+   "base": 2.0,
+   "current": 2.0
+  },
+  "ExpPerLevel": {
+   "base": 0.0,
+   "current": 6.0
+  },
+  "RerollCost": {
+   "base": 2.0,
+   "current": 2.0
+  },
+  "ShopSellCostMultiplier": {
+   "base": 1.0,
+   "current": 1.0
+  },
+  "ExpCost": {
+   "base": 4.0,
+   "current": 4.0
+  },
+  "ExpPerPurchase": {
+   "base": 4.0,
+   "current": 4.0
+  },
+  "ExpPerRound": {
+   "base": 2.0,
+   "current": 2.0
+  },
+  "ExpPurchaseAckSeq": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "OneCostShopOddsWeight": {
+   "base": 0.0,
+   "current": 0.75
+  },
+  "TwoCostShopOddsWeight": {
+   "base": 0.0,
+   "current": 0.25
+  },
+  "ThreeCostShopOddsWeight": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "FourCostShopOddsWeight": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "FiveCostShopOddsWeight": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "MaxTeamSizeBonus": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "MinimumTeamSize": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "Gold": {
+   "base": 6.0,
+   "current": 6.0
+  },
+  "MinGoldSpendPrevention": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "TotalPossibleIncome": {
+   "base": 5.0,
+   "current": 5.0
+  },
+  "Interest": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "InterestThreshold": {
+   "base": 10.0,
+   "current": 10.0
+  },
+  "PassiveIncome": {
+   "base": 0.0,
+   "current": 3.0
+  },
+  "NextRoundPassiveIncome": {
+   "base": 0.0,
+   "current": 4.0
+  },
+  "StreakIncome": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "GoldPerPVPWin": {
+   "base": 1.0,
+   "current": 1.0
+  },
+  "MaxInterest": {
+   "base": 5.0,
+   "current": 5.0
+  },
+  "TotalInterestEarned": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "AlternateArmyResource": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "AlternateArmyResourceMax": {
+   "base": 5.0,
+   "current": 5.0
+  },
+  "Stack": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "Stack2": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "DamageDealtThisCombat": {
+   "base": 1122.218262,
+   "current": 1122.218262
+  },
+  "DamageTakenThisCombat": {
+   "base": 321.471588,
+   "current": 321.471588
+  },
+  "HealthHealedThisCombat": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "ShieldGainedThisCombat": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "IncomingDamage": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "OutgoingDamage": {
+   "base": 0.0,
+   "current": 0.0
+  },
+  "LevelMax": {
+   "base": 10.0,
+   "current": 10.0
+  },
+  "Level": {
+   "base": 3.0,
+   "current": 3.0
+  }
+ },
+ "unlock_config": {
+  "object": "/Set_19/Config/BP_Config_Unlocks19.Default__BP_Config_Unlocks19_C",
+  "SkipWeightConfig": {
+   "WeightMultiplierFloor": 0.20000000298023224,
+   "BaseWeightMultiplier": 0.699999988079071,
+   "WeightMultiplierDecayPerSkip": 0.20000000298023224
+  },
+  "ThreeStarWeightReduction": {
+   "MinTier": 4,
+   "PlayerUnlockedToWeightReduction": [
+    [
+     1,
+     {
+      "MaxUnitsLeftInPoolBeforeReduction": 7,
+      "ReductionPerUnit": 0.15000000596046448,
+      "MinReduction": 0.30000001192092896
+     }
+    ],
+    [
+     2,
+     {
+      "MaxUnitsLeftInPoolBeforeReduction": 5,
+      "ReductionPerUnit": 0.20000000298023224,
+      "MinReduction": 0.30000001192092896
+     }
+    ],
+    [
+     3,
+     {
+      "MaxUnitsLeftInPoolBeforeReduction": 4,
+      "ReductionPerUnit": 0.8999999761581421,
+      "MinReduction": 0.6000000238418579
+     }
+    ]
+   ]
+  }
+ }
+}

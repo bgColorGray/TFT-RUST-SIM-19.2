@@ -1,0 +1,255 @@
+{
+ "tier_distribution": {
+  "path": "/Augment_Shared/_Distribution/DT__AugmentTierDistribution.DT__AugmentTierDistribution",
+  "struct": "TFTAugmentTierDistributionRow",
+  "rows": [
+   {
+    "name": "NewRow",
+    "tiers": [
+     "Augment.Tier.Silver",
+     "Augment.Tier.Silver",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 5
+   },
+   {
+    "name": "NewRow_0",
+    "tiers": [
+     "Augment.Tier.Silver",
+     "Augment.Tier.Silver",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 5
+   },
+   {
+    "name": "NewRow_1",
+    "tiers": [
+     "Augment.Tier.Silver",
+     "Augment.Tier.Gold",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 12
+   },
+   {
+    "name": "NewRow_2",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Silver",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 18
+   },
+   {
+    "name": "NewRow_3",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Gold",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 12
+   },
+   {
+    "name": "NewRow_4",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Silver",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 2
+   },
+   {
+    "name": "NewRow_5",
+    "tiers": [
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Silver",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 4
+   },
+   {
+    "name": "NewRow_6",
+    "tiers": [
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 1
+   },
+   {
+    "name": "NewRow_7",
+    "tiers": [
+     "Augment.Tier.Silver",
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Silver"
+    ],
+    "weight": 0
+   },
+   {
+    "name": "NewRow_8",
+    "tiers": [
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Gold",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 2
+   },
+   {
+    "name": "NewRow_9",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Silver",
+     "Augment.Tier.Silver"
+    ],
+    "weight": 0
+   },
+   {
+    "name": "NewRow_10",
+    "tiers": [
+     "Augment.Tier.Silver",
+     "Augment.Tier.Gold",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 5
+   },
+   {
+    "name": "NewRow_11",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Gold",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 22
+   },
+   {
+    "name": "NewRow_12",
+    "tiers": [
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Silver",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 1
+   },
+   {
+    "name": "NewRow_13",
+    "tiers": [
+     "Augment.Tier.Silver",
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 1
+   },
+   {
+    "name": "NewRow_14",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 10
+   },
+   {
+    "name": "NewRow_15",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 1
+   },
+   {
+    "name": "NewRow_16",
+    "tiers": [
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Gold",
+     "Augment.Tier.Prismatic"
+    ],
+    "weight": 1
+   },
+   {
+    "name": "NewRow_17",
+    "tiers": [
+     "Augment.Tier.Gold",
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Silver"
+    ],
+    "weight": 6
+   },
+   {
+    "name": "NewRow_18",
+    "tiers": [
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Prismatic",
+     "Augment.Tier.Gold"
+    ],
+    "weight": 1
+   }
+  ]
+ },
+ "category_limits": {
+  "path": "/Augment_Shared/_Distribution/DT__AugmentCategoryLimit.DT__AugmentCategoryLimit",
+  "struct": "TFTAugmentCategoryLimitRow",
+  "curve_table": "/Augment_Shared/_Distribution/CT__AugmentCategoryLimit.CT__AugmentCategoryLimit",
+  "rows": [
+   {
+    "name": "Trait",
+    "tag": "Augment.Category.Trait",
+    "curve_row": "Trait"
+   },
+   {
+    "name": "Hero",
+    "tag": "Augment.Category.Hero",
+    "curve_row": "Hero"
+   },
+   {
+    "name": "Econ",
+    "tag": "Augment.Category.Economic",
+    "curve_row": "Econ"
+   },
+   {
+    "name": "GrantsItems",
+    "tag": "Augment.Category.GrantsItems",
+    "curve_row": "GrantsItems"
+   },
+   {
+    "name": "GrantsEmblem",
+    "tag": "Augment.Category.GrantsEmblem",
+    "curve_row": "GrantsEmblem"
+   },
+   {
+    "name": "Burn",
+    "tag": "Augment.Category.Burn",
+    "curve_row": "Burn"
+   },
+   {
+    "name": "Shred",
+    "tag": "Augment.Category.Shred",
+    "curve_row": "Shred"
+   },
+   {
+    "name": "Sunder",
+    "tag": "Augment.Category.Sunder",
+    "curve_row": "Sunder"
+   },
+   {
+    "name": "NoLowHealth",
+    "tag": "Augment.Category.NoLowHealth",
+    "curve_row": "NoLowHealth"
+   },
+   {
+    "name": "Reroll",
+    "tag": "Augment.Category.Reroll",
+    "curve_row": "Reroll"
+   },
+   {
+    "name": "Complex",
+    "tag": "Augment.Complexity.Complex",
+    "curve_row": "Complex"
+   },
+   {
+    "name": "UniqueItem",
+    "tag": "Augment.Category.GrantsItems.UniqueItem",
+    "curve_row": "UniqueItem"
+   }
+  ]
+ }
+}

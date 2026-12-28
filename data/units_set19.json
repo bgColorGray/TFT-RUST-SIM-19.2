@@ -1,0 +1,4201 @@
+{
+ "classes": {
+  "TFTChampionData": 151,
+  "TFTCharacterData": 12,
+  "TFTMinionData": 11
+ },
+ "projectiles": {
+  "DA_Mel19_AutoAttackProjectile": {
+   "MoveSpeed": 1600.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Alune19_AutoAttackProjectile": {
+   "MoveSpeed": 1750.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Zeri19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Mel19_SpellMissile": {
+   "MoveSpeed": null,
+   "movement_class": null
+  },
+  "DA_Swain19_AutoAttackProjectile": {
+   "MoveSpeed": 1800.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Graves19_AutoAttackProjectile": {
+   "MoveSpeed": 3000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Karthus19_AutoAttackProjectile": {
+   "MoveSpeed": 1200.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Yuumi19_AutoAttackProjectile": {
+   "MoveSpeed": 1500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_TwistedFate19_AutoAttackProjectile": {
+   "MoveSpeed": 1500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Pentakill19_Maiden_AutoAttackProjectile": {
+   "MoveSpeed": 1200.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Ahri19_AutoAttackProjectile": {
+   "MoveSpeed": 1750.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Kaisa19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Janna19_AutoAttackProjectile": {
+   "MoveSpeed": 1600.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_BaronNashor19_Instrument_AutoAttackProjectile": {
+   "MoveSpeed": 1000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Ashe19_AutoAttackProjectile": {
+   "MoveSpeed": 2500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Malzahar19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Jhin19_AutoAttackProjectile": {
+   "MoveSpeed": 2600.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_BaronNashor19_AutoAttackProjectile": {
+   "MoveSpeed": 1300.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Bard19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Annie19_AutoAttackProjectile": {
+   "MoveSpeed": 1200.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Aphelios19_AutoAttackProjectileCalibrum": {
+   "MoveSpeed": 3000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Varus19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Draven19_AutoAttackProjectile": {
+   "MoveSpeed": 1600.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_19_Kennen_AutoAttackProjectile": {
+   "MoveSpeed": 1700.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Ezreal19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Lucian19_AutoAttackProjectile": {
+   "MoveSpeed": 2800.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Zoe19_AutoAttackProjectile": {
+   "MoveSpeed": 1900.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Yunara19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Kayle19_AutoAttackProjectile": {
+   "MoveSpeed": 2250.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Jinx19_AutoAttackProjectile": {
+   "MoveSpeed": 2750.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Senna19_AutoAttackProjectile": {
+   "MoveSpeed": 4000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Lux19_AutoAttackProjectile": {
+   "MoveSpeed": 1600.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Syndra19_AutoAttackProjectile": {
+   "MoveSpeed": 1800.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_RenataGlasc19_AutoAttackProjectile": {
+   "MoveSpeed": 1800.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Gnar19_AutoAttackProjectile": {
+   "MoveSpeed": 1500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Nidalee19_AutoAttackProjectile": {
+   "MoveSpeed": 2500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Aurora19_AutoAttackProjectile": {
+   "MoveSpeed": 1750.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Ziggs19_AutoAttackProjectile": {
+   "MoveSpeed": 1500.0,
+   "movement_class": "TFTFixedSpeedWithHeightMovement"
+  },
+  "DA_Teemo19_AutoAttackProjectile": {
+   "MoveSpeed": 1300.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "TFTCutsceneMissileProjectileData": {
+   "MoveSpeed": null,
+   "movement_class": null
+  },
+  "DA_Lulu19_AutoAttackProjectile": {
+   "MoveSpeed": 1450.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Samira19_AutoAttackProjectile": {
+   "MoveSpeed": 2800.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Seraphine19_AutoAttackProjectile": {
+   "MoveSpeed": 1300.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Olaf19_EmpoweredProjectile_HeroAugment": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedWithHeightMovement"
+  },
+  "DA_Neeko19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Vayne19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Olaf19_AutoAttackProjectileR_HeroAugment": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Olaf19_AutoAttackProjectileL_HeroAugment": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Vladimir19_AutoAttackProjectile": {
+   "MoveSpeed": 1600.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Taliyah19_AutoAttackProjectile": {
+   "MoveSpeed": 1500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_HealingOrbs_Projectile": {
+   "MoveSpeed": null,
+   "movement_class": "TFTAcceleratingMovement"
+  },
+  "DA_Tristana19_AutoAttackProjectile": {
+   "MoveSpeed": 2250.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_MissFortune19_PinballProjectileThird": {
+   "MoveSpeed": 1500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Xayah19_AutoAttackProjectile": {
+   "MoveSpeed": 2500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_MissFortune19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_MissFortune19_PinballProjectileFirst": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_MissFortune19_PinballProjectileSecond": {
+   "MoveSpeed": 1500.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Xayah19_SpellMissile": {
+   "MoveSpeed": null,
+   "movement_class": null
+  },
+  "DA_Minion_Dragon19_AutoAttackProjectile": {
+   "MoveSpeed": 1000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Minion_ElderDragon19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Minion_Ranged19_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Minion_Raptor19_AutoAttackProjectile": {
+   "MoveSpeed": 2600.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  },
+  "DA_Minion_Ranged_AutoAttackProjectile": {
+   "MoveSpeed": 2000.0,
+   "movement_class": "TFTFixedSpeedMovement"
+  }
+ },
+ "roles": {
+  "DA_MysticalInstrumentRole": {
+   "object": "/Set_19/Champions/BaronNashor/DA_MysticalInstrumentRole.DA_MysticalInstrumentRole",
+   "tags": [],
+   "resource": "None",
+   "modifiers": []
+  },
+  "DA_Role_MagicFighter": {
+   "object": "/Item_Shared/Role/Fighter/DA_Role_MagicFighter.DA_Role_MagicFighter",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Fighter"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "AttackSpeed",
+     "op": "MultiplyAdditive",
+     "magnitude": "CustomCalculationClass",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterAttackSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        1.0499999523162842
+       ],
+       [
+        3.0,
+        1.100000023841858
+       ],
+       [
+        4.0,
+        1.2000000476837158
+       ],
+       [
+        5.0,
+        1.2999999523162842
+       ],
+       [
+        10.0,
+        1.2999999523162842
+       ]
+      ]
+     },
+     "by": "TFTStageMagnitude"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "MovementSpeed",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterMovementSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        200.0
+       ],
+       [
+        10.0,
+        200.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_HybridFighter": {
+   "object": "/Item_Shared/Role/Fighter/DA_Role_HybridFighter.DA_Role_HybridFighter",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Fighter"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "AttackSpeed",
+     "op": "MultiplyAdditive",
+     "magnitude": "CustomCalculationClass",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterAttackSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        1.0499999523162842
+       ],
+       [
+        3.0,
+        1.100000023841858
+       ],
+       [
+        4.0,
+        1.2000000476837158
+       ],
+       [
+        5.0,
+        1.2999999523162842
+       ],
+       [
+        10.0,
+        1.2999999523162842
+       ]
+      ]
+     },
+     "by": "TFTStageMagnitude"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "MovementSpeed",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterMovementSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        200.0
+       ],
+       [
+        10.0,
+        200.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackFighter": {
+   "object": "/Item_Shared/Role/Fighter/DA_Role_AttackFighter.DA_Role_AttackFighter",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Fighter"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "AttackSpeed",
+     "op": "MultiplyAdditive",
+     "magnitude": "CustomCalculationClass",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterAttackSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        1.0499999523162842
+       ],
+       [
+        3.0,
+        1.100000023841858
+       ],
+       [
+        4.0,
+        1.2000000476837158
+       ],
+       [
+        5.0,
+        1.2999999523162842
+       ],
+       [
+        10.0,
+        1.2999999523162842
+       ]
+      ]
+     },
+     "by": "TFTStageMagnitude"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "MovementSpeed",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterMovementSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        200.0
+       ],
+       [
+        10.0,
+        200.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Fighter_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_HybridCaster": {
+   "object": "/Item_Shared/Role/Caster/DA_Role_HybridCaster.DA_Role_HybridCaster",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Caster"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "CasterManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        7.0
+       ],
+       [
+        10.0,
+        7.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaPerSecond",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "CasterManaPerSecond",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        2.0
+       ],
+       [
+        10.0,
+        2.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackCaster": {
+   "object": "/Item_Shared/Role/Caster/DA_Role_AttackCaster.DA_Role_AttackCaster",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Caster"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "CasterManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        7.0
+       ],
+       [
+        10.0,
+        7.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaPerSecond",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "CasterManaPerSecond",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        2.0
+       ],
+       [
+        10.0,
+        2.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_MagicCaster": {
+   "object": "/Item_Shared/Role/Caster/DA_Role_MagicCaster.DA_Role_MagicCaster",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Caster"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "CasterManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        7.0
+       ],
+       [
+        10.0,
+        7.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaPerSecond",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "CasterManaPerSecond",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        2.0
+       ],
+       [
+        10.0,
+        2.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Caster_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_MagicMarksman": {
+   "object": "/Item_Shared/Role/Marksman/DA_Role_MagicMarksman.DA_Role_MagicMarksman",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Marksman"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Marksman_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "MarksmanManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Marksman_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_MagicTank_Manaless": {
+   "object": "/Item_Shared/Role/Specialist/Manaless/DA_Role_MagicTank_Manaless.DA_Role_MagicTank_Manaless",
+   "tags": [
+    "#Role.Manaless",
+    "#Role.Tank",
+    "#Role.Magic"
+   ],
+   "resource": "Mana.ResourceType.None",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Tank_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackTank_Manaless": {
+   "object": "/Item_Shared/Role/Specialist/Manaless/DA_Role_AttackTank_Manaless.DA_Role_AttackTank_Manaless",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Manaless",
+    "#Role.Tank"
+   ],
+   "resource": "Mana.ResourceType.None",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Tank_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackSpecialist_Time": {
+   "object": "/Item_Shared/Role/Specialist/Time/DA_Role_AttackSpecialist_Time.DA_Role_AttackSpecialist_Time",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Time",
+   "modifiers": []
+  },
+  "DA_Role_MagicSpecialist": {
+   "object": "/Item_Shared/Role/Specialist/DA_Role_MagicSpecialist.DA_Role_MagicSpecialist",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": []
+  },
+  "DA_Role_MagicTank": {
+   "object": "/Item_Shared/Role/Tank/DA_Role_MagicTank.DA_Role_MagicTank",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Tank"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Tank_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "TankManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        5.0
+       ],
+       [
+        10.0,
+        5.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Tank_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Tank_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackTank": {
+   "object": "/Item_Shared/Role/Tank/DA_Role_AttackTank.DA_Role_AttackTank",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Tank"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Tank_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "TankManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        5.0
+       ],
+       [
+        10.0,
+        5.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Tank_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Tank_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_HybridTank": {
+   "object": "/Item_Shared/Role/Tank/DA_Role_HybridTank.DA_Role_HybridTank",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Tank"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Tank_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "TankManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        5.0
+       ],
+       [
+        10.0,
+        5.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Tank_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Tank_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackSpecialist": {
+   "object": "/Item_Shared/Role/Specialist/DA_Role_AttackSpecialist.DA_Role_AttackSpecialist",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": []
+  },
+  "DA_Role_HybridSpecialist": {
+   "object": "/Item_Shared/Role/Specialist/DA_Role_HybridSpecialist.DA_Role_HybridSpecialist",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": []
+  },
+  "DA_Role_HybridMarksman": {
+   "object": "/Item_Shared/Role/Marksman/DA_Role_HybridMarksman.DA_Role_HybridMarksman",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Marksman"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Marksman_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "MarksmanManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Marksman_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackMarksman": {
+   "object": "/Item_Shared/Role/Marksman/DA_Role_AttackMarksman.DA_Role_AttackMarksman",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Marksman"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Marksman_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "MarksmanManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Marksman_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackAssassin": {
+   "object": "/Item_Shared/Role/Assassin/DA_Role_AttackAssassin.DA_Role_AttackAssassin",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Assassin"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "AssassinManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "MovementSpeed",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterMovementSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        200.0
+       ],
+       [
+        10.0,
+        200.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": -10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_HybridAssassin": {
+   "object": "/Item_Shared/Role/Assassin/DA_Role_HybridAssassin.DA_Role_HybridAssassin",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Assassin"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "AssassinManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "MovementSpeed",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterMovementSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        200.0
+       ],
+       [
+        10.0,
+        200.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": -10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_MagicAssassin": {
+   "object": "/Item_Shared/Role/Assassin/DA_Role_MagicAssassin.DA_Role_MagicAssassin",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Assassin"
+   ],
+   "resource": "Mana.ResourceType.Mana",
+   "modifiers": [
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "ManaPerAttack",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "AssassinManaPerAttack",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        10.0
+       ],
+       [
+        10.0,
+        10.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "ManaMax",
+     "op": "Maximum",
+     "magnitude": "ScalableFloat",
+     "value": 10.0,
+     "curve": null,
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Stats_C",
+     "attribute": "MovementSpeed",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": 1.0,
+     "curve": {
+      "table": "CT_Role_Stats",
+      "row": "FighterMovementSpeed",
+      "interp": "constant",
+      "keys": [
+       [
+        1.0,
+        200.0
+       ],
+       [
+        10.0,
+        200.0
+       ]
+      ]
+     },
+     "by": "level"
+    },
+    {
+     "effect": "GE_Role_Assassin_Threat_C",
+     "attribute": "Threat",
+     "op": "AddBase",
+     "magnitude": "ScalableFloat",
+     "value": -10.0,
+     "curve": null,
+     "by": "level"
+    }
+   ]
+  },
+  "DA_Role_AttackSpecialist_Ammo": {
+   "object": "/Item_Shared/Role/Specialist/Ammo/DA_Role_AttackSpecialist_Ammo.DA_Role_AttackSpecialist_Ammo",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Ammo",
+   "modifiers": []
+  },
+  "DA_Role_AttackSpecialist_Rage": {
+   "object": "/Item_Shared/Role/Specialist/Rage/DA_Role_AttackSpecialist_Rage.DA_Role_AttackSpecialist_Rage",
+   "tags": [
+    "#Role.Attack",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Rage",
+   "modifiers": []
+  },
+  "DA_Role_HybridSpecialist_Ammo": {
+   "object": "/Item_Shared/Role/Specialist/Ammo/DA_Role_HybridSpecialist_Ammo.DA_Role_HybridSpecialist_Ammo",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Ammo",
+   "modifiers": []
+  },
+  "DA_Role_MagicSpecialist_Ammo": {
+   "object": "/Item_Shared/Role/Specialist/Ammo/DA_Role_MagicSpecialist_Ammo.DA_Role_MagicSpecialist_Ammo",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Ammo",
+   "modifiers": []
+  },
+  "DA_Role_HybridSpecialist_Time": {
+   "object": "/Item_Shared/Role/Specialist/Time/DA_Role_HybridSpecialist_Time.DA_Role_HybridSpecialist_Time",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Time",
+   "modifiers": []
+  },
+  "DA_Role_MagicSpecialist_Time": {
+   "object": "/Item_Shared/Role/Specialist/Time/DA_Role_MagicSpecialist_Time.DA_Role_MagicSpecialist_Time",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Time",
+   "modifiers": []
+  },
+  "DA_Role_HybridSpecialist_Rage": {
+   "object": "/Item_Shared/Role/Specialist/Rage/DA_Role_HybridSpecialist_Rage.DA_Role_HybridSpecialist_Rage",
+   "tags": [
+    "#Role.Hybrid",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Rage",
+   "modifiers": []
+  },
+  "DA_Role_MagicSpecialist_Rage": {
+   "object": "/Item_Shared/Role/Specialist/Rage/DA_Role_MagicSpecialist_Rage.DA_Role_MagicSpecialist_Rage",
+   "tags": [
+    "#Role.Magic",
+    "#Role.Specialist"
+   ],
+   "resource": "Mana.ResourceType.Rage",
+   "modifiers": []
+  }
+ },
+ "units": {
+  "DA_Teemo19": {
+   "object": "/Set_19/Champions/Teemo/Champion/DA_Teemo19.DA_Teemo19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Teemo19_SpellNew_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_TriggerWhenPurchasedAfterBeingUnlockedandForcedInShop_C",
+    "GA_Teemo19_Passive_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_GainDamageReductionAt3Star_C"
+   ],
+   "attack_timeline": "CD_Teemo19_Attack",
+   "ranged": true,
+   "projectile": "DA_Teemo19_AutoAttackProjectile",
+   "projectile_speed": 1300.0
+  },
+  "DA_Ziggs19": {
+   "object": "/Set_19/Champions/Ziggs/DA_Ziggs19.DA_Ziggs19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_Ziggs19_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Ziggs19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C"
+   ],
+   "attack_timeline": "CD_Ziggs19_Attack"
+  },
+  "DA_PetChibiSoraka_Skin2": {
+   "object": "/Tactician_ChibiChibisoraka_Banana/DA_PetChibiSoraka_Skin2.DA_PetChibiSoraka_Skin2",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_PetChibiAhri_Skin4": {
+   "object": "/Tactician_ChibiAhri_PrestigeSpiritBlossom/DA_PetChibiAhri_Skin4.DA_PetChibiAhri_Skin4",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_PetChibiJinx_Skin3": {
+   "object": "/Tactician_ChibiJinx_StarGuardian/DA_PetChibiJinx_Skin3.DA_PetChibiJinx_Skin3",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_PetChibiLux_Skin4": {
+   "object": "/Tactician_ChibiLux_DarkCosmic/DA_PetChibiLux_Skin4.DA_PetChibiLux_Skin4",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_PetChibiKaisa_Skin5": {
+   "object": "/Tactician_ChibiKaisa_StarGuardianKaisa/DA_PetChibiKaisa_Skin5.DA_PetChibiKaisa_Skin5",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_BaronNashor19": {
+   "object": "/Set_19/Champions/BaronNashor/BaronNashor/DA_BaronNashor19.DA_BaronNashor19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Celebration_C",
+    "GA_MoveToTarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_BaronNashor19_Spell_C",
+    "GA_FaceAATarget_C",
+    "GA_ShopEvents_C",
+    "GA_BaronNashor19_Passive_C",
+    "GA_Death_C",
+    "GA_BaronNashor19_3Star5Cost_BonusInstruments_C",
+    "GA_ReduceOutgoing3StarDamage_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_GainDamageReductionAt3Star_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Attack",
+   "ranged": true,
+   "projectile": "DA_BaronNashor19_AutoAttackProjectile",
+   "projectile_speed": 1300.0
+  },
+  "DA_BaronNashor19_Accordian": {
+   "object": "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_Accordian.DA_BaronNashor19_Accordian",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C",
+    "GA_InstrumentOnBenchPassive_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Accordian_Attack",
+   "ranged": false
+  },
+  "DA_BaronNashor19_Drum": {
+   "object": "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_Drum.DA_BaronNashor19_Drum",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C",
+    "GA_InstrumentOnBenchPassive_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Drum_Attack",
+   "ranged": false
+  },
+  "DA_BaronNashor19_RiftHerald": {
+   "object": "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHerald.DA_BaronNashor19_RiftHerald",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C",
+    "GA_InstrumentOnBenchPassive_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_RiftHerald_Attack",
+   "ranged": false
+  },
+  "DA_BaronNashor19_Trumpet": {
+   "object": "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_Trumpet.DA_BaronNashor19_Trumpet",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C",
+    "GA_InstrumentOnBenchPassive_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Trumpet_Attack",
+   "ranged": false
+  },
+  "DA_BaronNashor19_Banjo": {
+   "object": "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_Banjo.DA_BaronNashor19_Banjo",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_BaronNashor19_SummonSetTarget_C",
+    "GA_AutoAttack_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_ShopEvents_C",
+    "GA_InstrumentOnBenchPassive_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Banjo_Attack"
+  },
+  "DA_Malzahar19": {
+   "object": "/Set_19/Champions/Malzahar/DA_Malzahar19.DA_Malzahar19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Malzahar19_SpellNew_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Malzahar19_Attack",
+   "ranged": true,
+   "projectile": "DA_Malzahar19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_OceanSong19_Bongos": {
+   "object": "/Set_19/Traits/OceanSong/Trait/Bongos/DA_OceanSong19_Bongos.DA_OceanSong19_Bongos",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_OceanSong19_HideInstrument_C"
+   ]
+  },
+  "DA_OceanSong19_Steeldrum": {
+   "object": "/Set_19/Traits/OceanSong/Trait/Steeldrum/DA_OceanSong19_Steeldrum.DA_OceanSong19_Steeldrum",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_OceanSong19_HideInstrument_C"
+   ]
+  },
+  "DA_OceanSong19_Ukelele": {
+   "object": "/Set_19/Traits/OceanSong/Trait/Ukelele/DA_OceanSong19_Ukelele.DA_OceanSong19_Ukelele",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_OceanSong19_HideInstrument_C"
+   ]
+  },
+  "DA_OceanSong19_Maracas": {
+   "object": "/Set_19/Traits/OceanSong/Trait/Maracas/DA_OceanSong19_Maracas.DA_OceanSong19_Maracas",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_OceanSong19_HideInstrument_C"
+   ]
+  },
+  "DA_OceanSong19_Rainstick": {
+   "object": "/Set_19/Traits/OceanSong/Trait/Rainstick/DA_OceanSong19_Rainstick.DA_OceanSong19_Rainstick",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_OceanSong19_HideInstrument_C"
+   ]
+  },
+  "DA_OceanSong19_Panflute": {
+   "object": "/Set_19/Traits/OceanSong/Trait/Panflute/DA_OceanSong19_Panflute.DA_OceanSong19_Panflute",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_OceanSong19_HideInstrument_C"
+   ]
+  },
+  "DA_DrMundo19": {
+   "object": "/Set_19/Champions/DrMundo/DA_DrMundo19.DA_DrMundo19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_DrMundo19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_DrMundo19_PumpedUp_C",
+    "GA_DrMundo19_UniqueTrait_MundoSelfishKillTracker_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "attack_timeline": "CD_DrMundo19_Attack",
+   "ranged": false
+  },
+  "DA_IonicSpark19_FanBase_C": {
+   "object": "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase_C.DA_IonicSpark19_FanBase_C",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C"
+   ]
+  },
+  "DA_IonicSpark19_FanBase_D": {
+   "object": "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase_D.DA_IonicSpark19_FanBase_D",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C"
+   ]
+  },
+  "DA_IonicSpark19_FanBase": {
+   "object": "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase.DA_IonicSpark19_FanBase",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C"
+   ]
+  },
+  "DA_IonicSpark19_FanBase_B": {
+   "object": "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase_B.DA_IonicSpark19_FanBase_B",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C"
+   ]
+  },
+  "DA_Demonvision19_InfernalIdol": {
+   "object": "/Set_19/Traits/DemonVision/Trait/Summon/DA_Demonvision19_InfernalIdol.DA_Demonvision19_InfernalIdol",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ForceSequentialAttack_C",
+    "GA_Demonvision19_IdolTakedownReporter_C",
+    "GA_Demonvision19_Passive_C",
+    "GA_InfernalIdol19_AbilitySwap_C"
+   ],
+   "attack_timeline": "CD_InfernalIdol19_Attack",
+   "ranged": false
+  },
+  "DA_Pentakill19_Maiden": {
+   "object": "/Set_19/Traits/Pentakill/Trait/Maiden/DA_Pentakill19_Maiden.DA_Pentakill19_Maiden",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_ShopEvents_C",
+    "GA_Pentakill19_Maiden_HealthManager_C",
+    "GA_Pentakill19_Maiden_Passive_C"
+   ],
+   "attack_timeline": "CD_Pentakill19_Maiden_Attack",
+   "ranged": true,
+   "projectile": "DA_Pentakill19_Maiden_AutoAttackProjectile",
+   "projectile_speed": 1200.0
+  },
+  "DA_Jhin19": {
+   "object": "/Set_19/Champions/Jhin/DA_Jhin19.DA_Jhin19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_ForceSequentialAttack_Jhin_C",
+    "GA_ShopEvents_C",
+    "GA_Jhin19_Passive_C"
+   ],
+   "attack_timeline": "CD_Jhin19_Attack_new",
+   "ranged": true,
+   "projectile": "DA_Jhin19_AutoAttackProjectile",
+   "projectile_speed": 2600.0
+  },
+  "DA_Ashe19": {
+   "object": "/Set_19/Champions/Ashe/DA_Ashe19.DA_Ashe19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Ashe19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Ashe19_EmpoweredAttack_C"
+   ],
+   "attack_timeline": "CD_Ashe19_Attack_new",
+   "ranged": true,
+   "projectile": "DA_Ashe19_AutoAttackProjectile",
+   "projectile_speed": 2500.0
+  },
+  "DA_Elise19": {
+   "object": "/Set_19/Champions/Elise/DA_Elise19.DA_Elise19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Elise19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Elise19_Attack",
+   "ranged": false
+  },
+  "DA_Graves19": {
+   "object": "/Set_19/Champions/Graves/DA_Graves19.DA_Graves19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Graves19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Graves19_Passive_C"
+   ],
+   "attack_timeline": "CD_Graves19_Attack",
+   "ranged": true,
+   "projectile": "DA_Graves19_AutoAttackProjectile",
+   "projectile_speed": 3000.0
+  },
+  "DA_Swain19": {
+   "object": "/Set_19/Champions/Swain/DA_Swain19.DA_Swain19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_Swain19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Swain19_Attack",
+   "ranged": true,
+   "projectile": "DA_Swain19_AutoAttackProjectile",
+   "projectile_speed": 1800.0
+  },
+  "DA_Wukong19": {
+   "object": "/Set_19/Champions/Wukong/DA_Wukong19.DA_Wukong19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Wukong19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Wukong19_Attack",
+   "ranged": false
+  },
+  "DA_Viego19": {
+   "object": "/Set_19/Champions/Viego/DA_Viego19.DA_Viego19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Viego19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_Viego19_SwordStacking_C"
+   ],
+   "attack_timeline": "CD_Viego19_Attack",
+   "ranged": false
+  },
+  "DA_Qiyana19": {
+   "object": "/Set_19/Champions/Qiyana/DA_Qiyana19.DA_Qiyana19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Qiyana19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_TrueDamage19_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Qiyana19_Attack",
+   "ranged": false
+  },
+  "DA_Sona19": {
+   "object": "/Set_19/Champions/Sona/Champion/DA_Sona19.DA_Sona19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Sona19_Spell_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Sona19_Passive_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_SetAATarget_C",
+    "GA_ShopEvents_C"
+   ]
+  },
+  "DA_Rakan19": {
+   "object": "/Set_19/Champions/Rakan/DA_Rakan19.DA_Rakan19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Rakan19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_ReduceOutgoing3StarDamage_C"
+   ],
+   "attack_timeline": "CD_Rakan19_Attack",
+   "ranged": false
+  },
+  "DA_Rell19": {
+   "object": "/Set_19/Champions/Rell/DA_Rell19.DA_Rell19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Rell19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Rell19_Passive_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_ReduceOutgoing3StarDamage_C",
+    "GA_GainDamageReductionAt3Star_C",
+    "GA_Rell19_ForceGetOffHorseAtPlanningStart_C"
+   ],
+   "attack_timeline": "CD_Rell19_Attack",
+   "ranged": false
+  },
+  "DA_Mel19": {
+   "object": "/Set_19/Champions/Mel/DA_Mel19.DA_Mel19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Mel19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Mel19_Passive_C"
+   ],
+   "attack_timeline": "CD_Mel19_Attack_New",
+   "ranged": true,
+   "projectile": "DA_Mel19_AutoAttackProjectile",
+   "projectile_speed": 1600.0
+  },
+  "DA_Smeech19": {
+   "object": "/Set_19/Champions/Smeech/DA_Smeech19.DA_Smeech19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Smeech19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Smeech19_Passive_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "attack_timeline": "CD_Smeech19_Attack",
+   "ranged": false
+  },
+  "DA_Ahri19": {
+   "object": "/Set_19/Champions/Ahri/DA_Ahri19.DA_Ahri19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_Ahri19_MoveToTarget_C",
+    "GA_Death_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_19_Ahri_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_19_Ahri_SunglassesOn_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_19_Ahri_Attack",
+   "ranged": true,
+   "projectile": "DA_Ahri19_AutoAttackProjectile",
+   "projectile_speed": 1750.0
+  },
+  "DA_Kaisa19": {
+   "object": "/Set_19/Champions/Kaisa/DA_Kaisa19.DA_Kaisa19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_Trickshot19_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Kaisa19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_ForceSequentialAttack_C",
+    "GA_Kaisa19_Passive_C",
+    "GA_Kaisa19_TrickshotHandler_C",
+    "GA_Trickshot19_HandleAutoAttackBounce_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Kaisa19_Attack"
+  },
+  "DA_Evelynn19": {
+   "object": "/Set_19/Champions/Evelynn/DA_Evelynn19.DA_Evelynn19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Evelynn19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Evelynn19_Passive_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Evelynn19_Attack",
+   "ranged": false
+  },
+  "DA_AkaliKDA19": {
+   "object": "/Set_19/Champions/Akali_KDA/DA_AkaliKDA19.DA_AkaliKDA19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_AkaliKDA19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_AkaliKDA19_Passive_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_ReduceOutgoing3StarDamage_C",
+    "GA_GainDamageReductionAt3Star_C"
+   ],
+   "attack_timeline": "CD_AkaliKDA19_Attack",
+   "ranged": false
+  },
+  "DA_TwistedFate19": {
+   "object": "/Set_19/Champions/Twisted_Fate/DA_TwistedFate19.DA_TwistedFate19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_Trickshot19_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_TwistedFate19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_TwistedFate19_SpellTrickshot_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Trickshot19_HandleAutoAttackBounce_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_TwistedFate19_3Star5Cost_Spell_C"
+   ],
+   "attack_timeline": "CD_TwistedFate19_Attack"
+  },
+  "DA_Amumu19": {
+   "object": "/Set_19/Champions/Amumu/DA_Amumu19.DA_Amumu19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Amumu19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Amumu19_Attack",
+   "ranged": false
+  },
+  "DA_Nunu19": {
+   "object": "/Set_19/Champions/Nunu/DA_Nunu19.DA_Nunu19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Nunu19_Passive_C",
+    "GA_RoamingMovement_LaunchMeleeAttack_C",
+    "GA_RoamingMovement_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Nunu19_Spell_C",
+    "GA_ShopEvents_C"
+   ]
+  },
+  "DA_Zeri19": {
+   "object": "/Set_19/Champions/Zeri/DA_Zeri19.DA_Zeri19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Zeri19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Zeri19_AAVisuals_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_GainDamageReductionAt3Star_C"
+   ],
+   "attack_timeline": "CD_Zeri19_Attack",
+   "ranged": true,
+   "projectile": "DA_Zeri19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Sett19": {
+   "object": "/Set_19/Champions/Sett/DA_Sett19.DA_Sett19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Sett19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_Sett19_PrismaticShirtoff_C",
+    "GA_Sett19_HeartsteelPassive_C"
+   ],
+   "attack_timeline": "CD_Sett19_Attack",
+   "ranged": false
+  },
+  "DA_Gragas19": {
+   "object": "/Set_19/Champions/Gragas/DA_Gragas19.DA_Gragas19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Gragas19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Gragas19_KDATracker_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Gragas19_Attack",
+   "ranged": false
+  },
+  "DA_Karthus19": {
+   "object": "/Set_19/Champions/Karthus/DA_Karthus19.DA_Karthus19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Karthus19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Karthus19_Attack",
+   "ranged": true,
+   "projectile": "DA_Karthus19_AutoAttackProjectile",
+   "projectile_speed": 1200.0
+  },
+  "DA_Briar19": {
+   "object": "/Set_19/Champions/Briar/DA_Briar19.DA_Briar19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Briar19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Briar19_Attack",
+   "ranged": false
+  },
+  "DA_Yuumi19": {
+   "object": "/Set_19/Champions/Yuumi/DA_Yuumi19.DA_Yuumi19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Yuumi19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Yuumi19_GESpecReceiver_C"
+   ],
+   "attack_timeline": "CD_Yuumi19_Attack",
+   "ranged": true,
+   "projectile": "DA_Yuumi19_AutoAttackProjectile",
+   "projectile_speed": 1500.0
+  },
+  "DA_Gwen19": {
+   "object": "/Set_19/Champions/Gwen/DA_Gwen19.DA_Gwen19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Gwen19_MoveToTargetDash_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Gwen19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Gwen19_ConeAttack_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_ReduceOutgoing3StarDamage_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "attack_timeline": "CD_Gwen19_Attack",
+   "ranged": false
+  },
+  "DA_Alistar19": {
+   "object": "/Set_19/Champions/Alistar/DA_Alistar19.DA_Alistar19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Alistar19_Spell_C",
+    "GA_FaceAATarget_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Alistar19_Attack",
+   "ranged": false
+  },
+  "DA_Janna19": {
+   "object": "/Set_19/Champions/Janna/DA_Janna19.DA_Janna19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Janna19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Janna19_DragonCounter_C"
+   ],
+   "attack_timeline": "CD_Janna19_Attack",
+   "ranged": true,
+   "projectile": "DA_Janna19_AutoAttackProjectile",
+   "projectile_speed": 1600.0
+  },
+  "DA_Alune19": {
+   "object": "/Set_19/Champions/Alune/DA_Alune19.DA_Alune19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Alune19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Alune19_Attack",
+   "ranged": true,
+   "projectile": "DA_Alune19_AutoAttackProjectile",
+   "projectile_speed": 1750.0
+  },
+  "DA_Aphelios19": {
+   "object": "/Set_19/Champions/Aphelios/DA_Aphelios19.DA_Aphelios19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Death_C",
+    "GA_Aphelios19_Ability_C",
+    "GA_ShopEvents_C",
+    "GA_Aphelios19_StartGunManager_C",
+    "GA_Aphelios19_CombatPassive_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_Celebration_C"
+   ],
+   "attack_timeline": "CD_Aphelios19_AttackNew",
+   "ranged": true,
+   "projectile": "DA_Aphelios19_AutoAttackProjectileCalibrum",
+   "projectile_speed": 3000.0
+  },
+  "DA_Ezreal19": {
+   "object": "/Set_19/Champions/Ezreal/DA_Ezreal19.DA_Ezreal19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Ezreal19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Ezreal19_Attack",
+   "ranged": true,
+   "projectile": "DA_Ezreal19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Yone19": {
+   "object": "/Set_19/Champions/Yone/DA_Yone19.DA_Yone19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_Yone19_LaunchMeleeAttack_C",
+    "GA_Yone19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_Yone19_Passive_C",
+    "GA_ForceSequentialAttack_C"
+   ],
+   "attack_timeline": "CD_Yone19_AttackNew"
+  },
+  "DA_KSante19": {
+   "object": "/Set_19/Champions/KSante/DA_KSante19.DA_KSante19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_KSante19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_KSante19_Heartsteel_BonusDamageOnAttack_C"
+   ],
+   "attack_timeline": "CD_KSante19_Attack",
+   "ranged": false
+  },
+  "DA_Sona19_IonicSpark": {
+   "object": "/Set_19/Champions/Sona/Champion/DA_Sona19_IonicSpark.DA_Sona19_IonicSpark",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Sona19_Passive_C",
+    "GA_Sona19_Spell_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_SetAATarget_C",
+    "GA_ShopEvents_C"
+   ]
+  },
+  "DA_Sona19_Heartsteel": {
+   "object": "/Set_19/Champions/Sona/Champion/DA_Sona19_Heartsteel.DA_Sona19_Heartsteel",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Sona19_Passive_C",
+    "GA_Sona19_Spell_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_SetAATarget_C",
+    "GA_ShopEvents_C",
+    "GA_Sona19_DefaultAnimation_C"
+   ]
+  },
+  "DA_Kennen19": {
+   "object": "/Set_19/Champions/Kennen/DA_Kennen19.DA_Kennen19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_TrueDamage19_PlayChronoOnTraitActivation_C",
+    "GA_ShopEvents_C",
+    "GA_Kennen19_Passive_C"
+   ],
+   "attack_timeline": "CD_Kennen19_Attack",
+   "ranged": false
+  },
+  "DA_Rell19_3StarHorse": {
+   "object": "/Set_19/Champions/Rell/DA_Rell19_3StarHorse.DA_Rell19_3StarHorse",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C"
+   ]
+  },
+  "DA_Lillia19": {
+   "object": "/Set_19/Champions/Lillia/DA_Lillia19.DA_Lillia19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Lillia19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Lillia19_Attack",
+   "ranged": false
+  },
+  "DA_Kayn19": {
+   "object": "/Set_19/Champions/Kayn/DA_Kayn19.DA_Kayn19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Kayn19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_Kayn19_Heartsteel_Passive_C"
+   ],
+   "attack_timeline": "CD_Kayn19_Attack",
+   "ranged": false
+  },
+  "DA_Annie19": {
+   "object": "/Set_19/Champions/Annie/DA_Annie19.DA_Annie19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Annie19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Annie19_Attack",
+   "ranged": true,
+   "projectile": "DA_Annie19_AutoAttackProjectile",
+   "projectile_speed": 1200.0
+  },
+  "DA_Lux19": {
+   "object": "/Set_19/Champions/Lux/DA_Lux19.DA_Lux19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Lux19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Lux19_Attack",
+   "ranged": true,
+   "projectile": "DA_Lux19_AutoAttackProjectile",
+   "projectile_speed": 1600.0
+  },
+  "DA_RenataGlasc19": {
+   "object": "/Set_19/Champions/RenataGlasc/DA_RenataGlasc19.DA_RenataGlasc19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_RenataGlasc19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_RenataGlasc19_Attack",
+   "ranged": true,
+   "projectile": "DA_RenataGlasc19_AutoAttackProjectile",
+   "projectile_speed": 1800.0
+  },
+  "DA_Aurora19": {
+   "object": "/Set_19/Champions/Aurora/DA_Aurora19.DA_Aurora19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Aurora19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Aurora19_Attack",
+   "ranged": true,
+   "projectile": "DA_Aurora19_AutoAttackProjectile",
+   "projectile_speed": 1750.0
+  },
+  "DA_Kayle19": {
+   "object": "/Set_19/Champions/Kayle/DA_Kayle19.DA_Kayle19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_Kayle19_RangedAttack_new_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Kayle19_Spell_new_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Kayle19_Attack"
+  },
+  "DA_Shyvana19": {
+   "object": "/Set_19/Champions/Shyvana/DA_Shyvana19.DA_Shyvana19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Shyvana19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Shyvana19_TransformPassive_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Shyvana19_Attack",
+   "ranged": false
+  },
+  "DA_Yorick19": {
+   "object": "/Set_19/Champions/Yorick/DA_Yorick19.DA_Yorick19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Yorick19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Yorick19_Attack",
+   "ranged": false
+  },
+  "DA_Jax19": {
+   "object": "/Set_19/Champions/Jax/DA_Jax19.DA_Jax19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C",
+    "GA_Jax19_Spell_C",
+    "GA_ForceSequentialAttack_C"
+   ],
+   "attack_timeline": "CD_Jax19_AttackNew",
+   "ranged": false
+  },
+  "DA_Ekko19": {
+   "object": "/Set_19/Champions/Ekko/DA_Ekko19.DA_Ekko19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Ekko19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Ekko19_Passive_C",
+    "GA_TrueDamage19_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Ekko19_Attack",
+   "ranged": false
+  },
+  "DA_Illaoi19": {
+   "object": "/Set_19/Champions/Illaoi/DA_Illaoi19.DA_Illaoi19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Illaoi19_Spell_C",
+    "GA_FaceAATarget_C",
+    "GA_ShopEvents_C",
+    "GA_Illaoi19_Passive_C"
+   ],
+   "attack_timeline": "CD_Illaoi19_Attack",
+   "ranged": false
+  },
+  "DA_Olaf19": {
+   "object": "/Set_19/Champions/Olaf/DA_Olaf19.DA_Olaf19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_Olaf19_Passive_C"
+   ],
+   "attack_timeline": "CD_Olaf19_Attack",
+   "ranged": false
+  },
+  "DA_Lucian19": {
+   "object": "/Set_19/Champions/Lucian/DA_Lucian19.DA_Lucian19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Lucian19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_ForceSequentialAttack_C"
+   ],
+   "attack_timeline": "CD_Lucian19__Attack",
+   "ranged": true,
+   "projectile": "DA_Lucian19_AutoAttackProjectile",
+   "projectile_speed": 2800.0
+  },
+  "DA_Leona19": {
+   "object": "/Set_19/Champions/Leona/DA_Leona19.DA_Leona19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Leona19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Leona19_Attack",
+   "ranged": false
+  },
+  "DA_Bard19": {
+   "object": "/Set_19/Champions/Bard/DA_Bard19.DA_Bard19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Bard19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Bard19_PopHornOff_C"
+   ],
+   "attack_timeline": "CD_Bard19_Attack",
+   "ranged": true,
+   "projectile": "DA_Bard19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Nasus19": {
+   "object": "/Set_19/Champions/Nasus/DA_Nasus19.DA_Nasus19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Nasus19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Nasus19_Attack",
+   "ranged": false
+  },
+  "DA_Syndra19": {
+   "object": "/Set_19/Champions/Syndra/DA_Syndra19.DA_Syndra19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Syndra19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Syndra19_Attack",
+   "ranged": true,
+   "projectile": "DA_Syndra19_AutoAttackProjectile",
+   "projectile_speed": 1800.0
+  },
+  "DA_Camille19": {
+   "object": "/Set_19/Champions/Camille_/DA_Camille19.DA_Camille19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Camille19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Camille19_PassiveNew_C"
+   ],
+   "attack_timeline": "CD_Camille19_Attack",
+   "ranged": false
+  },
+  "DA_Garen19": {
+   "object": "/Set_19/Champions/Garen/DA_Garen19.DA_Garen19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Garen19_Spell_C",
+    "GA_FaceAATarget_C",
+    "GA_ShopEvents_C",
+    "GA_Garen19_Passive_C"
+   ],
+   "attack_timeline": "CD_Garen19_Attack",
+   "ranged": false
+  },
+  "DA_Braum19": {
+   "object": "/Set_19/Champions/Braum/DA_Braum19.DA_Braum19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Braum19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Braum19_Attack",
+   "ranged": false
+  },
+  "DA_Galio19": {
+   "object": "/Set_19/Champions/Galio/DA_Galio19.DA_Galio19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Galio19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Galio19_Attack",
+   "ranged": false
+  },
+  "DA_Katarina19": {
+   "object": "/Set_19/Champions/Katarina/DA_Katarina19.DA_Katarina19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Katarina19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Katarina19_Attack",
+   "ranged": false
+  },
+  "DA_Taric19": {
+   "object": "/Set_19/Champions/Taric/DA_Taric19.DA_Taric19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Taric19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Taric19_Attack",
+   "ranged": false
+  },
+  "DA_Sona19_UniqueTraitHistoryOverride": {
+   "object": "/Set_19/Champions/Sona/Champion/DA_Sona19_UniqueTraitHistoryOverride.DA_Sona19_UniqueTraitHistoryOverride",
+   "class": "TFTChampionData",
+   "abilities": []
+  },
+  "DA_Vi19": {
+   "object": "/Set_19/Champions/Vi/DA_Vi19.DA_Vi19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Vi19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_ReduceOutgoing3StarDamage_C",
+    "GA_GainDamageReductionAt3Star_C",
+    "GA_Vi19_3Star5Cost_Passive_C"
+   ],
+   "attack_timeline": "CD_Vi19_Attack",
+   "ranged": false
+  },
+  "DA_Tibbers19": {
+   "object": "/Set_19/Champions/Tibbers/DA_Tibbers19.DA_Tibbers19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Tibbers19_Spell_new_C",
+    "GA_ShopEvents_C",
+    "GA_Tibbers19_EnrageTracker_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Tibbers19_Attack",
+   "ranged": false
+  },
+  "DA_Jinx19": {
+   "object": "/Set_19/Champions/Jinx/DA_Jinx19.DA_Jinx19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Jinx19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Jinx19_Attack",
+   "ranged": true,
+   "projectile": "DA_Jinx19_AutoAttackProjectile",
+   "projectile_speed": 2750.0
+  },
+  "DA_Kennen19_HeroAugment_Override": {
+   "object": "/Set_19/Champions/Kennen/DA_Kennen19_HeroAugment_Override.DA_Kennen19_HeroAugment_Override",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_Kennen19_Passive_HeroAugment_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_ShopEvents_C",
+    "GA_Kennen19_Spell_HeroAugment_C"
+   ],
+   "attack_timeline": "CD_Kennen19_Attack",
+   "ranged": true,
+   "projectile": "DA_19_Kennen_AutoAttackProjectile",
+   "projectile_speed": 1700.0
+  },
+  "DA_Nidalee19": {
+   "object": "/Set_19/Champions/Nidalee/DA_Nidalee19.DA_Nidalee19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_Nidalee19_LaunchAttack_MeleeOrRanged_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Nidalee19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Nidalee19_RunAwayChecker_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_ReduceOutgoing3StarDamage_C",
+    "GA_GainDamageReductionAt3Star_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "attack_timeline": "CD_Nidalee19_Attack"
+  },
+  "DA_Yunara19": {
+   "object": "/Set_19/Champions/Yunara/DA_Yunara19.DA_Yunara19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Yunara19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Yunara19_Passive_C",
+    "GA_ForceSequentialAttack_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Yunara19_AttackNew",
+   "ranged": true,
+   "projectile": "DA_Yunara19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Senna19": {
+   "object": "/Set_19/Champions/Senna/DA_Senna19.DA_Senna19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Senna19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Senna19_MarkDeathTracker_C",
+    "GA_TrueDamage19_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Senna19_Attack",
+   "ranged": true,
+   "projectile": "DA_Senna19_AutoAttackProjectile",
+   "projectile_speed": 4000.0
+  },
+  "DA_Sona19_KDA": {
+   "object": "/Set_19/Champions/Sona/Champion/DA_Sona19_KDA.DA_Sona19_KDA",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Sona19_Passive_C",
+    "GA_Sona19_Spell_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Sona19_DefaultAnimation_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_SetAATarget_C",
+    "GA_ShopEvents_C",
+    "GA_Play3Star5CostCamera_C"
+   ]
+  },
+  "DA_Sona19_Pentakill": {
+   "object": "/Set_19/Champions/Sona/Champion/DA_Sona19_Pentakill.DA_Sona19_Pentakill",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Sona19_Passive_C",
+    "GA_Sona19_Spell_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_SetAATarget_C",
+    "GA_ShopEvents_C"
+   ]
+  },
+  "DA_Locke19": {
+   "object": "/Set_19/Champions/Locke/DA_Locke19.DA_Locke19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Locke19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Locke19_Passive_C"
+   ],
+   "attack_timeline": "CD_Locke19_Attack",
+   "ranged": false
+  },
+  "DA_Varus19": {
+   "object": "/Set_19/Champions/Varus/DA_Varus19.DA_Varus19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Varus19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Varus19_Attack",
+   "ranged": true,
+   "projectile": "DA_Varus19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Gnar19": {
+   "object": "/Set_19/Champions/Gnar/DA_Gnar19.DA_Gnar19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_Trickshot19_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Gnar19_Passive_C",
+    "GA_ShopEvents_C",
+    "GA_Gnar19_TrickshotHandler_C",
+    "GA_Trickshot19_HandleAutoAttackBounce_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Gnar19__Attack"
+  },
+  "DA_Draven19": {
+   "object": "/Set_19/Champions/Draven/DA_Draven19.DA_Draven19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_Trickshot19_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Draven19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Draven19_TrickshotHandler_C",
+    "GA_Trickshot19_HandleAutoAttackBounce_C"
+   ],
+   "attack_timeline": "CD_Draven19_Attack"
+  },
+  "DA_Sett19_HeroAugment_Override": {
+   "object": "/Set_19/Champions/Sett/DA_Sett19_HeroAugment_Override.DA_Sett19_HeroAugment_Override",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Sett19_Spell_HeroAugment_C",
+    "GA_ShopEvents_C",
+    "GA_Sett19_HeartsteelPassive_HeroAugment_C",
+    "GA_Sett19_Passive_HeroAugment_C"
+   ],
+   "attack_timeline": "CD_Sett19_Attack",
+   "ranged": false
+  },
+  "DA_Annie19_HeroAugment_Override": {
+   "object": "/Set_19/Champions/Annie/DA_Annie19_HeroAugment_Override.DA_Annie19_HeroAugment_Override",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_Annie19_HeroAugment_SetAATarget_Override_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Annie19_Spell_HeroAugment_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Annie19_Attack",
+   "ranged": true,
+   "projectile": "DA_Annie19_AutoAttackProjectile",
+   "projectile_speed": 1200.0
+  },
+  "DA_Zoe19": {
+   "object": "/Set_19/Champions/Zoe/DA_Zoe19.DA_Zoe19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Zoe19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Zoe19_Attack",
+   "ranged": true,
+   "projectile": "DA_Zoe19_AutoAttackProjectile",
+   "projectile_speed": 1900.0
+  },
+  "DA_Renekton19": {
+   "object": "/Set_19/Champions/Renekton/DA_Renekton19.DA_Renekton19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Renekton19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Renekton19_Attack",
+   "ranged": false
+  },
+  "DA_Pentakill19_Ghoul": {
+   "object": "/Set_19/Traits/Pentakill/Trait/Ghoul/DA_Pentakill19_Ghoul.DA_Pentakill19_Ghoul",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C",
+    "GA_Pentakill19_Ghoul_HealthManager_C"
+   ],
+   "attack_timeline": "CD_Pentakill19_Ghoul_Attack",
+   "ranged": false
+  },
+  "DA_DebugDummy": {
+   "object": "/Set_Shared/CheatAndDebug/DebugDummy/DA_DebugDummy.DA_DebugDummy",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Death_C"
+   ]
+  },
+  "DA_Rakan19_UniqueTraitHistoryOverride": {
+   "object": "/Set_19/Champions/Rakan/UniqueTrait/DA_Rakan19_UniqueTraitHistoryOverride.DA_Rakan19_UniqueTraitHistoryOverride",
+   "class": "TFTChampionData",
+   "abilities": []
+  },
+  "DA_BaronNashor19_BanjoCombat": {
+   "object": "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_BanjoCombat.DA_BaronNashor19_BanjoCombat",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_BaronNashor19_SummonSetTarget_C",
+    "GA_AutoAttack_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_MoveToTargetOffgrid_Baron_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Banjo_Attack"
+  },
+  "DA_BaronNashor19_TrumpetCombat": {
+   "object": "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_TrumpetCombat.DA_BaronNashor19_TrumpetCombat",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_BaronNashor19_SummonSetTarget_C",
+    "GA_AutoAttack_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_MoveToTargetOffgrid_Baron_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Trumpet_Attack"
+  },
+  "DA_BaronNashor19_RiftHeraldCombat": {
+   "object": "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHeraldCombat.DA_BaronNashor19_RiftHeraldCombat",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_BaronNashor19_SummonSetTarget_C",
+    "GA_AutoAttack_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_MoveToTargetOffgrid_Baron_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_RiftHerald_Attack"
+  },
+  "DA_BaronNashor19_DrumCombat": {
+   "object": "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_DrumCombat.DA_BaronNashor19_DrumCombat",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_BaronNashor19_SummonSetTarget_C",
+    "GA_AutoAttack_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_MoveToTargetOffgrid_Baron_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Drum_Attack"
+  },
+  "DA_BaronNashor19_AccordianCombat": {
+   "object": "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_AccordianCombat.DA_BaronNashor19_AccordianCombat",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_BaronNashor19_SummonSetTarget_C",
+    "GA_AutoAttack_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_MoveToTargetOffgrid_Baron_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_BaronNashor19_Accordian_Attack"
+  },
+  "DA_Pentakill19_Maiden_Moshpit": {
+   "object": "/Set_19/Traits/Pentakill/Trait/PrismaticQuest/MoshPit/DA_Pentakill19_Maiden_Moshpit.DA_Pentakill19_Maiden_Moshpit",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C",
+    "GA_Death_C"
+   ]
+  },
+  "DA_Pentakill19_Ghoul_Moshpit": {
+   "object": "/Set_19/Traits/Pentakill/Trait/PrismaticQuest/MoshPit/DA_Pentakill19_Ghoul_Moshpit.DA_Pentakill19_Ghoul_Moshpit",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C",
+    "GA_Death_C"
+   ]
+  },
+  "DA_Samira19": {
+   "object": "/Set_19/Champions/Samira/DA_Samira19.DA_Samira19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_Trickshot19_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Samira19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Samira19_CaptivateCritTracker_C",
+    "GA_Samira19_TrickshotHandler_C",
+    "GA_Trickshot19_HandleAutoAttackBounce_C"
+   ],
+   "attack_timeline": "CD_Samira19_Attack"
+  },
+  "DA_Yasuo19": {
+   "object": "/Set_19/Champions/Yasuo/DA_Yasuo19.DA_Yasuo19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Yasuo19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Yasuo19_SpellIndicatorHandler_C",
+    "GA_TrueDamage19_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Yasuo19_Attack",
+   "ranged": false
+  },
+  "DA_Vayne19": {
+   "object": "/Set_19/Champions/Vayne/DA_Vayne19.DA_Vayne19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_Trickshot19_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Vayne19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Vayne19_Passive_C",
+    "GA_Vayne19_TrickshotHandler_C",
+    "GA_Trickshot19_HandleAutoAttackBounce_C"
+   ],
+   "attack_timeline": "CD_Vayne19_Attack"
+  },
+  "DA_Mordekaiser19": {
+   "object": "/Set_19/Champions/Mordekaiser/DA_Mordekaiser19.DA_Mordekaiser19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Mordekaiser19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Mordekaiser19_Whack_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_PlayChronoOnTraitActivation_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_GainDamageReductionAt3Star_C",
+    "GA_ReduceOutgoing3StarDamage_C"
+   ],
+   "attack_timeline": "CD_Mordekaiser19_Attack",
+   "ranged": false
+  },
+  "DA_Taliyah19": {
+   "object": "/Set_19/Champions/Taliyah/DA_Taliyah19.DA_Taliyah19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Taliyah19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "attack_timeline": "CD_Taliyah19_Attack",
+   "ranged": true,
+   "projectile": "DA_Taliyah19_AutoAttackProjectile",
+   "projectile_speed": 1500.0
+  },
+  "DA_Kobuko19": {
+   "object": "/Set_19/Champions/Kobuko/DA_Kobuko19.DA_Kobuko19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Kobuko19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Kobuko19_Passive_C"
+   ],
+   "attack_timeline": "CD_Kobuko19_Attack",
+   "ranged": false
+  },
+  "DA_LeeSin19": {
+   "object": "/Set_19/Champions/LeeSin/DA_LeeSin19.DA_LeeSin19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_LeeSin19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_GainDamageReductionAt3Star_C",
+    "GA_LeeSin19_CleanUpMarks_C"
+   ],
+   "attack_timeline": "CD_LeeSin19_Attack",
+   "ranged": false
+  },
+  "DA_Akali_TrueDamage19": {
+   "object": "/Set_19/Champions/Akali_TrueDamage/DA_Akali_TrueDamage19.DA_Akali_TrueDamage19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Akali_TrueDamage19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Akali_TrueDamage19_Passive_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_TrueDamage19_PlayChronoOnTraitActivation_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "attack_timeline": "CD_Akali_TrueDamage19_Attack",
+   "ranged": false
+  },
+  "DA_Jhin19_Violin": {
+   "object": "/Set_19/Champions/Jhin/DA_Jhin19_Violin.DA_Jhin19_Violin",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_Lulu19": {
+   "object": "/Set_19/Champions/Lulu/DA_Lulu19.DA_Lulu19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Lulu19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C"
+   ],
+   "attack_timeline": "CD_Lulu19_Attack",
+   "ranged": true,
+   "projectile": "DA_Lulu19_AutoAttackProjectile",
+   "projectile_speed": 1450.0
+  },
+  "DA_Bard19_Meeps": {
+   "object": "/Set_19/Champions/Bard/DataAssets/DA_Bard19_Meeps.DA_Bard19_Meeps",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Bard19_MeepText_C",
+    "GA_Bard19_MeepShopEvents_C"
+   ]
+  },
+  "DA_s19_gwen_scissor": {
+   "object": "/Set_19/Champions/Gwen/VFX/Meshes/DA_s19_gwen_scissor.DA_s19_gwen_scissor",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_StarRod_Base": {
+   "object": "/Character_StarRod/DA_StarRod_Base.DA_StarRod_Base",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_YorickGhoulMelee_PentakillActIII": {
+   "object": "/Character_YorickGhoulMelee_PentakillActIII/DA_YorickGhoulMelee_PentakillActIII.DA_YorickGhoulMelee_PentakillActIII",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_Zac19": {
+   "object": "/Set_19/Champions/Zac/DA_Zac19.DA_Zac19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Zac19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Zac19_Attack",
+   "ranged": false
+  },
+  "DA_Pyke19": {
+   "object": "/Set_19/Champions/Pyke/DA_Pyke19.DA_Pyke19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Pyke19_Passive_C",
+    "GA_ShopEvents_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Pyke19_SlamOnEnemy_C",
+    "GA_Pyke19_SpellNew_C"
+   ],
+   "attack_timeline": "CD_Pyke19_AttackNew",
+   "ranged": false
+  },
+  "DA_Vladimir19": {
+   "object": "/Set_19/Champions/Vladimir/DA_Vladimir19.DA_Vladimir19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_LaunchProjectileAttack_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_DoLaunchAttackLogic_C",
+    "GA_Vladimir19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_Vladimir19_Passive_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "ranged": true,
+   "projectile": "DA_Vladimir19_AutoAttackProjectile",
+   "attack_timeline": "CD_Vladimir19_Attack",
+   "projectile_speed": 1600.0
+  },
+  "DA_SeraphineIndie19": {
+   "object": "/Set_19/Champions/Seraphine/DA_SeraphineIndie19.DA_SeraphineIndie19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Seraphine19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Seraphine19_Attack",
+   "ranged": true,
+   "projectile": "DA_Seraphine19_AutoAttackProjectile",
+   "projectile_speed": 1300.0
+  },
+  "DA_SeraphineSuperstar19": {
+   "object": "/Set_19/Champions/Seraphine/DA_SeraphineSuperstar19.DA_SeraphineSuperstar19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Seraphine19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Seraphine19_Attack",
+   "ranged": true,
+   "projectile": "DA_Seraphine19_AutoAttackProjectile",
+   "projectile_speed": 1300.0
+  },
+  "DA_SeraphineRisingStar19": {
+   "object": "/Set_19/Champions/Seraphine/DA_SeraphineRisingStar19.DA_SeraphineRisingStar19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Seraphine19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Seraphine19_Attack",
+   "ranged": true,
+   "projectile": "DA_Seraphine19_AutoAttackProjectile",
+   "projectile_speed": 1300.0
+  },
+  "DA_Olaf19_HeroAugment_Override": {
+   "object": "/Set_19/Champions/Olaf/DA_Olaf19_HeroAugment_Override.DA_Olaf19_HeroAugment_Override",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_ShopEvents_C",
+    "GA_Olaf19_HeroAugment_C",
+    "GA_Olaf19_EmpoweredAttack_HeroAugment_C"
+   ],
+   "attack_timeline": "CD_Olaf19_Attack",
+   "ranged": true,
+   "projectile": "DA_Olaf19_AutoAttackProjectileL_HeroAugment",
+   "projectile_speed": 2000.0
+  },
+  "DA_Elise19_HeroAugment_Override": {
+   "object": "/Set_19/Champions/Elise/DA_Elise19_HeroAugment_Override.DA_Elise19_HeroAugment_Override",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Elise19_HeroAugment_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_EliseSpider19_Attack",
+   "ranged": false
+  },
+  "DA_Tristana19": {
+   "object": "/Set_19/Champions/Tristana/DA_Tristana19.DA_Tristana19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Tristana19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_PlayAdditionalChronoOnStarUp_C"
+   ],
+   "attack_timeline": "CD_Tristana19_Attack",
+   "ranged": true,
+   "projectile": "DA_Tristana19_AutoAttackProjectile",
+   "projectile_speed": 2250.0
+  },
+  "DA_Neeko19": {
+   "object": "/Set_19/Champions/Neeko/DA_Neeko19.DA_Neeko19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_Neeko19_SpellUsingVFX_C",
+    "GA_ShopEvents_C",
+    "GA_Neeko19_PassiveKillTracker_C",
+    "GA_PlayChronoOnTraitActivation_C"
+   ],
+   "attack_timeline": "CD_Neeko19_Attack",
+   "ranged": true,
+   "projectile": "DA_Neeko19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Renekton19_HeroAugment_Override": {
+   "object": "/Set_19/Champions/Renekton/HeroAugment/DA_Renekton19_HeroAugment_Override.DA_Renekton19_HeroAugment_Override",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Renekton19_HeroAugment_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Renekton19_Attack",
+   "ranged": false
+  },
+  "DA_VoidSpawn": {
+   "object": "/Character_TFT_VoidSpawn_Base/DA_VoidSpawn.DA_VoidSpawn",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C"
+   ],
+   "attack_timeline": "CDL_TFT_VoidSpawn_Skin0_Attack1",
+   "ranged": false
+  },
+  "DA_TrainingDummy": {
+   "object": "/Item_Shared/Character/TrainingDummy/DA_TrainingDummy.DA_TrainingDummy",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Death_C"
+   ]
+  },
+  "DA_MagicEggCharacter": {
+   "object": "/Item_Shared/Augment/MagicRoll/MagicRoll/Egg/DA_MagicEggCharacter.DA_MagicEggCharacter",
+   "class": "TFTChampionData",
+   "abilities": []
+  },
+  "DA_Chogath19": {
+   "object": "/Set_19/Champions/Chogath/DA_Chogath19.DA_Chogath19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_ShopEvents_C",
+    "GA_Play3Star5CostCamera_C"
+   ],
+   "attack_timeline": "CD_Chogath19_Attack",
+   "ranged": false
+  },
+  "DA_Sona19_TrueDamage": {
+   "object": "/Set_19/Champions/Sona/Champion/DA_Sona19_TrueDamage.DA_Sona19_TrueDamage",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Sona19_Passive_C",
+    "GA_Sona19_Spell_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Sona19_DefaultAnimation_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_SetAATarget_C",
+    "GA_ShopEvents_C",
+    "GA_Play3Star5CostCamera_C"
+   ]
+  },
+  "DA_TheTower_TrainingDummy": {
+   "object": "/Item_Shared/Augment/TheTower/DA_TheTower_TrainingDummy.DA_TheTower_TrainingDummy",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_TheTower_LightningStrike_C",
+    "GA_Death_C"
+   ]
+  },
+  "DA_MissFortune19": {
+   "object": "/Set_19/Champions/MissFortune/DA_MissFortune19.DA_MissFortune19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_MissFortune19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_MissFortune19_SpellPinball_C",
+    "GA_PlayAdditionalChronoOnStarUp_C",
+    "GA_Play3Star5CostCamera_C",
+    "GA_ReduceOutgoing3StarDamage_C",
+    "GA_GainDamageReductionAt3Star_C"
+   ],
+   "attack_timeline": "CD_MissFortune19_Attack",
+   "ranged": true,
+   "projectile": "DA_MissFortune19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Xayah19": {
+   "object": "/Set_19/Champions/Xayah/DA_Xayah19.DA_Xayah19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_Xayah19_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Xayah19_Attack",
+   "ranged": true,
+   "projectile": "DA_Xayah19_AutoAttackProjectile",
+   "projectile_speed": 2500.0
+  },
+  "DA_Thresh19": {
+   "object": "/Set_19/Champions/Thresh/DA_Thresh19.DA_Thresh19",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Thresh19_SpellNew_C",
+    "GA_ShopEvents_C",
+    "GA_Thresh19_Passive_C"
+   ],
+   "attack_timeline": "CD_Thresh19_Attack",
+   "ranged": false
+  },
+  "DA_Lillia19_HeroAugmentOverride": {
+   "object": "/Set_19/Champions/Lillia/HeroAugment/DA_Lillia19_HeroAugmentOverride.DA_Lillia19_HeroAugmentOverride",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Lillia19_HeroAugmentSpell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_Lillia19_Attack",
+   "ranged": false
+  },
+  "DA_GoldenEggCharacter": {
+   "object": "/Item_Shared/Augment/GoldenEgg/DA_GoldenEggCharacter.DA_GoldenEggCharacter",
+   "class": "TFTChampionData",
+   "abilities": []
+  },
+  "DA_3StarPyke_InfernalIdol": {
+   "object": "/Set_19/Champions/Pyke/3Star/DA_3StarPyke_InfernalIdol.DA_3StarPyke_InfernalIdol",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Celebration_C"
+   ]
+  },
+  "DA_Akali_TrueDamage19_3StarCopy": {
+   "object": "/Set_19/Champions/Akali_TrueDamage/DA_Akali_TrueDamage19_3StarCopy.DA_Akali_TrueDamage19_3StarCopy",
+   "class": "TFTChampionData",
+   "abilities": []
+  },
+  "DA_Sona_IonicSpark": {
+   "object": "/Character_Sona_IonicSpark/DA_Sona_IonicSpark.DA_Sona_IonicSpark",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_Chandelier_Base": {
+   "object": "/Character_Chandelier_Base/DA_Chandelier_Base.DA_Chandelier_Base",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_Golem": {
+   "object": "/Item_Shared/Character/Golem/DA_Golem.DA_Golem",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_Death_C",
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_FaceAATarget_C",
+    "GA_GolemSpell_C"
+   ],
+   "attack_timeline": "CD_Golem_Attack",
+   "ranged": false
+  },
+  "DA_Minion_Wolf19": {
+   "object": "/Set_19/Minions/Minion_Wolves19/DA_Minion_Wolf19.DA_Minion_Wolf19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Minion_Wolf19_CombatPassive_C"
+   ],
+   "attack_timeline": "CD_Minion_Wolf19_Attack",
+   "ranged": false
+  },
+  "DA_Minion_Raptor19": {
+   "object": "/Set_19/Minions/Minion_Raptor19/DA_Minion_Raptor19.DA_Minion_Raptor19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_Minion_Raptor19_CombatPassive_C"
+   ],
+   "attack_timeline": "CD_Minion_Raptor19_Attack",
+   "ranged": true,
+   "projectile": "DA_Minion_Raptor19_AutoAttackProjectile",
+   "projectile_speed": 2600.0
+  },
+  "DA_Minion_RaptorMini19": {
+   "object": "/Set_19/Minions/Minion_RaptorMini19/DA_Minion_RaptorMini19.DA_Minion_RaptorMini19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Minion_Raptor19_CombatPassive_C"
+   ],
+   "attack_timeline": "CD_Minion_Raptor19_Attack",
+   "ranged": false
+  },
+  "DA_Minion_Krug19": {
+   "object": "/Set_19/Minions/Minion_Krug19/DA_Minion_Krug19.DA_Minion_Krug19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Minion_Krug19_CombatPassive_C"
+   ],
+   "attack_timeline": "CD_Minion_Krug19_Attack",
+   "ranged": false
+  },
+  "DA_Minion_Dragon19": {
+   "object": "/Set_19/Minions/Minion_Dragon19/DA_Minion_Dragon19.DA_Minion_Dragon19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchProjectileAttack_C"
+   ],
+   "attack_timeline": "CD_Minion_Dragon19_Attack",
+   "ranged": true,
+   "projectile": "DA_Minion_Dragon19_AutoAttackProjectile",
+   "projectile_speed": 1000.0
+  },
+  "DA_Minion_ElderDragon19": {
+   "object": "/Set_19/Minions/Minion_ElderDragon19/DA_Minion_ElderDragon19.DA_Minion_ElderDragon19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchProjectileAttack_C",
+    "GA_Minion_ElderDragon19_Spell_C"
+   ],
+   "attack_timeline": "CD_Minion_ElderDragon19_Attack",
+   "ranged": true,
+   "projectile": "DA_Minion_ElderDragon19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Minion_Ranged19": {
+   "object": "/Set_19/Minions/Minion_Ranged/DA_Minion_Ranged19.DA_Minion_Ranged19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchProjectileAttack_C"
+   ],
+   "attack_timeline": "CD_Minion_Ranged19_Attack",
+   "ranged": true,
+   "projectile": "DA_Minion_Ranged19_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  },
+  "DA_Minion_Melee19": {
+   "object": "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchMeleeAttack_C"
+   ],
+   "attack_timeline": "CD_Minion_Melee19_Attack",
+   "ranged": false
+  },
+  "DA_Scuttlecrab": {
+   "object": "/Character_Scuttlecrab_Base/DA_Scuttlecrab.DA_Scuttlecrab",
+   "class": "TFTCharacterData",
+   "abilities": []
+  },
+  "DA_Elise19_Spider": {
+   "object": "/Set_19/Champions/Elise/old/DA_Elise19_Spider.DA_Elise19_Spider",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_EliseSpider19_Attack",
+   "ranged": false
+  },
+  "DA_Nidalee19_Cougar": {
+   "object": "/Set_19/Champions/Nidalee/Unused/DA_Nidalee19_Cougar.DA_Nidalee19_Cougar",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_ShopEvents_C",
+    "GA_Nidalee19_ResetToHuman_C"
+   ],
+   "attack_timeline": "CD_Nidalee19_CougarAttack",
+   "ranged": false
+  },
+  "DA_Shyvana19_Dragon": {
+   "object": "/Set_19/Champions/Shyvana/old/DA_Shyvana19_Dragon.DA_Shyvana19_Dragon",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_Shyvana19_Spell_C",
+    "GA_ShopEvents_C",
+    "GA_ShyvanaDragon19_Passive_C"
+   ],
+   "attack_timeline": "CD_Shyvana19_AttackDragon",
+   "ranged": false
+  },
+  "DA_Minion_Scuttle19": {
+   "object": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_ScuttleParty_Celebration_C",
+    "GA_Death_C",
+    "GA_ScuttleParty_CrabGoldDrop_C"
+   ]
+  },
+  "DA_18_TemplateMelee": {
+   "object": "/Set_Shared/Champions/TemplateMeleeChampion/DA_18_TemplateMelee.DA_18_TemplateMelee",
+   "class": "TFTChampionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_Death_C",
+    "GA_AutoAttack_C",
+    "GA_LaunchMeleeAttack_C",
+    "GA_18_TemplateMelee_Spell_C",
+    "GA_ShopEvents_C"
+   ],
+   "attack_timeline": "CD_18_TemplateMelee_Attack",
+   "ranged": false
+  },
+  "DA_Minion_Melee": {
+   "object": "/Set_Shared/Minions/Minion_Melee/DA_Minion_Melee.DA_Minion_Melee",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchMeleeAttack_C"
+   ],
+   "attack_timeline": "CD_Minion_Melee_Attack",
+   "ranged": false
+  },
+  "DA_Minion_Ranged": {
+   "object": "/Set_Shared/Minions/Minion_Ranged/DA_Minion_Ranged.DA_Minion_Ranged",
+   "class": "TFTMinionData",
+   "abilities": [
+    "GA_DoLaunchAttackLogic_C",
+    "GA_SetAATarget_C",
+    "GA_MoveToTarget_C",
+    "GA_Celebration_C",
+    "GA_AutoAttack_C",
+    "GA_Death_C",
+    "GA_LaunchProjectileAttack_C"
+   ],
+   "attack_timeline": "CD_Minion_Ranged_Attack",
+   "ranged": true,
+   "projectile": "DA_Minion_Ranged_AutoAttackProjectile",
+   "projectile_speed": 2000.0
+  }
+ }
+}
