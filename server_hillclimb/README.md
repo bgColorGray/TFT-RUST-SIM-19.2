@@ -1,6 +1,25 @@
 # 完整战斗双边站位搜索
 
-当前入口为 [summit1000.rs](summit1000.rs)，常驻版二进制名为 `duel_warm`，早期独立进程为 `duel_v2`。只做离线模拟。给定双方棋盘，推荐 `best_pos_list_robust[0]`，坐标按己方原棋子顺序返回。行 0 是后排，行 3 是前排。输出不改变装备、星级或阵容。输入可见 [specs](specs/)，各配置的角色和射程仅用于生成候选。首轮大成阵容测试为 4-2，无强化符文，双方均为 50 金币。
+当前入口为 [summit1000.rs](summit1000.rs)，策略对照程序为 `duel_policy2`，历史常驻程序为 `duel_warm`。只做离线模拟。给定双方棋盘，推荐 `best_pos_list_robust[0]`，坐标按己方原棋子顺序返回。行 0 是后排，行 3 是前排。输出不改变装备、星级或阵容。输入可见 [specs](specs/)，各配置的角色和射程仅用于生成候选。首轮大成阵容测试为 4-2，无强化符文，双方均为 50 金币。
+
+### V1 和 V2 策略对照
+
+V1 对应提交 `07f3a00` 的常驻版。实验使用同一个二进制和战斗逻辑，服务启动时通过 `BIN=bin/duel_policy2 bash run_bilateral.sh serve` 指定程序。每次请求分别传 `"strategy":"v1"` 或 `"strategy":"v2"`。没传策略时保持 V1。切换请求不会复用上一轮的推荐结果。
+
+```python
+# 用示例观察次数估算对方的动作分布。没有观察记录时省略 history。
+request = dict(id="example", strategy="v2", seconds=10, trial=0, spec=spec,
+               history=dict(stay=4, carry=2, front=1, swap=1, other=0))
+```
+
+- V2 先在不动、主力换位、前排横移或换排、两人互换和其他动作之间分配概率。初始假设为不动 35%，其余四类均分 65%。已有观察次数与相当于 10 次观察的初始分布相加，再归一化。`stay_prob` 可显式覆盖不动概率。某轮只在实际抽中的动作类型之间分配换位概率，同类布局均分。没有使用真人样本拟合概率。
+- 默认将换位概率的 25% 留给主动针对，其余按上述行为分布计分。这个比例由 `counter_share` 控制。每批完整战斗得到收益矩阵后，在矩阵上做 192 次虚拟对弈。双方轮流选择针对对方累计策略的最佳响应。用我方混合策略保留互补的父代，并针对该混合策略更新对手候选。最后一轮加入默认站位、近期优胜者与最新候选，在更多对手布局上配对复核。
+- `game.home_mix` 给出我方支持集及概率。`opponent_prior` 和 `opponent_mix` 按 `opponents` 顺序列出行为假设与加入主动针对后的分布。`subgame_gap` 是当前有限矩阵的上下界差，仅用于检查近似求解。实际推荐仍取 `best_pos_list_robust[0]`，即针对最终对手分布评分最高的一个合法站位。独立验收不按复核结果回选，也不把混合策略的估值当成首选实测值。
+- 传 `"games":10000` 时省略 `seconds`，双方至少三人。这是离线固定场数模式，耗时不受 10 秒限制。V1、V2 均以 170×4 场开局，10 轮各 104×7 场，终选 12×17×10 场，严格合计 10000 场。V1 沿用原版评分、候选生成和反制规则，原来按耗时分配的批次改为两版共用的固定批次。
+
+在服务器实验目录执行 `bash run_policy_ab.sh`。计时用 CPU 64–191 的 64 个物理核，固定场数与复核用同一组核的 128 个逻辑线程。每组试验的前后顺序交替，每档每场景重复三次。用独立的 96 个原位种子、16 种换位各 12 个种子复核，换位集排除同场景两版所有预算下的对手棋盘。固定按原位 35%、换位 65% 计算独立加权分。场景等权，报告默认站位基线和每个场景三次中最低分的平均值。
+
+默认策略切换条件在复核前确定。两档加权均值、10 秒组换位均值和各场景最差一次的平均表现均需提升，且 10 秒组每次均应按时返回。样本只有三次，结果只能支持本批工程选择。
 
 ### 常驻搜索与 3–7 人口
 
@@ -72,13 +91,14 @@ with subprocess.Popen(["bash", "run_bilateral.sh", "serve"], text=True,
 以下命令从实验目录执行，预期 `src` 为已应用项目 [模拟器补丁](../patches/README.md) 的 Rust 工作区。使用 96 物理核 EPYC 的 CPU 16–191，另留 0–15 给其他引擎实验。每次对照请独立设置 OUT，避免混入旧运行。
 
 ```bash
-mkdir -p bin
+mkdir -p bin src/crates/tft-engine/examples/duel
+install -m644 duel/strategy.rs src/crates/tft-engine/examples/duel/strategy.rs
 install -m644 summit1000.rs src/crates/tft-engine/examples/duel.rs
 export RUSTFLAGS="-C target-cpu=native" TFT_DATA="$PWD/src/data"
 cargo test --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
 cargo build --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
-install -m755 src/target/release/examples/duel bin/duel_warm
-export BIN=bin/duel_warm
+install -m755 src/target/release/examples/duel bin/duel_policy2
+export BIN=bin/duel_policy2
 python3 check_resident.py --out "results/warm_$(date +%Y%m%d_%H%M%S)"
 python3 -m unittest -v test_bilateral
 export ROOT="$PWD" OUT="results/duel_$(date +%Y%m%d_%H%M%S)"
@@ -92,7 +112,7 @@ python3 validate_bilateral.py --bin "$BIN" --out "$OUT"
 ```bash
 cpus=$(seq -s, 16 2 190)
 LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2 taskset -c "$cpus" \
-  bin/duel_warm search specs/yasuo_vs_jhin.json bilateral_coop 10 88 0 answer.json "$cpus"
+  bin/duel_policy2 search specs/yasuo_vs_jhin.json bilateral_coop 10 88 0 answer.json "$cpus"
 ```
 
 ## 早期对照工具

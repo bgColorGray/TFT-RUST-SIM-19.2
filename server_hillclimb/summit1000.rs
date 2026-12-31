@@ -2,6 +2,8 @@
 //! search SPEC bilateral_coop|single_deep SECONDS THREADS TRIAL OUTPUT CPUS [INITIAL]
 //! evalpos SPEC POSITIONS AWAY_BOARDS SEEDS SEED_BASE THREADS OUTPUT CPUS
 //! serve WARMUP_SPEC THREADS CPUS   (line-delimited JSON over stdin/stdout)
+#[path = "duel/strategy.rs"]
+mod strategy;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::io::{self, BufRead, Write};
@@ -9,6 +11,7 @@ use std::rc::Rc;
 use std::sync::mpsc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use strategy::Policy;
 use tft_engine::engine_match::{BoardOverride, EngineFight};
 use tft_engine::image::Image;
 use tft_match::frame::{Match, Round, Rules};
@@ -802,6 +805,21 @@ fn atomic_json(path: &str, data: &Value) {
 fn read_json(path: &str) -> Value {
     serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
 }
+// In paired experiments both methods use the identical number of candidates,
+// opponent boards and seeds, independently of system load and fight length.
+fn schedule(round: usize) -> (usize, usize, usize) {
+    match round {
+        0 => (170, 4, 1),
+        1..=10 => (104, 7, 1),
+        11 => (12, 17, 10),
+        _ => unreachable!(),
+    }
+}
+#[derive(Clone, Copy, Default)]
+struct Options {
+    policy: Option<Policy>,
+    fixed_games: bool,
+}
 fn search(
     pool: &Pool,
     mode: &str,
@@ -809,9 +827,14 @@ fn search(
     trial: u64,
     initial: &[Value],
     start: Instant,
+    options: Options,
 ) -> Value {
     let spec = &pool.spec;
     let single = mode == "single_deep";
+    let improved = options.policy.is_some();
+    let exact = options.fixed_games;
+    let mut strategy_info = Value::Null;
+    let mut champion_pool = Vec::new();
     assert!(single || mode == "bilateral_coop");
     assert!(budget.is_finite() && budget > 0.);
     let deadline = start + Duration::from_secs_f64((budget - 0.075).max(0.));
@@ -839,34 +862,74 @@ fn search(
     let mut speed = pool.width as f64 * 1.3;
     let mut final_round = false;
     let mut last_batch = 0.;
-    while Instant::now() < deadline {
+    while exact || Instant::now() < deadline {
         let remaining = deadline
             .saturating_duration_since(Instant::now())
             .as_secs_f64();
-        let short = budget <= 20.;
+        let short = !exact && budget <= 20.;
         let reserve = if short {
             (budget * 0.34).min(4.)
         } else {
             (budget * 0.16).clamp(6., 70.)
         };
-        let final_now = rounds > 0 && remaining <= reserve + last_batch * 0.72;
+        let final_now = if exact {
+            rounds == 11
+        } else {
+            rounds > 0 && remaining <= reserve + last_batch * 0.72
+        };
+        let plan = if exact { Some(schedule(rounds)) } else { None };
         let (home, cols, seeds) = if final_now {
-            let h: Vec<_> = frontier
-                .iter()
-                .copied()
-                .take(if short { 5 } else { 12 })
-                .collect();
+            let mut h: Vec<_> = Vec::new();
+            let cap = if let Some((width, _, _)) = plan {
+                width
+            } else if short {
+                if improved {
+                    6
+                } else {
+                    5
+                }
+            } else {
+                12
+            };
+            if improved {
+                // Explicitly pit the no-change option and strong past parents against the latest frontier.
+                h.push(base);
+                for &p in frontier
+                    .iter()
+                    .take(3)
+                    .chain(champion_pool.iter().rev().take(2))
+                    .chain(elite.iter())
+                    .chain(frontier.iter())
+                {
+                    if h.len() == cap {
+                        break;
+                    }
+                    if !h.contains(&p) {
+                        h.push(p)
+                    }
+                }
+            } else {
+                h.extend(frontier.iter().copied().take(cap))
+            }
             let cols = if single {
                 1
             } else if short {
-                6
+                if improved {
+                    11
+                } else {
+                    6
+                }
             } else {
                 17
             };
             let seeds = ((remaining * speed * 0.79) / (h.len() * cols) as f64)
                 .floor()
                 .clamp(1., 256.) as usize;
-            (h, cols, seeds)
+            if let Some((_, c, s)) = plan {
+                (h, c, s)
+            } else {
+                (h, cols, seeds)
+            }
         } else {
             let cols = if single {
                 1
@@ -888,6 +951,7 @@ fn search(
                 ((remaining - reserve) * 0.33).clamp(1.6, 9.)
             };
             let width = ((slice * speed / (cols * seeds) as f64) as usize).clamp(12, 224);
+            let (width, cols, seeds) = plan.unwrap_or((width, cols, seeds));
             let h = if rounds == 0 {
                 let mut init = elite.clone();
                 for _ in 0..width.saturating_sub(init.len()) {
@@ -902,12 +966,36 @@ fn search(
             };
             (h, cols, seeds)
         };
-        let away = opponents(spec, &hard, cols, &mut adversary);
+        let mut home = home;
+        if let Some((width, _, _)) = plan {
+            if final_now {
+                assert_eq!(
+                    home.len(),
+                    width,
+                    "finalists must all come from the search or default"
+                );
+            }
+            // A duplicate opening must not silently reduce the fixed budget.
+            while home.len() < width {
+                let p = prior_pos(&mut rng, spec);
+                if !home.contains(&p) {
+                    home.push(p)
+                }
+            }
+        }
+        let away = if improved {
+            strategy::sample(spec, &hard, cols, rounds, &mut adversary)
+        } else {
+            opponents(spec, &hard, cols, &mut adversary)
+        };
+        if exact {
+            assert_eq!(away.len(), cols)
+        }
         tested.extend(away.iter().copied());
         // Search seeds are even, held-out seeds odd. Each rank compares identical scenarios.
         let seed = 2 * (1_000_000_000u64 + trial * 10_000_000_000 + rounds as u64 * 50_000_000);
         let tick = Instant::now();
-        let m = pool.play(&home, &away, seeds, seed, Some(deadline));
+        let m = pool.play(&home, &away, seeds, seed, (!exact).then_some(deadline));
         done += m.done;
         if m.seeds == 0 {
             break;
@@ -916,10 +1004,22 @@ fn search(
         speed = (speed * 0.3 + 0.7 * m.done as f64 / last_batch).max(1.);
         used += home.len() * away.len() * m.seeds;
         seen.extend(home.iter().copied());
-        let ranking = m.rank(home.len());
-        let counters = m.counters(&ranking[..ranking.len().min(5)]);
-        hard = counters.iter().take(8).map(|&i| away[i]).collect();
-        elite = best_set(&home, &ranking, 12);
+        let solved = options
+            .policy
+            .map(|p| strategy::solve(&m, p.prior(spec, &away), p.counter));
+        let ranking = if let Some(ref solution) = solved {
+            strategy_info = solution.output(&m, &home, n);
+            hard = solution.counters.iter().take(8).map(|&i| away[i]).collect();
+            elite = solution.parents(&home);
+            champion_pool.push(home[solution.ranking[0]]);
+            solution.ranking.clone()
+        } else {
+            let ranking = m.rank(home.len());
+            let counters = m.counters(&ranking[..ranking.len().min(5)]);
+            hard = counters.iter().take(8).map(|&i| away[i]).collect();
+            elite = best_set(&home, &ranking, 12);
+            ranking
+        };
         frontier = ranking.iter().take(12).map(|&i| home[i]).collect();
         let mut by_fixed = ranking.clone();
         by_fixed.sort_by(|&i, &j| m.row(j)[0].0.total_cmp(&m.row(i)[0].0));
@@ -928,8 +1028,12 @@ fn search(
             .iter()
             .take(12)
             .map(|&i| {
+                let legacy = objective(m.row(i), |x| x.0);
+                let (weighted, adjusted) = solved
+                    .as_ref()
+                    .map_or((legacy, legacy), |x| x.scores(m.row(i)));
                 json!({
-                    "fixed":m.row(i)[0].0,"weighted":objective(m.row(i),|x|x.0),
+                    "fixed":m.row(i)[0].0,"weighted":weighted,"adjusted":adjusted,
                     "per_board":m.row(i).iter().map(|x|x.0).collect::<Vec<_>>()
                 })
             })
@@ -966,6 +1070,14 @@ fn search(
         "best_pos_list":encode(&frontier),"scores":rows,"trace":trace,
         "opponents":recent.iter().map(enc_away).collect::<Vec<_>>(),
         "tested_opponents":tested.iter().map(enc_away).collect::<Vec<_>>()});
+    result["strategy"] = json!(if improved { "v2" } else { "v1" });
+    if exact {
+        result["budget_sec"] = Value::Null;
+        result["budget_games"] = json!(10000);
+    }
+    if improved {
+        result["game"] = strategy_info;
+    }
     result["actual_search_wall_ms"] = json!(start.elapsed().as_secs_f64() * 1000.);
 
     result
@@ -987,7 +1099,47 @@ fn request(pool: &mut Pool, rules: &Rules, line: &str, start: Instant) -> Result
                 .map_or(Some(0), Value::as_u64)
                 .filter(|n| *n <= 1000000)
                 .ok_or("invalid trial")?;
-            search(pool, "bilateral_coop", budget, trial, &[], start)
+            let policy = match req.get("strategy").map_or(Some("v1"), Value::as_str) {
+                Some("v1") => {
+                    if ["stay_prob", "counter_share", "history"]
+                        .iter()
+                        .any(|k| req.get(k).is_some())
+                    {
+                        return Err("behavior settings require strategy v2".into());
+                    }
+                    None
+                }
+                Some("v2") => Some(Policy::parse(&req)?),
+                _ => return Err("unknown strategy".into()),
+            };
+            let fixed_games = match req.get("games") {
+                None => false,
+                Some(v)
+                    if v.as_u64() == Some(10000)
+                        && req.get("seconds").is_none()
+                        && spec.n_home >= 3
+                        && spec.away_base.len() >= 3 =>
+                {
+                    true
+                }
+                _ => {
+                    return Err(
+                        "use games=10000 without seconds on boards of at least three units".into(),
+                    )
+                }
+            };
+            search(
+                pool,
+                "bilateral_coop",
+                budget,
+                trial,
+                &[],
+                start,
+                Options {
+                    policy,
+                    fixed_games,
+                },
+            )
         }
         Some("eval") => {
             let seeds = req["seeds"]
@@ -1071,6 +1223,7 @@ fn main() {
             a[3].parse().unwrap(),
             initial.as_array().unwrap(),
             start,
+            Options::default(),
         );
         atomic_json(&a[4], &result);
         println!(
@@ -1117,6 +1270,16 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn budget_is_exact() {
+        let total: usize = (0..12)
+            .map(|r| {
+                let (h, a, s) = schedule(r);
+                h * a * s
+            })
+            .sum();
+        assert_eq!(total, 10000);
+    }
     #[test]
     fn partial_boards_infer_each_level_and_respect_explicit_levels() {
         let rules = Rules::load_default();

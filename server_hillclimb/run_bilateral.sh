@@ -20,7 +20,7 @@ run_case() {
 case "${1:-}" in
     serve)
         cpus=$(seq -s, 16 2 190)
-        exec taskset -c "$cpus" "${BIN:-bin/duel_warm}" serve "${2:-specs/yasuo_vs_jhin.json}" 88 "$cpus" ;;
+        exec taskset -c "$cpus" "${BIN:-bin/duel_policy2}" serve "${2:-specs/yasuo_vs_jhin.json}" 88 "$cpus" ;;
     short)
         for scene in "${scenes[@]}"; do run_case "$scene" 10 88 "$(seq -s, 16 2 190)"; done ;;
     long)
