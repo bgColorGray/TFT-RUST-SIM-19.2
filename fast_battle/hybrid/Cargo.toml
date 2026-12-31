@@ -1,0 +1,19 @@
+[package]
+name = "hybrid"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = ["system-alloc"]
+system-alloc = ["tft-engine/system-alloc"]
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sim_fast = { path = "../sim_fast" }
+tft-engine = { path = "../pristine/TFT-RUST-SIM/crates/tft-engine" }
+tft-match = { path = "../pristine/TFT-RUST-SIM/crates/tft-match" }
+tft-rng = { path = "../pristine/TFT-RUST-SIM/crates/tft-rng" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1

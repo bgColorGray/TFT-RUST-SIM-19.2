@@ -293,3 +293,48 @@ json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'Wrote {OUT}: {len(champs_out)} champs, {len(items_out)} items, {len(traits_out)} traits, size={os.path.getsize(OUT)}')
 missing_aa = [k for k, v in champs_out.items() if not v['aa_rows']]
 print('champs missing AA rows:', missing_aa[:20], len(missing_aa))
+
+# Extract trait tiers thresholds and static GE modifiers per tier
+trait_ge_static = {}
+for k, v in objs.items():
+    if '/Trait/' in k and k.endswith('.TiersComponent'):
+        tname = k.split('.')[0].split('/')[-1]
+        tiers = []
+        for tier in v.get('props', {}).get('Tiers', []):
+            th = tier.get('Threshold', 0)
+            effs = []
+            for te in tier.get('TargetEffectsForTier', []) or []:
+                ec = (te.get('Effect') or {}).get('@c')
+                gep = ge_by_cls.get(ec or '', {})
+                mods = []
+                for m in gep.get('Modifiers', []) or []:
+                    an = m.get('Attribute', {}).get('AttributeName', '')
+                    op = m.get('ModifierOp', 0)
+                    mm = m.get('ModifierMagnitude', {})
+                    sf = mm.get('ScalableFloatMagnitude', {})
+                    val = sf.get('Value', 0.0)
+                    crows = curve_rows_from_ref(sf.get('Curve'))
+                    if crows:
+                        # trait level might be tier count or trait count; store curve rows compactly
+                        mods.append({'attr': an, 'op': op, 'val': val, 'curve': [[x, y] for x, y in crows[:12]]})
+                    else:
+                        mods.append({'attr': an, 'op': op, 'val': val})
+                if mods:
+                    effs.append(mods)
+            tiers.append({'th': th, 'mods': effs})
+        trait_ge_static[tname] = tiers
+
+# Also map trait path name (from champ 'traits' field) to traits_out and breakpoints
+out['trait_ge_static'] = trait_ge_static
+# Add unique trait flag & breakpoints into out['traits'] indexed by DA_xxx short too
+short_traits = {}
+for tk, tv in out['traits'].items():
+    short_traits[tk] = tv
+    # try matching curve short name
+    base = tk[3:] if tk.startswith('DA_') else tk
+    for cand in [tk, f'CT_{base}']:
+        if cand in out['trait_curves']:
+            tv['curve_table'] = cand
+out['traits_by_da'] = short_traits
+json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+print(f'Updated {OUT}: trait_ge_static={len(trait_ge_static)} size={os.path.getsize(OUT)}')
