@@ -47,7 +47,12 @@
 
 ## Git 版本管理与第三方源码恢复
 
-本项目根目录有独立 Git 仓库。`third_party/*` 和 `fast_battle/TFT-RUST-SIM` 自带 `.git`（上游开源仓库），外层仓库通过 [`patches/`](patches/README.md) 保存上游 commit 锁定、本地修改补丁（`*.patch`）和新增源码快照（`examples/`、`src/bin/`），换机器执行 `python3 patches/restore_upstreams.py` 可一键恢复上游代码+本地修改。编译产物、虚拟环境、模型权重张量、原始视频和正在进行的 `re_tft_gwen/` 逆向工作区不进 Git（见 `.gitignore`）。
+本项目根目录的 Git 远端指向我们从上游模拟器仓库 fork 的仓库：
+- 远端：`https://github.com/bgColorGray/TFT-RUST-SIM-19.2`（fork 自 `luiisfindme-art/TFT-RUST-SIM-19.2`，公开可见）
+- 分支：本项目完整代码与文档推在 **`jcc-ai`** 分支（保留上游原版 `main` 分支不被覆盖），本地 `jcc-ai` 跟踪 `origin/jcc-ai`。
+- 预测模型上游 `luiisfindme-art/TFT-FIGHT-MODEL-19.2` 也已 fork 至 `bgColorGray/TFT-FIGHT-MODEL-19.2`；各子目录仓库的 `origin` 指向我们的 fork，`upstream` 指向上游原作者仓库。
+
+`third_party/*` 和 `fast_battle/TFT-RUST-SIM` 自带 `.git`（上游开源仓库），外层仓库通过 [`patches/`](patches/README.md) 保存上游 commit 锁定、本地修改补丁（`*.patch`）和新增源码快照（`examples/`、`src/bin/`），换机器执行 `python3 patches/restore_upstreams.py` 可一键恢复上游代码+本地修改。编译产物、虚拟环境、模型权重张量、原始视频和正在进行的 `re_tft_gwen/` 逆向工作区不进 Git（见 `.gitignore`）。
 
 ## 快速复现
 
