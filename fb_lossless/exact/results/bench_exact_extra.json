@@ -1,0 +1,303 @@
+{
+  "cpu": 14,
+  "runs": [
+    {
+      "scene": "yasuo_vs_jinx",
+      "binary": "orig",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 5.0885,
+      "fights_per_wall_s": 3.144,
+      "fights_per_cpu_s": 3.158,
+      "setup": 25.48,
+      "loop": 285.14,
+      "end": 0.02,
+      "game_sec": 14.41
+    },
+    {
+      "scene": "yasuo_vs_jinx",
+      "binary": "exact",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 4.5864,
+      "fights_per_wall_s": 3.489,
+      "fights_per_cpu_s": 3.506,
+      "setup": 23.86,
+      "loop": 254.68,
+      "end": 0.02,
+      "game_sec": 14.41
+    },
+    {
+      "scene": "yasuo_vs_jinx",
+      "binary": "extra",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 4.0962,
+      "fights_per_wall_s": 3.906,
+      "fights_per_cpu_s": 3.929,
+      "setup": 22.34,
+      "loop": 226.0,
+      "end": 0.02,
+      "game_sec": 14.41
+    },
+    {
+      "scene": "yasuo_vs_jhin",
+      "binary": "orig",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 6.7662,
+      "fights_per_wall_s": 2.365,
+      "fights_per_cpu_s": 2.372,
+      "setup": 19.03,
+      "loop": 395.28,
+      "end": 0.02,
+      "game_sec": 16.03
+    },
+    {
+      "scene": "yasuo_vs_jhin",
+      "binary": "exact",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 4.9427,
+      "fights_per_wall_s": 3.237,
+      "fights_per_cpu_s": 3.25,
+      "setup": 15.59,
+      "loop": 285.97,
+      "end": 0.02,
+      "game_sec": 16.03
+    },
+    {
+      "scene": "yasuo_vs_jhin",
+      "binary": "extra",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 4.8779,
+      "fights_per_wall_s": 3.28,
+      "fights_per_cpu_s": 3.293,
+      "setup": 15.42,
+      "loop": 282.2,
+      "end": 0.02,
+      "game_sec": 16.03
+    },
+    {
+      "scene": "ahri_vs_jhin",
+      "binary": "orig",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 9.8934,
+      "fights_per_wall_s": 1.617,
+      "fights_per_cpu_s": 1.621,
+      "setup": 18.85,
+      "loop": 589.62,
+      "end": 0.02,
+      "game_sec": 22.26
+    },
+    {
+      "scene": "ahri_vs_jhin",
+      "binary": "exact",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 7.68,
+      "fights_per_wall_s": 2.083,
+      "fights_per_cpu_s": 2.089,
+      "setup": 16.03,
+      "loop": 454.52,
+      "end": 0.02,
+      "game_sec": 22.26
+    },
+    {
+      "scene": "ahri_vs_jhin",
+      "binary": "extra",
+      "pair": 0,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 8.586,
+      "fights_per_wall_s": 1.864,
+      "fights_per_cpu_s": 1.898,
+      "setup": 18.82,
+      "loop": 506.99,
+      "end": 0.02,
+      "game_sec": 22.26
+    },
+    {
+      "scene": "yasuo_vs_jinx",
+      "binary": "extra",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 3.9104,
+      "fights_per_wall_s": 4.092,
+      "fights_per_cpu_s": 4.113,
+      "setup": 21.39,
+      "loop": 216.11,
+      "end": 0.02,
+      "game_sec": 14.41
+    },
+    {
+      "scene": "yasuo_vs_jinx",
+      "binary": "exact",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 4.2338,
+      "fights_per_wall_s": 3.779,
+      "fights_per_cpu_s": 3.799,
+      "setup": 22.6,
+      "loop": 234.22,
+      "end": 0.02,
+      "game_sec": 14.41
+    },
+    {
+      "scene": "yasuo_vs_jinx",
+      "binary": "orig",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 5.0712,
+      "fights_per_wall_s": 3.155,
+      "fights_per_cpu_s": 3.168,
+      "setup": 25.42,
+      "loop": 284.2,
+      "end": 0.02,
+      "game_sec": 14.41
+    },
+    {
+      "scene": "yasuo_vs_jhin",
+      "binary": "extra",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 5.4778,
+      "fights_per_wall_s": 2.921,
+      "fights_per_cpu_s": 2.932,
+      "setup": 16.8,
+      "loop": 317.21,
+      "end": 0.02,
+      "game_sec": 16.03
+    },
+    {
+      "scene": "yasuo_vs_jhin",
+      "binary": "exact",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 5.0395,
+      "fights_per_wall_s": 3.175,
+      "fights_per_cpu_s": 3.189,
+      "setup": 15.64,
+      "loop": 291.58,
+      "end": 0.02,
+      "game_sec": 16.03
+    },
+    {
+      "scene": "yasuo_vs_jhin",
+      "binary": "orig",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 6.8668,
+      "fights_per_wall_s": 2.33,
+      "fights_per_cpu_s": 2.341,
+      "setup": 19.28,
+      "loop": 401.16,
+      "end": 0.02,
+      "game_sec": 16.03
+    },
+    {
+      "scene": "ahri_vs_jhin",
+      "binary": "extra",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 8.3377,
+      "fights_per_wall_s": 1.919,
+      "fights_per_cpu_s": 1.952,
+      "setup": 17.51,
+      "loop": 493.06,
+      "end": 0.02,
+      "game_sec": 22.26
+    },
+    {
+      "scene": "ahri_vs_jhin",
+      "binary": "exact",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 8.0443,
+      "fights_per_wall_s": 1.989,
+      "fights_per_cpu_s": 1.995,
+      "setup": 17.08,
+      "loop": 475.55,
+      "end": 0.02,
+      "game_sec": 22.26
+    },
+    {
+      "scene": "ahri_vs_jhin",
+      "binary": "orig",
+      "pair": 1,
+      "threads": 1.0,
+      "done": 16.0,
+      "wall_s": 10.7054,
+      "fights_per_wall_s": 1.495,
+      "fights_per_cpu_s": 1.498,
+      "setup": 20.05,
+      "loop": 638.11,
+      "end": 0.02,
+      "game_sec": 22.26
+    }
+  ],
+  "cpu_rate": {
+    "by_scene": {
+      "yasuo_vs_jinx": {
+        "orig": 3.1630000000000003,
+        "exact": 3.6525,
+        "extra": 4.021
+      },
+      "yasuo_vs_jhin": {
+        "orig": 2.3565,
+        "exact": 3.2195,
+        "extra": 3.1125
+      },
+      "ahri_vs_jhin": {
+        "orig": 1.5594999999999999,
+        "exact": 2.042,
+        "extra": 1.9249999999999998
+      }
+    },
+    "geometric_speedup": {
+      "exact": 1.273583602627172,
+      "extra": 1.2749917774850696
+    }
+  },
+  "wall_rate": {
+    "by_scene": {
+      "yasuo_vs_jinx": {
+        "orig": 3.1494999999999997,
+        "exact": 3.634,
+        "extra": 3.9989999999999997
+      },
+      "yasuo_vs_jhin": {
+        "orig": 2.3475,
+        "exact": 3.206,
+        "extra": 3.1005
+      },
+      "ahri_vs_jhin": {
+        "orig": 1.556,
+        "exact": 2.036,
+        "extra": 1.8915000000000002
+      }
+    },
+    "geometric_speedup": {
+      "exact": 1.272789164610188,
+      "extra": 1.2679755902974759
+    }
+  }
+}

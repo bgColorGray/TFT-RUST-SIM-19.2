@@ -1,0 +1,7 @@
+/work/
+/target/
+/src/
+/bin/
+/pgo/
+/results/*
+!/results/*.json

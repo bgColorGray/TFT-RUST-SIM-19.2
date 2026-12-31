@@ -1,0 +1,35 @@
+{
+  "binary": "ad4fc56bfc5ad6b35066397bfcb9c9d96a377455ed941e19244415cece2821ae",
+  "cases": 132,
+  "fresh": 36,
+  "seed_base": 99000271,
+  "fingerprints": {
+    "orig_ahri_vs_jhin_fresh.jsonl": "ae18eaf27890aea534442ecdbe65edaf728f574a2adaabbce5386f72d52922ff",
+    "orig_ahri_vs_jhin_reuse.jsonl": "ae18eaf27890aea534442ecdbe65edaf728f574a2adaabbce5386f72d52922ff",
+    "orig_ahri_vs_vayne_reuse.jsonl": "7376a08967242acd1807ae1762b3fcb08d788754357eb3bac337583126c7f74c",
+    "orig_jhin_vs_jinx_reuse.jsonl": "4ca7429a5cd92185ddae5f4bcd3929fcc8b9b0f72bae5692da3570e59442889e",
+    "orig_jhin_vs_vayne_reuse.jsonl": "2b825e2126d4b7c4dec31cc1b22cf94f6a6c2700df280ca053f3662307de56ba",
+    "orig_kayle_vs_jhin_reuse.jsonl": "2a992828f3813dafe0bae847dddef72091e06154b1e76d8760747df40cf5b81f",
+    "orig_vayne_vs_viego_reuse.jsonl": "0c9d978f6b1a3d7f898258b325418e1d9eb1cbc77ae6319d7c01182853d1baf3",
+    "orig_yasuo_vs_jhin_fresh.jsonl": "6bf31299aafa07419aaed7d00fafa147cecc6651ecd32308d44c482f3b264469",
+    "orig_yasuo_vs_jhin_reuse.jsonl": "6bf31299aafa07419aaed7d00fafa147cecc6651ecd32308d44c482f3b264469",
+    "orig_yasuo_vs_jinx_fresh.jsonl": "67f37ca6745aa54ee216b7bda36df0d9398f0670ba260c3b5396144607007395",
+    "orig_yasuo_vs_jinx_reuse.jsonl": "67f37ca6745aa54ee216b7bda36df0d9398f0670ba260c3b5396144607007395",
+    "orig_yasuo_vs_kayle_reuse.jsonl": "f83537ad18cc3f864439055da4e9884fcf4ffc5d55c92f6d10df93955ce4c727",
+    "orig_yasuo_vs_vayne_reuse.jsonl": "9796cd9e77496541bfc7e4e69473d890b79f2f116f8d141c743ddd954e43714a",
+    "orig_yasuo_vs_viego_reuse.jsonl": "fe7a2c600f6b5e47a755d42d6fe0984e90eaa22f2801e03a1c1dd5f4a4a1004b"
+  },
+  "inputs": {
+    "ahri_vs_jhin.json": "b95d95479984b610f579e28b9bfcef2cf7e103f76268f6d747e89699536fa379",
+    "ahri_vs_vayne.json": "f0bc02a18746fd85e129bedab6cb097310f2ed7236a5d06fac7dfd1ff9703945",
+    "jhin_vs_jinx.json": "2f83f0210c5b51407cb5765ff7e478f118731f5211d201ea7d60c9b91f84f6f2",
+    "jhin_vs_vayne.json": "bcb709dfe463b0ef23c114d09b1aff9bdf2ffdda0fcfeaf38f516df21055748f",
+    "kayle_vs_jhin.json": "d1eb6c02bbf9780cfae2f0639234b50b8dea8af285eb31be59ed215d99e023db",
+    "vayne_vs_viego.json": "7954bd8884e4f74e8f350e1ddea7113d50a7b1251377266765bc2ffbf156f811",
+    "yasuo_vs_jhin.json": "c975e4f84d9691f1a0f7bd604313ec55bb294faae5316c08380349303c9a91b3",
+    "yasuo_vs_jinx.json": "dc0e5015a73d50d13635434ded973b1a4e0b0559d0e46fc3d5dc2ac2c1164b9b",
+    "yasuo_vs_kayle.json": "917ae624b5acb14a6c180cbde086e4262827a96393249f085bd868cc3f05374d",
+    "yasuo_vs_vayne.json": "2a3f261f6c710f55997378078c017b81ba3581fc9cb9523a9d5bd7235cb13ed7",
+    "yasuo_vs_viego.json": "a6c936e9d9b70de2167455ce9869c0ca9a3fbc7b23c33d6d79254b435b417dc9"
+  }
+}

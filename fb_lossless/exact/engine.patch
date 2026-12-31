@@ -1,0 +1,357 @@
+--- a/crates/tft-engine/src/asc.rs
++++ b/crates/tft-engine/src/asc.rs
+@@ -854,6 +854,8 @@
+ /// What a spec's definition says, worked out the first time it is asked for.
+ #[derive(Default)]
+ pub struct SpecKnown {
++    assets: std::cell::OnceCell<Vec<Name>>,
++    grants: std::cell::OnceCell<Vec<Name>>,
+     reqs: [RefCell<Option<Rc<Requirements>>>; 3],
+     comps: RefCell<Option<Rc<Vec<ObjRef>>>>,
+     mods: RefCell<Option<Rc<Vec<ModDef>>>>,
+@@ -1001,6 +1003,16 @@
+ pub const REQ_REMOVAL: usize = 2;
+
+ impl SpecN {
++    // Only the immutable definition is shared. Runtime tags still come from
++    // this spec on every query, including after add/remove and stack changes.
++    fn assets(&self) -> &[Name] {
++        self.known.assets.get_or_init(|| asset_tags(&self.defn))
++    }
++
++    fn grants(&self) -> &[Name] {
++        self.known.grants.get_or_init(|| granted_tags(&self.defn))
++    }
++
+     /// The definition's tag requirements of one kind: application, ongoing or removal (REQ_*).
+     pub fn requirements(&self, which: usize) -> Rc<Requirements> {
+         if let Some(r) = self.known.reqs[which].borrow().as_ref() {
+@@ -3057,7 +3069,7 @@
+     pub fn try_activate_gated(self: &Rc<Self>, w: &World, tag: Name, required: Option<Name>, gate: &Rc<AscN>) -> bool {
+         let _prof = crate::prof::enter(crate::n!("asc: try_activate_by_tag"));
+         // only the abilities this tag triggers, as the list stands now (a spec's triggers never change)
+-        let specs = self.triggered_by(tag);
++        let Some(specs) = self.trig_index.borrow().get(&tag).cloned() else { return true };
+         for spec in specs.iter() {
+             if let Some(r) = required {
+                 if !gate.tags.has(r) {
+@@ -5283,7 +5295,7 @@
+
+ /// An "asset tags" query's tags of an active effect: the definition's asset tags and the spec's own.
+ pub fn all_asset_tags(eff: &Eff) -> Vec<Name> {
+-    let mut t = asset_tags(&eff.spec.defn);
++    let mut t = eff.spec.assets().to_vec();
+     t.extend(eff.spec.dynamic_tags.borrow().iter().copied());
+     t
+ }
+@@ -5292,9 +5304,18 @@
+ /// own.
+ pub fn all_tags(eff: &Eff) -> Vec<Name> {
+     let mut t = all_asset_tags(eff);
+-    t.extend(granted_tags(&eff.spec.defn));
++    t.extend_from_slice(eff.spec.grants());
+     t.extend(eff.spec.dynamic_granted.borrow().iter().copied());
+     t
++}
++
++/// A membership test needs no combined temporary tag vector.
++pub fn has_effect_tag(eff: &Eff, tags: &[Name]) -> bool {
++    let s = &eff.spec;
++    T::has_any(s.assets(), tags, false)
++        || T::has_any(&s.dynamic_tags.borrow(), tags, false)
++        || T::has_any(s.grants(), tags, false)
++        || T::has_any(&s.dynamic_granted.borrow(), tags, false)
+ }
+
+ /// One component's work at its effect's removal.
+@@ -6670,28 +6691,30 @@
+             return false;
+         }
+     }
+-    let mut own = asset_tags(defn);
+-    own.extend(spec.dynamic_tags.borrow().iter().copied());
+     let etq = q.get(crate::n!("EffectTagQuery"));
+-    if !T::query_empty(&etq) && !T::query_matches(&etq, &own) {
+-        return false;
+-    }
+-    let mut made = own.clone();
+-    if let Some(ab) = spec.ability.as_ref().and_then(ability_of) {
+-        made.extend(T::names(&fd(&ab.spec.defaults, n!("AbilityTags"))));
+-    }
+     let stq = q.get(crate::n!("SourceTagQuery"));
+-    if !T::query_empty(&stq) && !T::query_matches(&stq, &made) {
+-        return false;
+-    }
+     let satq = q.get(crate::n!("SourceAggregateTagQuery"));
+-    if !T::query_empty(&satq) {
+-        let mut all = made.clone();
+-        if let Some(s) = &spec.source {
+-            all.extend(s.tags.all());
+-        }
+-        if !T::query_matches(&satq, &all) {
++    let (effect, source, aggregate) = (!T::query_empty(&etq), !T::query_empty(&stq), !T::query_empty(&satq));
++    if effect || source || aggregate {
++        let mut tags = all_asset_tags(eff);
++        if effect && !T::query_matches(&etq, &tags) {
+             return false;
++        }
++        if source || aggregate {
++            if let Some(ab) = spec.ability.as_ref().and_then(ability_of) {
++                tags.extend(T::names(&fd(&ab.spec.defaults, n!("AbilityTags"))));
++            }
++            if source && !T::query_matches(&stq, &tags) {
++                return false;
++            }
++            if aggregate {
++                if let Some(s) = &spec.source {
++                    tags.extend(s.tags.all());
++                }
++                if !T::query_matches(&satq, &tags) {
++                    return false;
++                }
++            }
+         }
+     }
+     let ma = q.get(crate::n!("ModifyingAttribute"));
+--- a/crates/tft-engine/src/natives_gas.rs
++++ b/crates/tft-engine/src/natives_gas.rs
+@@ -243,7 +243,7 @@
+ }
+
+ fn remove_with_granted_tags(w: &World, asc: &Rc<AscN>, tag_names: &[Name], stacks: i64) {
+-    asc::remove_matching(w, asc, stacks, &|e: &Rc<Eff>| T::has_any(&asc::all_tags(e), tag_names, false));
++    asc::remove_matching(w, asc, stacks, &|e: &Rc<Eff>| asc::has_effect_tag(e, tag_names));
+ }
+
+ pub fn effect_of(w: &World, handle: &Value) -> Option<Rc<Eff>> {
+--- a/crates/tft-engine/src/tags.rs
++++ b/crates/tft-engine/src/tags.rs
+@@ -47,11 +47,11 @@
+         Value::Struct(s) => {
+             let l = s.borrow().get(&crate::n!("GameplayTags")).cloned();
+             match l {
+-                Some(Value::List(l)) => l.borrow().iter().filter(|t| valid(t)).map(name_of).collect(),
++                Some(Value::List(l)) => l.borrow().iter().map(name_of).filter(|&n| valid_name(n)).collect(),
+                 _ => Vec::new(),
+             }
+         }
+-        Value::List(l) => l.borrow().iter().filter(|t| valid(t)).map(name_of).collect(),
++        Value::List(l) => l.borrow().iter().map(name_of).filter(|&n| valid_name(n)).collect(),
+         _ => Vec::new(),
+     }
+ }
+--- a/crates/tft-engine/src/vm.rs
++++ b/crates/tft-engine/src/vm.rs
+@@ -332,8 +332,26 @@
+     });
+ }
+
+-fn new_slots(n: usize) -> SlotsRef {
+-    Rc::new(RefCell::new(vec![None; n]))
++// Per-world scratch storage. A Place can outlive its frame, so only pool
++// uniquely owned, cleared slot vectors. Never retain object references.
++impl VmState {
++    fn slots(&self, n: usize) -> SlotsRef {
++        let mut buf = self.free_slots.borrow_mut().pop().unwrap_or_default();
++        Rc::get_mut(&mut buf).unwrap().get_mut().resize_with(n, || None);
++        buf
++    }
++
++    fn recycle(&self, local: Locals) {
++        if let Locals::Slots(mut buf) = local {
++            if let Some(cell) = Rc::get_mut(&mut buf) {
++                let v = cell.get_mut();
++                v.clear();
++                if v.capacity() <= 512 && self.free_slots.borrow().len() < 32 {
++                    self.free_slots.borrow_mut().push(buf);
++                }
++            }
++        }
++    }
+ }
+
+ /// A local variable of the frame by name (parameters, outputs, the return value at a call's edges).
+@@ -435,6 +453,8 @@
+ }
+
+ pub struct VmState {
++    free_slots: RefCell<Vec<SlotsRef>>,
++    arguments: RefCell<Vec<Vec<Value>>>,
+     pub strict: bool,
+     pub missing: RefCell<IndexMap<String, usize>>,
+     pub errors: RefCell<IndexMap<String, usize>>,
+@@ -458,6 +478,8 @@
+
+     pub fn new(strict: bool) -> VmState {
+         VmState {
++            free_slots: RefCell::default(),
++            arguments: RefCell::default(),
+             strict,
+             missing: RefCell::new(IndexMap::default()),
+             errors: RefCell::new(IndexMap::default()),
+@@ -663,7 +685,7 @@
+         }
+         let uber = fdef.name.as_str().starts_with("ExecuteUbergraph");
+         let code = self.code(fdef);
+-        let local = if uber { Locals::Map(self.uber_of(obj)) } else { Locals::Slots(new_slots(code.nslots)) };
++        let local = if uber { Locals::Map(self.uber_of(obj)) } else { Locals::Slots(self.vm.slots(code.nslots)) };
+         for (p, v) in fdef.params.iter().filter(|p| p.flags & 1 == 0).zip(values.iter()) {
+             write_local(&code, &local, p.name, v.clone());
+         }
+@@ -671,7 +693,10 @@
+         let mut frame = Frame { obj: Some(obj.clone()), cls: fdef.class, fname: fdef.name, fdef: fdef.clone(), locals: local.clone(), flow: Vec::new() };
+         self.run(&mut frame, entry)?;
+         let ret = fdef.params.iter().find(|p| p.flags & 1 != 0);
+-        Ok(ret.and_then(|r| read_local(&code, &local, r.name)).unwrap_or(Value::None))
++        let result = ret.and_then(|r| read_local(&code, &local, r.name)).unwrap_or(Value::None);
++        drop(frame);
++        self.vm.recycle(local);
++        Ok(result)
+     }
+
+     fn uber_of(&self, obj: &ObjRef) -> StructRef {
+@@ -696,7 +721,9 @@
+         let facts = self.facts(fdef);
+         let n_params = facts.params.len();
+         let caller_obj = frame.obj.clone();
+-        let mut values = Vec::with_capacity(nodes.len());
++        let mut values = if nodes.is_empty() { Vec::new() } else {
++            self.vm.arguments.borrow_mut().pop().unwrap_or_else(|| Vec::with_capacity(nodes.len()))
++        };
+         for (i, node) in nodes.iter().enumerate() {
+             if i < n_params && facts.pure_out[i] {
+                 let r = self.place(node, frame, caller_obj.as_ref())?;
+@@ -729,7 +756,11 @@
+         self.vm.depth.set(self.vm.depth.get() + 1);
+         self.vm.unanswered.set(false);
+         let watched = (facts.native && crate::env_once!("FC_NOTHING").is_some()).then(|| values.clone());
+-        let out = self.invoke_inner(target, fdef, &facts, nodes, frame, &caller_obj, values);
++        let out = self.invoke_inner(target, fdef, &facts, nodes, frame, &caller_obj, &values);
++        if !nodes.is_empty() && values.capacity() <= 64 && self.vm.arguments.borrow().len() < 32 {
++            values.clear();
++            self.vm.arguments.borrow_mut().push(values);
++        }
+         self.vm.depth.set(self.vm.depth.get() - 1);
+         if let (Some(values), Ok(answer)) = (watched, &out) {
+             answered(frame, nodes, fdef, &facts, &values, answer);
+@@ -746,13 +777,13 @@
+         nodes: &[Node],
+         frame: &mut Frame,
+         caller_obj: &Option<ObjRef>,
+-        values: Vec<Value>,
++        values: &[Value],
+     ) -> VmResult<Value> {
+         let _g = crate::prof::enter(facts.key);
+         if facts.native {
+             note_live("native", facts.key.as_str());
+             return match self.vm.natives.get(&facts.key).copied() {
+-                Some(f) => self.native_call(f, &Ctx { obj: target, caller: caller_obj.clone(), name: fdef.name }, fdef, &values, facts.pool_tested),
++                Some(f) => self.native_call(f, &Ctx { obj: target, caller: caller_obj.clone(), name: fdef.name }, fdef, values, facts.pool_tested),
+                 None => self.missing_native(fdef),
+             };
+         }
+@@ -764,7 +795,7 @@
+                 None => return Ok(Value::None),
+             }
+         } else {
+-            Locals::Slots(new_slots(code.nslots))
++            Locals::Slots(self.vm.slots(code.nslots))
+         };
+         for ((pname, flags), v) in facts.params.iter().zip(values.iter()) {
+             write_local(&code, &local, *pname, if flags & 4 != 0 { v.clone() } else { copy_value(v) });
+@@ -781,6 +812,8 @@
+             }
+         }
+         let ret = facts.ret.and_then(|r| read_local(&code, &local, r));
++        drop(new);
++        self.vm.recycle(local);
+         self.vm.unanswered.set(facts.ret.is_some() && ret.is_none());
+         Ok(ret.unwrap_or(Value::None))
+     }
+--- a/crates/tft-engine/src/world.rs
++++ b/crates/tft-engine/src/world.rs
+@@ -2406,13 +2406,23 @@
+         // back ticks before the timelines too. The set of a case's fight is taken by kind.
+         self.tick_keep_ends();
+         self.places_by_record();
+-        let on: Vec<(usize, Rc<crate::asc::AscN>)> = self.tick_places.borrow().iter().enumerate().filter_map(|(i, k)| if let Some(TickKey::Asc(a)) = k { Some((i, a.clone())) } else { None }).collect();
+-        for (_, a) in &on {
+-            a.handed.set(self.frame.get());
+-        }
++        // Snapshot both passes in tick order before any callback can change the list.
+         let chrono = self.tick_chrono.get();
+-        let (early, late): (Vec<_>, Vec<_>) = on.into_iter().partition(|(i, a)| chrono.map_or_else(|| crate::natives_board::is_army(&a.owner()), |c| *i < c));
+-        let (army_systems, unit_systems): (Vec<_>, Vec<_>) = (early.into_iter().map(|x| x.1).collect(), late.into_iter().map(|x| x.1).collect());
++        let (mut army_systems, mut unit_systems) = (Vec::new(), Vec::new());
++        {
++            let slots = self.tick_places.borrow();
++            unit_systems.reserve(slots.len());
++            for (i, slot) in slots.iter().enumerate() {
++                if let Some(TickKey::Asc(a)) = slot {
++                    a.handed.set(self.frame.get());
++                    if chrono.map_or_else(|| crate::natives_board::is_army(&a.owner()), |c| i < c) {
++                        army_systems.push(a.clone());
++                    } else {
++                        unit_systems.push(a.clone());
++                    }
++                }
++            }
++        }
+         self.in_tick_groups.set(true);
+         // the facings as the last evaluate left them, before this frame's rotation layers are evaluated: an actor's transform
+         // (place and rotation) is written only in the ActorTransforms evaluate, so a move following a target reads its facing
+@@ -4379,18 +4389,19 @@
+     pub fn order(&self, w: &World) -> Vec<ObjRef> {
+         let _prof = crate::prof::enter(crate::n!("world: order"));
+         let cols = w.grid.cols as i64;
+-        let mut v: Vec<(f64, i64, i64, i64, ObjRef)> = self
+-            .alive()
+-            .into_iter()
+-            .filter(|u| !self.off_list(u))
+-            .map(|u| {
+-                let e = actor(&u);
+-                let a = e.actor().unwrap();
+-                let s = asc::asc_of(&u).unwrap();
+-                let hs = a.home_slot.get();
+-                (s.value(n!("AttackRange")), -hs.div_euclid(cols), -hs, -(a.list_index.get() as i64), u.clone())
+-            })
+-            .collect();
++        // Still rebuild before every group: deaths, range and pending joins
++        // can change the order between two successive trigger groups.
++        let units = self.units.borrow();
++        let mut v = Vec::with_capacity(units.len());
++        for u in units.iter() {
++            let e = actor(u);
++            let a = e.actor().unwrap();
++            if a.left.get() || self.off_list(u) {
++                continue;
++            }
++            let hs = a.home_slot.get();
++            v.push((a.asc.value(n!("AttackRange")), -hs.div_euclid(cols), -hs, -(a.list_index.get() as i64), u.clone()));
++        }
+         v.sort_by(|x, y| {
+             x.0.partial_cmp(&y.0).unwrap_or(Ordering::Equal).then(x.1.cmp(&y.1)).then(x.2.cmp(&y.2)).then(x.3.cmp(&y.3))
+         });
+@@ -4433,7 +4444,7 @@
+                 if e.actor().unwrap().left.get() {
+                     continue;
+                 }
+-                let s = asc::asc_of(&u).unwrap();
++                let s = e.actor().unwrap().asc.clone();
+                 // a group with start delays (Move's, 0 and 0) leaves a unit with an attack range out until its delay, the one
+                 // of its range (from 1 on, the last for all beyond), is over (the start kept as a float)
+                 if !group.delays.is_empty() && s.has_attr(n!("AttackRange")) {
+--- a/crates/tft-match/src/names.rs
++++ b/crates/tft-match/src/names.rs
+@@ -170,9 +170,8 @@
+         if i >= LOCAL_BASE as usize {
+             return LOCAL_TEXTS.with(|v| v.borrow()[i - LOCAL_BASE as usize]);
+         }
+-        if TEXTS.with(|v| i >= v.borrow().len()) {
+-            return table().read().unwrap().texts[i];
+-        }
++        // Cache a global miss in the existing thread-local mirror. Global names
++        // are append-only. The separate LOCAL_BASE namespace never reaches here.
+         if let Some(s) = TEXTS.with(|v| v.borrow().get(i).copied()) {
+             return s;
+         }
