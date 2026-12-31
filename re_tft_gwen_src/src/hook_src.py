@@ -199,6 +199,7 @@ def _bilateral_log(msg):
     try:
         with open(r'C:\TFT_Gwen\log\gwen_bilateral.log', 'a', encoding='utf-8') as _f:
             _f.write('[%s] %s\n' % (_t.strftime('%H:%M:%S.%f')[:-3], msg))
+            _f.flush()
     except Exception:
         pass
 
@@ -307,7 +308,7 @@ def _bilateral_keyboard_listener():
                 threading.Thread(target=_bilateral_do_once, kwargs={'seconds': 8.0}, daemon=True).start()
             if end and not prev_end:
                 import threading
-                threading.Thread(target=_bilateral_toggle_auto, args=('hp',), daemon=True).start()
+                threading.Thread(target=_bilateral_toggle_auto, args=('auto',), daemon=True).start()
             prev_ins = ins
             prev_end = end
         except Exception:
