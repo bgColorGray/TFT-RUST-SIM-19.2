@@ -1,0 +1,312 @@
+{
+ "name": "kayle_vs_jhin",
+ "home_name": "爵士乐 凯尔",
+ "away_name": "古典乐 烬",
+ "home_level": 9,
+ "away_level": 9,
+ "home": [
+  [
+   "DA_Yorick19",
+   2,
+   3,
+   3,
+   [
+    "DA_GargoyleStoneplate",
+    "DA_WarmogsArmor",
+    "DA_SpiritVisage"
+   ]
+  ],
+  [
+   "DA_Kayle19",
+   2,
+   2,
+   2,
+   [
+    "DA_GuinsoosRageblade",
+    "DA_JeweledGauntlet",
+    "DA_StrikersFlail"
+   ]
+  ],
+  [
+   "DA_Mel19",
+   2,
+   0,
+   2,
+   [
+    "DA_VoidStaff",
+    "DA_SpearOfShojin",
+    "DA_Morellonomicon"
+   ]
+  ],
+  [
+   "DA_Smeech19",
+   1,
+   2,
+   4,
+   [
+    "DA_Bloodthirster",
+    "DA_SteraksGage",
+    "DA_TitansResolve"
+   ]
+  ],
+  [
+   "DA_Galio19",
+   2,
+   2,
+   3,
+   []
+  ],
+  [
+   "DA_Bard19",
+   2,
+   0,
+   4,
+   []
+  ],
+  [
+   "DA_Swain19",
+   2,
+   1,
+   2,
+   []
+  ],
+  [
+   "DA_Camille19",
+   2,
+   2,
+   1,
+   []
+  ],
+  [
+   "DA_Olaf19",
+   2,
+   2,
+   5,
+   []
+  ]
+ ],
+ "away": [
+  [
+   "DA_Thresh19",
+   2,
+   3,
+   3,
+   [
+    "DA_GargoyleStoneplate",
+    "DA_SpiritVisage",
+    "DA_Crownguard"
+   ]
+  ],
+  [
+   "DA_Jhin19",
+   2,
+   0,
+   5,
+   [
+    "DA_InfinityEdge",
+    "DA_LastWhisper",
+    "DA_Deathblade"
+   ]
+  ],
+  [
+   "DA_Vladimir19",
+   1,
+   0,
+   2,
+   [
+    "DA_Morellonomicon",
+    "DA_BlueBuff",
+    "DA_AdaptiveHelm"
+   ]
+  ],
+  [
+   "DA_Mel19",
+   2,
+   0,
+   4,
+   [
+    "DA_Morellonomicon",
+    "DA_VoidStaff",
+    "DA_SpearOfShojin"
+   ]
+  ],
+  [
+   "DA_Galio19",
+   2,
+   2,
+   2,
+   []
+  ],
+  [
+   "DA_KSante19",
+   2,
+   2,
+   4,
+   []
+  ],
+  [
+   "DA_Nasus19",
+   2,
+   2,
+   3,
+   []
+  ],
+  [
+   "DA_Lucian19",
+   2,
+   1,
+   2,
+   []
+  ],
+  [
+   "DA_Smeech19",
+   1,
+   2,
+   1,
+   [
+    "DA_Hitmaker19_Emblem"
+   ]
+  ]
+ ],
+ "carry_idx": [
+  1,
+  2
+ ],
+ "tank_idx": [
+  6,
+  7
+ ],
+ "home_meta": [
+  {
+   "range": 1.0,
+   "hp": 1300.0,
+   "ad": 40.0,
+   "armor": 60.0,
+   "mr": 60.0
+  },
+  {
+   "range": 4.0,
+   "hp": 850.0,
+   "ad": 40.0,
+   "armor": 40.0,
+   "mr": 40.0
+  },
+  {
+   "range": 4.0,
+   "hp": 850.0,
+   "ad": 40.0,
+   "armor": 40.0,
+   "mr": 40.0
+  },
+  {
+   "range": 1.0,
+   "hp": 1300.0,
+   "ad": 40.0,
+   "armor": 65.0,
+   "mr": 65.0
+  },
+  {
+   "range": 1.0,
+   "hp": 1100.0,
+   "ad": 40.0,
+   "armor": 50.0,
+   "mr": 50.0
+  },
+  {
+   "range": 4.0,
+   "hp": 650.0,
+   "ad": 40.0,
+   "armor": 35.0,
+   "mr": 35.0
+  },
+  {
+   "range": 1.0,
+   "hp": 1100.0,
+   "ad": 40.0,
+   "armor": 50.0,
+   "mr": 50.0
+  },
+  {
+   "range": 1.0,
+   "hp": 750.0,
+   "ad": 40.0,
+   "armor": 45.0,
+   "mr": 45.0
+  },
+  {
+   "range": 1.0,
+   "hp": 650.0,
+   "ad": 40.0,
+   "armor": 40.0,
+   "mr": 40.0
+  }
+ ],
+ "away_meta": [
+  {
+   "range": 1.0,
+   "hp": 1200.0,
+   "ad": 40.0,
+   "armor": 60.0,
+   "mr": 60.0
+  },
+  {
+   "range": 5.0,
+   "hp": 804.0,
+   "ad": 40.0,
+   "armor": 44.0,
+   "mr": 44.0
+  },
+  {
+   "range": 2.0,
+   "hp": 1150.0,
+   "ad": 40.0,
+   "armor": 60.0,
+   "mr": 60.0
+  },
+  {
+   "range": 4.0,
+   "hp": 850.0,
+   "ad": 40.0,
+   "armor": 40.0,
+   "mr": 40.0
+  },
+  {
+   "range": 1.0,
+   "hp": 1100.0,
+   "ad": 40.0,
+   "armor": 50.0,
+   "mr": 50.0
+  },
+  {
+   "range": 1.0,
+   "hp": 1100.0,
+   "ad": 40.0,
+   "armor": 50.0,
+   "mr": 50.0
+  },
+  {
+   "range": 1.0,
+   "hp": 950.0,
+   "ad": 40.0,
+   "armor": 45.0,
+   "mr": 45.0
+  },
+  {
+   "range": 4.0,
+   "hp": 550.0,
+   "ad": 40.0,
+   "armor": 30.0,
+   "mr": 30.0
+  },
+  {
+   "range": 1.0,
+   "hp": 1300.0,
+   "ad": 40.0,
+   "armor": 65.0,
+   "mr": 65.0
+  }
+ ],
+ "away_main_carry": 1,
+ "stage": 4,
+ "round": 2
+}

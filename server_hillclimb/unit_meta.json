@@ -1,0 +1,1059 @@
+{
+ "DA_18_TemplateMelee": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_Shyvana19_Dragon": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Nidalee19_Cougar": {
+  "range": 1.0,
+  "hp": 1050.0,
+  "ad": 40.0,
+  "armor": 55.0,
+  "mr": 55.0
+ },
+ "DA_Elise19_Spider": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Golem": {
+  "range": 1.0,
+  "hp": 600.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Akali_TrueDamage19_3StarCopy": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_3StarPyke_InfernalIdol": {
+  "range": 1.0,
+  "hp": 350.0,
+  "ad": 70.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_GoldenEggCharacter": {
+  "range": 0.0,
+  "hp": 11.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_Lillia19_HeroAugmentOverride": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Thresh19": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Xayah19": {
+  "range": 4.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_MissFortune19": {
+  "range": 4.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_TheTower_TrainingDummy": {
+  "range": 1.0,
+  "hp": 600.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Sona19_TrueDamage": {
+  "range": 10.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Chogath19": {
+  "range": 1.0,
+  "hp": 9999.0,
+  "ad": 40.0,
+  "armor": 999.0,
+  "mr": 999.0
+ },
+ "DA_MagicEggCharacter": {
+  "range": 0.0,
+  "hp": 3.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_TrainingDummy": {
+  "range": 1.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_VoidSpawn": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Renekton19_HeroAugment_Override": {
+  "range": 1.0,
+  "hp": 950.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Neeko19": {
+  "range": 4.0,
+  "hp": 500.0,
+  "ad": 40.0,
+  "armor": 25.0,
+  "mr": 25.0
+ },
+ "DA_Tristana19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Elise19_HeroAugment_Override": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Olaf19_HeroAugment_Override": {
+  "range": 4.0,
+  "hp": 500.0,
+  "ad": 40.0,
+  "armor": 25.0,
+  "mr": 25.0
+ },
+ "DA_SeraphineRisingStar19": {
+  "range": 4.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_SeraphineSuperstar19": {
+  "range": 4.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_SeraphineIndie19": {
+  "range": 4.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Vladimir19": {
+  "range": 2.0,
+  "hp": 1150.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Pyke19": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Zac19": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Bard19_Meeps": {
+  "range": 4.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Lulu19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Akali_TrueDamage19": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_LeeSin19": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 70.0,
+  "mr": 70.0
+ },
+ "DA_Kobuko19": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Taliyah19": {
+  "range": 4.0,
+  "hp": 950.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Mordekaiser19": {
+  "range": 1.0,
+  "hp": 1250.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Vayne19": {
+  "range": 5.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Yasuo19": {
+  "range": 1.0,
+  "hp": 1100.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Samira19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Pentakill19_Ghoul_Moshpit": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Pentakill19_Maiden_Moshpit": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 80.0,
+  "mr": 80.0
+ },
+ "DA_BaronNashor19_AccordianCombat": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_DrumCombat": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_RiftHeraldCombat": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_TrumpetCombat": {
+  "range": 4.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_BanjoCombat": {
+  "range": 4.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Rakan19_UniqueTraitHistoryOverride": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_DebugDummy": {
+  "range": 1.0,
+  "hp": 100000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_Pentakill19_Ghoul": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Renekton19": {
+  "range": 1.0,
+  "hp": 950.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Zoe19": {
+  "range": 4.0,
+  "hp": 500.0,
+  "ad": 40.0,
+  "armor": 25.0,
+  "mr": 25.0
+ },
+ "DA_Annie19_HeroAugment_Override": {
+  "range": 8.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Sett19_HeroAugment_Override": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Draven19": {
+  "range": 4.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_Gnar19": {
+  "range": 4.0,
+  "hp": 500.0,
+  "ad": 40.0,
+  "armor": 25.0,
+  "mr": 25.0
+ },
+ "DA_Varus19": {
+  "range": 4.0,
+  "hp": 500.0,
+  "ad": 40.0,
+  "armor": 25.0,
+  "mr": 25.0
+ },
+ "DA_Locke19": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Sona19_Pentakill": {
+  "range": 10.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Sona19_KDA": {
+  "range": 10.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Senna19": {
+  "range": 4.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_Yunara19": {
+  "range": 4.0,
+  "hp": 500.0,
+  "ad": 40.0,
+  "armor": 25.0,
+  "mr": 25.0
+ },
+ "DA_Nidalee19": {
+  "range": 6.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Kennen19_HeroAugment_Override": {
+  "range": 1.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Jinx19": {
+  "range": 4.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Tibbers19": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Vi19": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Sona19_UniqueTraitHistoryOverride": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_Taric19": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Katarina19": {
+  "range": 1.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_Galio19": {
+  "range": 1.0,
+  "hp": 1100.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Braum19": {
+  "range": 1.0,
+  "hp": 1100.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Garen19": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 70.0,
+  "mr": 70.0
+ },
+ "DA_Camille19": {
+  "range": 1.0,
+  "hp": 750.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Syndra19": {
+  "range": 4.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_Nasus19": {
+  "range": 1.0,
+  "hp": 950.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Bard19": {
+  "range": 4.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_Leona19": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Lucian19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Olaf19": {
+  "range": 1.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Illaoi19": {
+  "range": 1.0,
+  "hp": 950.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Ekko19": {
+  "range": 1.0,
+  "hp": 1100.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Jax19": {
+  "range": 1.0,
+  "hp": 750.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Yorick19": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Shyvana19": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Kayle19": {
+  "range": 4.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Aurora19": {
+  "range": 4.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_RenataGlasc19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Lux19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Annie19": {
+  "range": 1.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Kayn19": {
+  "range": 1.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_Lillia19": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Rell19_3StarHorse": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Kennen19": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Sona19_Heartsteel": {
+  "range": 10.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Sona19_IonicSpark": {
+  "range": 10.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_KSante19": {
+  "range": 1.0,
+  "hp": 1100.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Yone19": {
+  "range": 1.0,
+  "hp": 1150.0,
+  "ad": 40.0,
+  "armor": 70.0,
+  "mr": 70.0
+ },
+ "DA_Ezreal19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Aphelios19": {
+  "range": 5.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Alune19": {
+  "range": 4.0,
+  "hp": 800.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Janna19": {
+  "range": 4.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Alistar19": {
+  "range": 1.0,
+  "hp": 1400.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Gwen19": {
+  "range": 2.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Yuumi19": {
+  "range": 4.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Briar19": {
+  "range": 1.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Karthus19": {
+  "range": 4.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Gragas19": {
+  "range": 1.0,
+  "hp": 950.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Sett19": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Zeri19": {
+  "range": 4.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_Nunu19": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Amumu19": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_TwistedFate19": {
+  "range": 4.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ },
+ "DA_AkaliKDA19": {
+  "range": 1.0,
+  "hp": 1200.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Evelynn19": {
+  "range": 1.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Kaisa19": {
+  "range": 5.0,
+  "hp": 650.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_Ahri19": {
+  "range": 4.0,
+  "hp": 850.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Smeech19": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Mel19": {
+  "range": 4.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Rell19": {
+  "range": 1.0,
+  "hp": 1400.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Rakan19": {
+  "range": 2.0,
+  "hp": 1450.0,
+  "ad": 40.0,
+  "armor": 80.0,
+  "mr": 80.0
+ },
+ "DA_Sona19": {
+  "range": 10.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Qiyana19": {
+  "range": 1.0,
+  "hp": 750.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Viego19": {
+  "range": 1.0,
+  "hp": 850.0,
+  "ad": 40.0,
+  "armor": 55.0,
+  "mr": 55.0
+ },
+ "DA_Wukong19": {
+  "range": 1.0,
+  "hp": 1350.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_Swain19": {
+  "range": 1.0,
+  "hp": 1100.0,
+  "ad": 40.0,
+  "armor": 50.0,
+  "mr": 50.0
+ },
+ "DA_Graves19": {
+  "range": 2.0,
+  "hp": 1100.0,
+  "ad": 40.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_Elise19": {
+  "range": 1.0,
+  "hp": 700.0,
+  "ad": 40.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_Ashe19": {
+  "range": 5.0,
+  "hp": 550.0,
+  "ad": 40.0,
+  "armor": 30.0,
+  "mr": 30.0
+ },
+ "DA_Jhin19": {
+  "range": 5.0,
+  "hp": 804.0,
+  "ad": 40.0,
+  "armor": 44.0,
+  "mr": 44.0
+ },
+ "DA_Pentakill19_Maiden": {
+  "range": 2.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 80.0,
+  "mr": 80.0
+ },
+ "DA_Demonvision19_InfernalIdol": {
+  "range": 1.0,
+  "hp": 350.0,
+  "ad": 70.0,
+  "armor": 60.0,
+  "mr": 60.0
+ },
+ "DA_IonicSpark19_FanBase_B": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_IonicSpark19_FanBase": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_IonicSpark19_FanBase_D": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_IonicSpark19_FanBase_C": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_DrMundo19": {
+  "range": 1.0,
+  "hp": 1300.0,
+  "ad": 40.0,
+  "armor": 65.0,
+  "mr": 65.0
+ },
+ "DA_OceanSong19_Panflute": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_OceanSong19_Rainstick": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_OceanSong19_Maracas": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_OceanSong19_Ukelele": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_OceanSong19_Steeldrum": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_OceanSong19_Bongos": {
+  "range": 1.0,
+  "hp": 1000.0,
+  "ad": 40.0,
+  "armor": 0.0,
+  "mr": 0.0
+ },
+ "DA_Malzahar19": {
+  "range": 4.0,
+  "hp": 800.0,
+  "ad": 40.0,
+  "armor": 35.0,
+  "mr": 35.0
+ },
+ "DA_BaronNashor19_Banjo": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_Trumpet": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_RiftHerald": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_Drum": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19_Accordian": {
+  "range": 1.0,
+  "hp": 1.0,
+  "ad": 1.0,
+  "armor": 40.0,
+  "mr": 40.0
+ },
+ "DA_BaronNashor19": {
+  "range": 2.0,
+  "hp": 2500.0,
+  "ad": 40.0,
+  "armor": 80.0,
+  "mr": 80.0
+ },
+ "DA_Ziggs19": {
+  "range": 4.0,
+  "hp": 500.0,
+  "ad": 40.0,
+  "armor": 25.0,
+  "mr": 25.0
+ },
+ "DA_Teemo19": {
+  "range": 4.0,
+  "hp": 900.0,
+  "ad": 40.0,
+  "armor": 45.0,
+  "mr": 45.0
+ }
+}

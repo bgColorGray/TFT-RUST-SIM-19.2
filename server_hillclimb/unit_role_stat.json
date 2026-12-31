@@ -1,0 +1,536 @@
+{
+ "DA_Vayne19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.8,
+  "avg_priority": 20.6,
+  "avg_items_in_meta": 2.4
+ },
+ "DA_Zac19": {
+  "tank_frac": 0.7777777777777778,
+  "carry_frac": 0.0,
+  "avg_priority": 24.333333333333332,
+  "avg_items_in_meta": 2.6666666666666665
+ },
+ "DA_TwistedFate19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Yorick19": {
+  "tank_frac": 0.4,
+  "carry_frac": 0.0,
+  "avg_priority": 60.2,
+  "avg_items_in_meta": 1.8
+ },
+ "DA_Pyke19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 75.125,
+  "avg_items_in_meta": 1.875
+ },
+ "DA_Draven19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.6,
+  "avg_priority": 40.2,
+  "avg_items_in_meta": 1.8
+ },
+ "DA_Braum19": {
+  "tank_frac": 0.3,
+  "carry_frac": 0.0,
+  "avg_priority": 70.2,
+  "avg_items_in_meta": 0.9
+ },
+ "DA_Gnar19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Olaf19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.14285714285714285,
+  "avg_priority": 85.0,
+  "avg_items_in_meta": 0.42857142857142855
+ },
+ "DA_Renekton19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.5,
+  "avg_priority": 50.0,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Ashe19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.3333333333333333,
+  "avg_priority": 1.6666666666666667,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Jax19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 60.4,
+  "avg_items_in_meta": 1.2
+ },
+ "DA_Galio19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Bard19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.14285714285714285,
+  "avg_priority": 85.0,
+  "avg_items_in_meta": 0.42857142857142855
+ },
+ "DA_KSante19": {
+  "tank_frac": 0.13333333333333333,
+  "carry_frac": 0.0,
+  "avg_priority": 79.73333333333333,
+  "avg_items_in_meta": 0.8
+ },
+ "DA_Vi19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 74.75,
+  "avg_items_in_meta": 0.75
+ },
+ "DA_Jhin19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.5,
+  "avg_priority": 50.0,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Thresh19": {
+  "tank_frac": 1.0,
+  "carry_frac": 0.0,
+  "avg_priority": 2.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Vladimir19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 26.75,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Mel19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.14285714285714285,
+  "avg_priority": 57.42857142857143,
+  "avg_items_in_meta": 2.5714285714285716
+ },
+ "DA_Nasus19": {
+  "tank_frac": 0.5,
+  "carry_frac": 0.0,
+  "avg_priority": 50.833333333333336,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Lucian19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 75.0,
+  "avg_items_in_meta": 0.75
+ },
+ "DA_Smeech19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 1.3333333333333333
+ },
+ "DA_Sett19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.3333333333333333,
+  "avg_priority": 66.33333333333333,
+  "avg_items_in_meta": 1.0
+ },
+ "DA_Leona19": {
+  "tank_frac": 0.23076923076923078,
+  "carry_frac": 0.0,
+  "avg_priority": 84.15384615384616,
+  "avg_items_in_meta": 1.6153846153846154
+ },
+ "DA_Aphelios19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.3333333333333333,
+  "avg_priority": 66.33333333333333,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Alune19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.16666666666666666,
+  "avg_priority": 82.83333333333333,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Yone19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.125,
+  "avg_priority": 62.75,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Ezreal19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.3333333333333333,
+  "avg_priority": 66.33333333333333,
+  "avg_items_in_meta": 1.0
+ },
+ "DA_Kayn19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Ahri19": {
+  "tank_frac": 0.0,
+  "carry_frac": 1.0,
+  "avg_priority": 1.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Garen19": {
+  "tank_frac": 0.3333333333333333,
+  "carry_frac": 0.0,
+  "avg_priority": 67.0,
+  "avg_items_in_meta": 2.0
+ },
+ "DA_Swain19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 91.0,
+  "avg_items_in_meta": 0.25
+ },
+ "DA_Viego19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.3333333333333333,
+  "avg_priority": 66.5,
+  "avg_items_in_meta": 1.0
+ },
+ "DA_Briar19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 50.5,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Amumu19": {
+  "tank_frac": 1.0,
+  "carry_frac": 0.0,
+  "avg_priority": 2.5,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Yasuo19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.4,
+  "avg_priority": 40.6,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Camille19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Kayle19": {
+  "tank_frac": 0.0,
+  "carry_frac": 1.0,
+  "avg_priority": 1.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Ziggs19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.5,
+  "avg_priority": 50.0,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Kobuko19": {
+  "tank_frac": 1.0,
+  "carry_frac": 0.0,
+  "avg_priority": 2.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_SeraphineIndie19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 3.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Teemo19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Lulu19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 3.5,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Tristana19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 5.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Graves19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.375,
+  "avg_priority": 50.125,
+  "avg_items_in_meta": 1.875
+ },
+ "DA_Aurora19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.2,
+  "avg_priority": 40.6,
+  "avg_items_in_meta": 2.4
+ },
+ "DA_Taliyah19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.5,
+  "avg_priority": 50.5,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Shyvana19": {
+  "tank_frac": 0.4,
+  "carry_frac": 0.0,
+  "avg_priority": 60.2,
+  "avg_items_in_meta": 1.8
+ },
+ "DA_Annie19": {
+  "tank_frac": 0.14285714285714285,
+  "carry_frac": 0.14285714285714285,
+  "avg_priority": 71.14285714285714,
+  "avg_items_in_meta": 0.8571428571428571
+ },
+ "DA_Zoe19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Taric19": {
+  "tank_frac": 0.14285714285714285,
+  "carry_frac": 0.0,
+  "avg_priority": 71.57142857142857,
+  "avg_items_in_meta": 0.8571428571428571
+ },
+ "DA_Syndra19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Kaisa19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.3333333333333333,
+  "avg_priority": 34.333333333333336,
+  "avg_items_in_meta": 2.0
+ },
+ "DA_Illaoi19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Malzahar19": {
+  "tank_frac": 0.0,
+  "carry_frac": 1.0,
+  "avg_priority": 1.3333333333333333,
+  "avg_items_in_meta": 2.0
+ },
+ "DA_Ekko19": {
+  "tank_frac": 0.14285714285714285,
+  "carry_frac": 0.0,
+  "avg_priority": 57.857142857142854,
+  "avg_items_in_meta": 1.2857142857142858
+ },
+ "DA_Lux19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Neeko19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.3333333333333333,
+  "avg_priority": 66.33333333333333,
+  "avg_items_in_meta": 1.0
+ },
+ "DA_Jinx19": {
+  "tank_frac": 0.0,
+  "carry_frac": 1.0,
+  "avg_priority": 1.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Yuumi19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.25,
+  "avg_priority": 74.75,
+  "avg_items_in_meta": 2.25
+ },
+ "DA_Karthus19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 67.0,
+  "avg_items_in_meta": 1.0
+ },
+ "DA_RenataGlasc19": {
+  "tank_frac": 0.0,
+  "carry_frac": 1.0,
+  "avg_priority": 1.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Lillia19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 67.33333333333333,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Tibbers19": {
+  "tank_frac": 0.3333333333333333,
+  "carry_frac": 0.0,
+  "avg_priority": 66.66666666666667,
+  "avg_items_in_meta": 1.0
+ },
+ "DA_Gwen19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 51.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Elise19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Gragas19": {
+  "tank_frac": 0.4,
+  "carry_frac": 0.0,
+  "avg_priority": 60.2,
+  "avg_items_in_meta": 1.2
+ },
+ "DA_AkaliKDA19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Evelynn19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 67.0,
+  "avg_items_in_meta": 1.0
+ },
+ "DA_MissFortune19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.25,
+  "avg_priority": 74.5,
+  "avg_items_in_meta": 0.75
+ },
+ "DA_Mordekaiser19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 3.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Locke19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 2.0
+ },
+ "DA_Katarina19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Qiyana19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.6666666666666666,
+  "avg_priority": 33.666666666666664,
+  "avg_items_in_meta": 2.0
+ },
+ "DA_Samira19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.25,
+  "avg_priority": 74.75,
+  "avg_items_in_meta": 0.75
+ },
+ "DA_Kennen19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Alistar19": {
+  "tank_frac": 1.0,
+  "carry_frac": 0.0,
+  "avg_priority": 2.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Zeri19": {
+  "tank_frac": 0.0,
+  "carry_frac": 1.0,
+  "avg_priority": 1.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_DrMundo19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 74.75,
+  "avg_items_in_meta": 1.5
+ },
+ "DA_Nunu19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Rell19": {
+  "tank_frac": 1.0,
+  "carry_frac": 0.0,
+  "avg_priority": 34.333333333333336,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Xayah19": {
+  "tank_frac": 0.0,
+  "carry_frac": 1.0,
+  "avg_priority": 1.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Wukong19": {
+  "tank_frac": 1.0,
+  "carry_frac": 0.0,
+  "avg_priority": 2.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Janna19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_LeeSin19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Varus19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 0.0
+ },
+ "DA_Akali_TrueDamage19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.0,
+  "avg_priority": 99.0,
+  "avg_items_in_meta": 3.0
+ },
+ "DA_Senna19": {
+  "tank_frac": 0.0,
+  "carry_frac": 0.5,
+  "avg_priority": 50.0,
+  "avg_items_in_meta": 1.5
+ }
+}

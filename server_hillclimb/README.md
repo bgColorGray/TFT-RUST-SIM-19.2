@@ -1,14 +1,50 @@
-# server_hillclimb：192 核服务器模拟器爬山与「1 秒登顶 / 双边博弈」实测
+# 完整战斗双边站位搜索
 
-本目录保存本次「192 核 EPYC 服务器纯模拟器爬山优化」实验的可复现代码、场景配置与实测结果。
+当前入口为 [summit1000.rs](summit1000.rs)，服务器上的独立二进制名为 `duel_v2`。只做离线模拟。给定双方棋盘，推荐 `best_pos_list_robust[0]`，坐标按己方原棋子顺序返回。行 0 是后排，行 3 是前排。输出不改变装备、星级或阵容。输入可见 [specs](specs/)，各配置的角色和射程仅用于生成候选。当前测试为 4-2，无强化符文，双方均为 50 金币。
 
-## 核心文件
+### 方法
+
+- 初始池含当前摆法、镜像、按射程和角色生成的布局、随机布局。每轮用同一批对手和相同随机种子完整打完，平局记 0.5 分。按原位 35%、换位均值 65% 选优，另加 0.015 倍的加权存活人数差（除以 10）帮助区分同分候选。该权重是实验假设，尚无真人换位频率数据。
+- 最优的不同站位进入下一轮。对手按我方前五名的战果排序，保留让我方得分最低的应对，加入新换位和对反制的局部修改。终选重新配对复核。单边对照使用 `single_deep`，只评对手原位。
+- 搜索计入数据加载、预热和选优，结果通过原子重命名发布。未完成的一轮种子不参与排名。已开战的工作线程会在结果发布后自然跑完，调用方可在结果文件出现时读取，不必等进程退出。`actual_search_wall_ms` 记到写文件前，`OUTPUT` 行记到文件发布后。没有完成首轮时只返回原位并设置 `verified=false`。正式复核要求完成终选。
+- 搜索记录所有送入对战的对手布局。复核时取不同预算的并集过滤换位测试集，另用未见种子复测原位。独立反制测试允许重用常见换位，从 48 个动作中按 4 个种子探测最克制的动作，再用 60 个其他种子复测。它模拟对方看到我方最终布局再应对，不能当作普通换位胜率。
+- 本目录旧版实验中的重格、换位无效、按序号选反制、槽位复用和只按原位选父代问题已在新入口修正。旧输出只作历史参考，不能混入新验收。
+
+### 复现
+
+以下命令从实验目录执行，预期 `src` 为已应用项目 [模拟器补丁](../patches/README.md) 的 Rust 工作区。使用 96 物理核 EPYC 的 CPU 16–191，另留 0–15 给其他引擎实验。每次对照请独立设置 OUT，避免混入旧运行。
+
+```bash
+mkdir -p bin
+install -m644 summit1000.rs src/crates/tft-engine/examples/duel.rs
+export RUSTFLAGS="-C target-cpu=native" TFT_DATA="$PWD/src/data"
+cargo test --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
+cargo build --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
+install -m755 src/target/release/examples/duel bin/duel_v2
+python3 -m unittest -v test_bilateral
+export ROOT="$PWD" OUT="results/duel_$(date +%Y%m%d_%H%M%S)"
+bash run_bilateral.sh short
+bash run_bilateral.sh long
+python3 validate_bilateral.py --out "$OUT"
+```
+
+单场示例使用 88 个物理核，最后的可选参数是已知合法初始站位列表，基准测试未使用。
+
+```bash
+cpus=$(seq -s, 16 2 190)
+LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2 taskset -c "$cpus" \
+  bin/duel_v2 search specs/yasuo_vs_jhin.json bilateral_coop 10 88 0 answer.json "$cpus"
+```
+
+## 早期对照工具
+
+
 
 | 文件 | 用途 |
 | --- | --- |
-| `opt_game.rs` | 主力 Rust 搜索器（`EngineFight::fight_full` + `BoardOverride` 路径）。支持单边爬山（`fixed`）、双边博弈爬山（`pos` / `hyb50` / `hyb70`，`mean` / `softmin` / `cvar25` 适应度）、预计算候选池导入导出（`INIT_POOL_JSON` / `EXPORT_TOP_JSON`）、热机后精确墙钟预算控制。 |
+| `opt_game.rs` | 早期 Rust 搜索器（`EngineFight::fight_full` + `BoardOverride` 路径）。支持单边爬山（`fixed`）、双边博弈爬山（`pos` / `hyb50` / `hyb70`，`mean` / `softmin` / `cvar25` 适应度）、预计算候选池导入导出（`INIT_POOL_JSON` / `EXPORT_TOP_JSON`）、热机后精确墙钟预算控制。 |
 | `hillclimb_server.rs` | 吞吐压测、轨迹采样（早停误判分析）、坐标上升/多岛爬山等对照算法实现（`bench` / `trace` / `climb` / `evalpos` 模式）。 |
-| `specs/*.json` | 6 组基于 OP.GG 热门阵容的对战配置（舞者亚索 vs 古典乐烬 / 花式射手薇恩 / 爵士乐金克丝 / 舞者佛耶戈 / 爵士乐凯尔、编舞师阿狸 vs 古典乐烬）。 |
+| `specs/*.json` | 11 组基于 OP.GG 热门阵容的对战配置（舞者亚索 vs 古典乐烬 / 花式射手薇恩 / 爵士乐金克丝 / 舞者佛耶戈 / 爵士乐凯尔、编舞师阿狸 vs 古典乐烬）。 |
 | `patches/` | 为消除多核并发瓶颈而修改的引擎文件副本（线程本地动态 Name、早停/阶段计时钩子；原版接口完全保持兼容）。 |
 | `analyze_early_stop.py` | 早停规则触发率、节省时间占比、对真实胜局的误杀率分析脚本。 |
 | `run_server_suite.py` | 服务器批量压测编排脚本（含绑核策略、jemalloc 环境变量）。 |
