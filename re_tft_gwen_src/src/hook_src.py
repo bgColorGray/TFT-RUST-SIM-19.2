@@ -120,6 +120,30 @@ def _登录按钮_免卡(self):
                 pass
 
     threading.Thread(target=_后台注入, daemon=True).start()
+
+    # 免卡修正（2026-12-31）：注入交给原版 bbb.exe 完成。
+    # 实测 SGuard 会拦 inject_helper.exe 的 LoadLibraryW（err=5），但对原版 bbb.exe 的注入放行。
+    # 原版 aaa 启动 bbb 的命令行是：bbb.exe <卡密> <版本/区域，如 GF> <DLL名，如 ccc.exe>，这里照原样拉起。
+    try:
+        目录 = os.path.dirname(os.path.abspath(_sys.executable)) if getattr(_sys, 'frozen', False) else ''
+        if not 目录 or not os.path.isdir(目录):
+            目录 = r'C:\TFT_Gwen'
+        bbb_path = os.path.join(目录, 'bbb.exe')
+        if not os.path.exists(bbb_path):
+            bbb_path = r'C:\TFT_Gwen\bbb.exe'
+        bbb_dll = 'JCCcc.exe' if 是JCC else 'ccc.exe'
+        # 免卡登录框为空时 卡密 会被置成 LOCALFREE，这里给 bbb 用原版那串卡密（bbb 不校验它，原样透传即可）
+        bbb_key = 卡密 if 卡密 not in ('', 'LOCALFREE') else 'GJTKGF7S9O3C6J8Q1Y8X8K'
+        if os.path.exists(bbb_path):
+            subprocess.Popen([bbb_path, bbb_key, 版本, bbb_dll], cwd=目录, creationflags=0x08000000)
+            print('[免卡注入] 已启动 bbb.exe 注入器: %s %s %s' % (bbb_path, 版本, bbb_dll), flush=True)
+        else:
+            print('[免卡注入] 未找到 bbb.exe:', bbb_path, flush=True)
+    except Exception as _be:
+        try:
+            print('[免卡注入] 启动 bbb.exe 失败:', _be, flush=True)
+        except Exception:
+            pass
     try:
         _start_bilateral_integration()
     except Exception:

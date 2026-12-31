@@ -6,7 +6,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `hook_src.py` | 免卡核心补丁：注入 `aaa.exe` / `JCC.exe` 的 PyInstaller runtime hook，monkey-patch `Acode.b登录接口.MyWidget`：去掉卡号校验、不启动 `bbb.exe`、公告改离线文本、后台循环调用 `inject_helper.exe` 自动注入 `ccc.exe` / `JCCcc.exe`（含权限不足时 UAC 提权兜底）。 |
+| `hook_src.py` | 免卡核心补丁：注入 `aaa.exe` / `JCC.exe` 的 PyInstaller runtime hook，monkey-patch `Acode.b登录接口.MyWidget`：去掉卡号校验、公告改离线文本；**登录后照原版命令行拉起 `bbb.exe`（`<卡密> GF ccc.exe`）完成注入**，并保留后台循环调用 `inject_helper.exe` 兜底（2026-12-31 实测 SGuard 会拦 `inject_helper` 的远程 `LoadLibraryW`（err=5），而原版 `bbb.exe` 的注入被放行）。 |
 | `offline_launcher_src.py` | **离线全量版**主启动器源码（把组件 zip 附加在 exe 尾部，首次运行零下载原地释放到 `C:\TFT_Gwen`，释放免卡 `aaa.exe`/`JCC.exe` 并启动 `ddd.exe`）。 |
 | `launcher_src.py` | 早期联网自动下载版的启动器源码（已被 `offline_launcher_src.py` 取代，仅作参考）。 |
 | `patch_exe.py` | PyInstaller CArchive 重打包器（解析/重写 TOC 与 zlib 压缩块）。**注意：必须用 Python 3.14 运行！** |
