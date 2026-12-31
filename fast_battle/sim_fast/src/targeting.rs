@@ -184,3 +184,184 @@ pub fn bfs_next_step(from: usize, to: usize, occ: &[u8; NCELLS], grid: &HexGrid,
     }
     cur
 }
+
+/// BFS from `start` treating all occupied cells except `start` as blocked.
+pub fn bfs_from_self_free(start: usize, occ: &[u8; NCELLS], my_idx: usize, grid: &HexGrid, out_dist: &mut [i16; NCELLS]) {
+    for d in out_dist.iter_mut() { *d = 255; }
+    let mut queue = [0u8; NCELLS];
+    let mut qh = 0usize; let mut qt = 0usize;
+    out_dist[start] = 0;
+    queue[qt] = start as u8; qt += 1;
+    while qh < qt {
+        let cur = queue[qh] as usize; qh += 1;
+        let dc = out_dist[cur] + 1;
+        for k in 0..grid.nneigh[cur] as usize {
+            let nb = grid.neighbors[cur][k] as usize;
+            if out_dist[nb] != 255 { continue; }
+            if occ[nb] != 255 && occ[nb] as usize != my_idx + 1 { continue; }
+            out_dist[nb] = dc;
+            queue[qt] = nb as u8; qt += 1;
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct TRec { j: usize, pd: i32, hd: i32, d3: f32, threat: f32, unt: bool, dep: bool, cell: usize }
+
+fn better_main(bk: &TRec, ck: &TRec) -> bool {
+    if ck.unt != bk.unt { return !ck.unt; }
+    if ck.dep != bk.dep { return !ck.dep; }
+    if ck.pd != bk.pd { return ck.pd < bk.pd; }
+    if ck.hd != bk.hd { return ck.hd < bk.hd; }
+    if (ck.d3 - bk.d3).abs() > 10.0 { return ck.d3 < bk.d3; }
+    if (ck.threat - bk.threat).abs() > 1e-8 { return ck.threat > bk.threat; }
+    false
+}
+
+/// Exact mirror of engine `choose_target` (board.rs).
+pub fn choose_target_exact(
+    units: &[Unit],
+    my_idx: usize,
+    grid: &HexGrid,
+    occ: &[u8; NCELLS],
+    untargetable: &[bool],
+    deprioritized: &[bool],
+    threat: &[f32],
+    tie_jitter: f32,
+    rng_state: &mut u64,
+) -> usize {
+    let u = &units[my_idx];
+    let start = u.cell as usize;
+    let (sr, sc) = ((start as i32) / COLS, (start as i32) % COLS);
+    let my_team = u.team;
+    let mut dist = [255i16; NCELLS];
+    bfs_from_self_free(start, occ, my_idx, grid, &mut dist);
+
+    let reach = reach_of(u.range_hex);
+    let maxr = SLOT_SIZE * 14.0;
+    let mut radius = reach;
+
+    let mut cands: Vec<usize> = (0..units.len())
+        .filter(|&j| j != my_idx && units[j].alive && units[j].team != my_team)
+        .collect();
+    cands.sort_by_key(|&j| (units[j].cell, j));
+
+    let mut recs: Vec<TRec> = Vec::with_capacity(cands.len());
+    let mut best_rec: Option<TRec> = None;
+    while radius <= maxr + 1.0 {
+        recs.clear();
+        best_rec = None;
+        for &j in &cands {
+            let tc = units[j].cell as usize;
+            let (tr, tcc) = ((tc as i32) / COLS, (tc as i32) % COLS);
+            let hd = hexdist_rc(sr, sc, tr, tcc);
+            let min_steps = min_path_steps_within_radius(&dist, tc, radius, grid);
+            if min_steps == i32::MAX { continue; }
+            let dx = grid.wx[tc] - grid.wx[start]; let dy = grid.wy[tc] - grid.wy[start];
+            let mut d3 = (dx * dx + dy * dy).sqrt();
+            if tie_jitter > 0.0 {
+                *rng_state ^= *rng_state << 13; *rng_state ^= *rng_state >> 7; *rng_state ^= *rng_state << 17;
+                d3 += ((*rng_state >> 33) as f32 / 4_294_967_296.0 - 0.5) * tie_jitter;
+            }
+            let r = TRec { j, pd: min_steps, hd, d3, threat: threat[j], unt: untargetable[j], dep: deprioritized[j], cell: units[j].cell as usize };
+            if best_rec.as_ref().map_or(true, |bk| better_main(bk, &r)) { best_rec = Some(r); }
+        }
+        if best_rec.is_some() { break; }
+        radius += SLOT_SIZE;
+    }
+    let Some(best_r) = best_rec else {
+        return cands.first().copied().unwrap_or(my_idx);
+    };
+
+    // Neighbour pass
+    let (br, bc) = ((best_r.cell as i32) / COLS, (best_r.cell as i32) % COLS);
+    for &j in &cands {
+        if j == best_r.j { continue; }
+        if hexdist_rc(br, bc, units[j].r as i32, units[j].col as i32) != 1 { continue; }
+        let tc = units[j].cell as usize;
+        let min_steps = min_path_steps_within_radius(&dist, tc, radius, grid);
+        if min_steps == i32::MAX { continue; }
+        let dx = grid.wx[tc] - grid.wx[start]; let dy = grid.wy[tc] - grid.wy[start];
+        let cr = TRec { j, pd: min_steps, hd: hexdist_rc(sr, sc, units[j].r as i32, units[j].col as i32), d3: (dx*dx+dy*dy).sqrt(), threat: threat[j], unt: untargetable[j], dep: deprioritized[j], cell: units[j].cell as usize };
+        let beats = if cr.unt != best_r.unt { !cr.unt }
+            else if cr.dep != best_r.dep { !cr.dep }
+            else if cr.pd != best_r.pd { cr.pd < best_r.pd }
+            else if cr.hd != best_r.hd { cr.hd < best_r.hd }
+            else if (cr.threat - best_r.threat).abs() > 1e-8 { cr.threat > best_r.threat }
+            else if (cr.d3 - best_r.d3).abs() > 10.0 { cr.d3 < best_r.d3 }
+            else { false };
+        if beats { return j; }
+    }
+    best_r.j
+}
+
+fn min_path_steps_within_radius(dist: &[i16; NCELLS], tc: usize, radius: f32, grid: &HexGrid) -> i32 {
+    let mut min_steps = i32::MAX;
+    for c in 0..NCELLS {
+        if dist[c] == 255 { continue; }
+        let dx = grid.wx[c] - grid.wx[tc]; let dy = grid.wy[c] - grid.wy[tc];
+        if dx * dx + dy * dy <= radius * radius {
+            let d = dist[c] as i32;
+            if d < min_steps { min_steps = d; }
+        }
+    }
+    min_steps
+}
+
+/// Find the next hex step along the shortest BFS path to any free cell within `reach` of `target_idx`'s position.
+/// Fallback to hex-distance-1 free neighbour when surrounded.
+pub fn next_move_cell_exact(
+    my_idx: usize,
+    target_idx: usize,
+    units: &[Unit],
+    grid: &HexGrid,
+    occ: &[u8; NCELLS],
+    reach: f32,
+) -> usize {
+    let start = units[my_idx].cell as usize;
+    let tc = units[target_idx].cell as usize;
+    let mut dist = [255i16; NCELLS];
+    let mut prev = [255u8; NCELLS];
+    for d in dist.iter_mut() { *d = 255; }
+    for p in prev.iter_mut() { *p = 255; }
+    let mut queue = [0u8; NCELLS];
+    let mut qh = 0usize; let mut qt = 0usize;
+    dist[start] = 0; queue[qt] = start as u8; qt += 1;
+    while qh < qt {
+        let cur = queue[qh] as usize; qh += 1;
+        for k in 0..grid.nneigh[cur] as usize {
+            let nb = grid.neighbors[cur][k] as usize;
+            if dist[nb] != 255 || occ[nb] != 255 { continue; }
+            dist[nb] = dist[cur] + 1;
+            prev[nb] = cur as u8;
+            queue[qt] = nb as u8; qt += 1;
+        }
+    }
+    let mut best_goal = usize::MAX; let mut best_key = (i16::MAX, i32::MAX);
+    for c in 0..NCELLS {
+        if dist[c] == 255 || (c != start && occ[c] != 255) { continue; }
+        let dx = grid.wx[c] - grid.wx[tc]; let dy = grid.wy[c] - grid.wy[tc];
+        if dx*dx + dy*dy > reach*reach { continue; }
+        let key = (dist[c], hexdist_rc((c as i32)/COLS, (c as i32)%COLS, units[my_idx].r as i32, units[my_idx].col as i32));
+        if key < best_key { best_key = key; best_goal = c; }
+    }
+    if best_goal != usize::MAX && best_goal != start {
+        let mut cur = best_goal;
+        while prev[cur] != 255 && prev[cur] as usize != start {
+            cur = prev[cur] as usize;
+        }
+        if prev[cur] as usize == start || cur == best_goal && prev[cur] == 255 && cur != start {
+            if prev[cur] as usize == start { return cur; }
+        }
+    }
+    // Fallback: adjacent free cell minimizing hex distance to target
+    let (tr, tcc) = (units[target_idx].r as i32, units[target_idx].col as i32);
+    let mut best_nb = usize::MAX; let mut best_hd = hexdist_rc(units[my_idx].r as i32, units[my_idx].col as i32, tr, tcc);
+    for k in 0..grid.nneigh[start] as usize {
+        let nb = grid.neighbors[start][k] as usize;
+        if occ[nb] != 255 { continue; }
+        let hd = hexdist_rc((nb as i32)/COLS, (nb as i32)%COLS, tr, tcc);
+        if hd < best_hd { best_hd = hd; best_nb = nb; }
+    }
+    if best_nb != usize::MAX { best_nb } else { start }
+}

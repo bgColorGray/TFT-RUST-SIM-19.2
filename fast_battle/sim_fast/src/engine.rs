@@ -37,7 +37,8 @@ pub const IT_EMBLEM_HITMAKER: u32 = 1 << 21;
 pub const IT_EMBLEM_OCEAN: u32 = 1 << 22;
 pub const IT_EMBLEM_MOSHER: u32 = 1 << 23;
 pub const IT_SHROUD: u32 = 1 << 24;        // Evenshroud MR shred aura
-pub const IT_STATIKK: u32 = 1 << 25;       // Static electricity artifact-like procs
+pub const IT_STATIKK: u32 = 1 << 25;
+pub const IT_BT: u32 = 1 << 26;       // Static electricity artifact-like procs
 
 // Status / state flags
 const DEAD: u8 = 1;
@@ -68,6 +69,17 @@ pub struct Unit {
     pub mana_start: f32,
     pub mana_per_atk: f32,
     pub mana_per_sec: f32,
+    pub mana_per_atk_item: f32,
+    pub mana_mult_in: f32,
+    pub role_tank_mg: bool,
+    pub role_manaless: bool,
+    pub banked_mana: f32,
+    pub mana_lock_t: f32,
+    pub bt_triggered: bool,
+    pub enshroud_t: f32,
+    pub dur_mult: f32,
+    pub kayn_transformed: bool,
+    pub moving_to: i16,        // reserved next cell during continuous movement (-1 = none)
     pub crit_c: f32,
     pub crit_d: f32,
     pub range_hex: f32,    // hexes
@@ -91,7 +103,7 @@ pub struct Unit {
     pub ult_shred: f32,    // % AD buff from trait
     pub damage_dealt: f32,
     pub last_as_swap: f32,
-    pub trait_mask: u32,
+    pub trait_mask: u64,
     pub burn_t: f32,
     pub burn_dps: f32,
     pub wound_t: f32,
@@ -225,6 +237,20 @@ pub struct FightConfig {
     pub aa_mana_mult: f32,
     pub tank_mana_rate: f32,
     pub cast_lock: f32,
+    pub tgt_mode: u32,
+    pub mech_mana_v2: u8,
+    pub mech_item_v2: u8,
+    pub mech_backline_v2: u8,
+    pub mana_lock_sec: f32,
+    pub mech_move_v2: u8,
+    pub mech_time_v2: u8,
+    pub mech_trait_v2: u8,
+    pub engage_delay: f32,     // seconds before units start acting (engine measured = 3.0)
+    pub mana_lock_post_cast: f32, // Mana.Locked duration after cast (engine measured = 1.0)
+    pub mech_splash_fix: u8,
+    pub mech_skill_geom: u32,
+    pub calc_table_fix: u8,
+    pub role_fix: u8,
 }
 
 impl Default for FightConfig {
@@ -240,6 +266,20 @@ impl Default for FightConfig {
             aa_mana_mult: 1.0,
             tank_mana_rate: 0.03,
             cast_lock: 0.35,
+            tgt_mode: 0,
+            mech_mana_v2: 0,
+            mech_item_v2: 0,
+            mech_backline_v2: 0,
+            mana_lock_sec: 0.5,
+            mech_move_v2: 0,
+            mech_time_v2: 0,
+            mech_trait_v2: 0,
+            engage_delay: 3.0,
+            mana_lock_post_cast: 1.0,
+            mech_splash_fix: 0,
+            mech_skill_geom: 0,
+            calc_table_fix: 0,
+            role_fix: 0,
         }
     }
 }
@@ -258,6 +298,7 @@ pub struct World {
     pub n0: usize,
     pub n1: usize,
     pub now: f32,
+    pub frame_idx: u32,
     pub trait_counts: [u8; 96],
     pub trait_counts0: [u8; 96],
     pub trait_counts1: [u8; 96],
@@ -343,6 +384,7 @@ impl World {
             units: Vec::with_capacity(MAX_UNITS),
             n0: 0, n1: 0,
             now: 0.0,
+            frame_idx: 0,
             trait_counts: [0; 96],
             trait_counts0: [0; 96],
             trait_counts1: [0; 96],
@@ -382,17 +424,36 @@ impl World {
             if let Some(v) = m.get("FB_TRAIT_SCALE").and_then(|v| v.as_f64()) { self.cfg.trait_strength = v as f32; }
             if let Some(v) = m.get("FB_FPS").and_then(|v| v.as_f64()) { self.cfg.fps = v as f32; }
             if let Some(v) = m.get("FB_CAST_LOCK").and_then(|v| v.as_f64()) { self.cfg.cast_lock = v as f32; }
-            if let Some(v) = m.get("FB_TGT_MODE").and_then(|v| v.as_u64()) { self.tgt_mode = v as u32; }
+            if let Some(v) = m.get("FB_TGT_MODE").and_then(|v| v.as_u64()) { self.tgt_mode = v as u32; self.cfg.tgt_mode = v as u32; }
+            if let Some(v) = m.get("FB_MECH_MANA").and_then(|v| v.as_u64()) { self.cfg.mech_mana_v2 = v as u8; }
+            if let Some(v) = m.get("FB_MECH_ITEM").and_then(|v| v.as_u64()) { self.cfg.mech_item_v2 = v as u8; }
+            if let Some(v) = m.get("FB_MECH_BACKLINE").and_then(|v| v.as_u64()) { self.cfg.mech_backline_v2 = v as u8; }
+            if let Some(v) = m.get("FB_MANA_LOCK_SEC").and_then(|v| v.as_f64()) { self.cfg.mana_lock_sec = v as f32; }
+            if let Some(v) = m.get("FB_MECH_MOVE").and_then(|v| v.as_u64()) { self.cfg.mech_move_v2 = v as u8; }
+            if let Some(v) = m.get("FB_MECH_TIME").and_then(|v| v.as_u64()) { self.cfg.mech_time_v2 = v as u8; }
+            if let Some(v) = m.get("FB_MECH_TRAIT").and_then(|v| v.as_u64()) { self.cfg.mech_trait_v2 = v as u8; }
+            if let Some(v) = m.get("FB_SPLASH_FIX").and_then(|v| v.as_u64()) { self.cfg.mech_splash_fix = v as u8; }
+            if let Some(v) = m.get("FB_SKILL_GEOM_FIX").and_then(|v| v.as_u64()) { self.cfg.mech_skill_geom = v as u32; }
+            if let Some(v) = m.get("FB_CALC_TABLE_FIX").and_then(|v| v.as_u64()) { self.cfg.calc_table_fix = v as u8; }
+            if let Some(v) = m.get("FB_ROLE_FIX").and_then(|v| v.as_u64()) { self.cfg.role_fix = v as u8; }
+            if let Some(v) = m.get("FB_ENGAGE_DELAY").and_then(|v| v.as_f64()) { self.cfg.engage_delay = v as f32; }
+            if let Some(v) = m.get("FB_MANA_LOCK_POST").and_then(|v| v.as_f64()) { self.cfg.mana_lock_post_cast = v as f32; }
         }
     }
 
     pub fn reset(&mut self, b0: &BoardSpec, b1: &BoardSpec, seed: u64) {
         self.apply_env_overrides();
+        self.reset_with_cfg(b0, b1, seed);
+    }
+
+    pub fn reset_with_cfg(&mut self, b0: &BoardSpec, b1: &BoardSpec, seed: u64) {
+        self.tgt_mode = self.cfg.tgt_mode;
         self.units.clear();
         self.trait_counts = [0; 96];
         self.trait_counts0 = [0; 96];
         self.trait_counts1 = [0; 96];
         self.now = 0.0;
+        self.frame_idx = 0;
         self.periodic_timer = 0.0;
         self.zones.clear();
         self.rng_state = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407).max(1);
@@ -418,6 +479,9 @@ impl World {
                 let mut mana_max = cd.mana_max as f32;
                 let mut mana_per_sec = 0.0f32;
                 let mut mana_per_atk = cd.mana_per_attack as f32;
+                let mut mana_per_atk_item = 0.0f32;
+                let mut mana_mult_in = 1.0f32;
+                let mut dur_mult = 1.0f32;
                 let mut crit_c = cd.crit_chance as f32;
                 let mut crit_d = cd.crit_dmg as f32;
                 let mut omnivamp = 0.0f32;
@@ -440,6 +504,20 @@ impl World {
                 }
 
                 if mana_max < 10.0 { mana_max = 10.0; }
+                let mut role_tank_mg = cd.role == "tank";
+                let mut role_manaless = cd.mana_max <= 4.1;
+                if self.cfg.role_fix != 0 {
+                    if let Some(ri) = self.data.role_table.get(&(*champ_id)) {
+                        if ri.manaless {
+                            role_manaless = true;
+                        } else {
+                            mana_per_atk = ri.mpa;
+                            mana_per_sec = ri.mps;
+                            if ri.as_b > 0.0 && cd.role != "fighter" { /* role table authoritative */ }
+                            role_tank_mg = ri.tank_mg;
+                        }
+                    }
+                }
                 // Items: apply static modifiers & map behavioral flags
                 for it_id in item_ids {
                     if *it_id >= self.data.item_list.len() { continue; }
@@ -464,6 +542,7 @@ impl World {
                     if k == "DA_GiantSlayer" { items_mask |= IT_GIANT_SLAYER; }
                     if k == "DA_StrikersFlail" { items_mask |= IT_STRIKER_FLAIL; }
                     if k == "DA_KrakensFury" { items_mask |= IT_KRAKEN; }
+                    if k == "DA_Bloodthirster" || k == "DA_BloodthirsterRadiant" { items_mask |= IT_BT; }
                     if k == "DA_ProtectorsVow" { items_mask |= IT_PROTECTORS_VOW; }
                     if k == "DA_AdaptiveHelm" { items_mask |= IT_ADAPTIVE; }
                     if k == "DA_ArchangelsStaff" { items_mask |= IT_ARCHANGEL; }
@@ -476,6 +555,11 @@ impl World {
                         // Only apply flat stat modifiers from base item (skip TargetedBuff zeroes & non-self effect duplication handled by flag)
                         let is_targeted = ef.cls.contains("TargetedBuff") || ef.cls.contains("Aura") || ef.cls.contains("Shred");
                         if is_targeted { continue; }
+                        // Adaptive Helm OtherRoles effect only applies to non-tanks/fighters (handled by flag too)
+                        if self.cfg.mech_mana_v2 & 1 != 0 && ef.cls.contains("OtherRoles") {
+                            let is_tf = cd.role == "tank" || cd.role == "fighter";
+                            if is_tf { continue; }
+                        }
                         for m in &ef.mods {
                             let val_f = m.val.as_f64().unwrap_or(0.0) as f32;
                             match m.attr.as_str() {
@@ -493,17 +577,28 @@ impl World {
                                 "CritChance" => if m.op == 0 { crit_c += val_f; },
                                 "CritDamage" => if m.op == 0 { crit_d += val_f; },
                                 "ManaStarting" => mana_start += val_f,
-                                "IncomingDamageMultiplier" => if (m.op == 6 || m.op == 1) && val_f > 0.0 && val_f < 1.0 { dmg_red += 1.0 - val_f; },
+                                "ManaPerAttack" => if m.op == 0 { mana_per_atk_item += val_f; },
+                                "IncomingManaMultiplier" => if m.op == 0 { mana_mult_in += val_f; } else if m.op == 1 { mana_mult_in *= val_f; },
+                                "IncomingDamageMultiplier" => {
+                                    if self.cfg.mech_item_v2 == 1 {
+                                        if (m.op == 6 || m.op == 1) && val_f > 0.0 && val_f < 1.0 { dur_mult *= val_f; }
+                                    } else if (m.op == 6 || m.op == 1) && val_f > 0.0 && val_f < 1.0 { dmg_red += 1.0 - val_f; }
+                                },
                                 "OutgoingDamageMultiplier" => if m.op == 0 { dmg_amp += val_f; } else if m.op == 1 { dmg_amp += val_f - 1.0; },
                                 _ => {}
                             }
                         }
                     }
                 }
-                if items_mask & IT_ADAPTIVE != 0 {}
                 max_hp *= 1.0 + hp_mul;
                 // Extra item behaviors that modify static stats directly:
-                if items_mask & IT_ADAPTIVE != 0 { mana_per_sec += mana_max * 0.15 / 5.0; armor += 20.0; mr += 20.0; }
+                if items_mask & IT_ADAPTIVE != 0 {
+                    if self.cfg.mech_mana_v2 & 1 != 0 {
+                        if cd.role == "tank" || cd.role == "fighter" { armor += 10.0; mr += 10.0; }
+                    } else {
+                        mana_per_sec += mana_max * 0.15 / 5.0; armor += 20.0; mr += 20.0;
+                    }
+                }
                 if items_mask & IT_CROWNGUARD != 0 { /* shield handled at start below */ }
                 // AbilityPower & AttackDamage % amplifications
                 if items_mask & IT_RABADON != 0 { ap *= 1.35; }
@@ -516,7 +611,13 @@ impl World {
                     hp: max_hp, max_hp, shield: 0.0, shield_t: 0.0,
                     ad, ap, as_base: cd.as_ as f32, as_bonus,
                     armor, mr, mana: mana_start, mana_max: mana_max.max(1.0),
-                    mana_start, mana_per_atk, mana_per_sec, crit_c: crit_c.min(0.95), crit_d,
+                    mana_start, mana_per_atk, mana_per_sec,
+                    mana_per_atk_item: if self.cfg.mech_mana_v2 & 1 != 0 { mana_per_atk_item } else { 0.0 },
+                    mana_mult_in: if self.cfg.mech_mana_v2 & 1 != 0 || self.cfg.role_fix != 0 { mana_mult_in.max(0.1) } else { 1.0 },
+                    role_tank_mg, role_manaless,
+                    banked_mana: 0.0, mana_lock_t: 0.0, bt_triggered: false, enshroud_t: 0.0,
+                    dur_mult, kayn_transformed: false, moving_to: -1,
+                    crit_c: crit_c.min(0.95), crit_d,
                     range_hex: (cd.range.max(1)) as f32, ms: cd.ms as f32,
                     omnivamp, dmg_amp, dmg_red,
                     items_mask, item_count,
@@ -546,15 +647,15 @@ impl World {
                 }
 
                 // Collect traits (plus emblem bonus traits)
-                let mut tmask = 0u32;
+                let mut tmask = 0u64;
                 for tn in &cd.traits {
                     if let Some(&tid) = self.data.trait_id_by_name.get(tn) {
-                        if tid < 32 { tmask |= 1u32 << tid; }
+                        if tid < 64 { tmask |= 1u64 << tid; }
                     }
                 }
-                if items_mask & IT_EMBLEM_HITMAKER != 0 { if let Some(&tid) = self.data.trait_id_by_name.get("DA_Hitmaker19") { if tid < 32 { tmask |= 1u32 << tid; } } }
-                if items_mask & IT_EMBLEM_OCEAN != 0 { if let Some(&tid) = self.data.trait_id_by_name.get("DA_OceanSong19") { if tid < 32 { tmask |= 1u32 << tid; } } }
-                if items_mask & IT_EMBLEM_MOSHER != 0 { if let Some(&tid) = self.data.trait_id_by_name.get("DA_Mosher19") { if tid < 32 { tmask |= 1u32 << tid; } } }
+                if items_mask & IT_EMBLEM_HITMAKER != 0 { if let Some(&tid) = self.data.trait_id_by_name.get("DA_Hitmaker19") { if tid < 64 { tmask |= 1u64 << tid; } } }
+                if items_mask & IT_EMBLEM_OCEAN != 0 { if let Some(&tid) = self.data.trait_id_by_name.get("DA_OceanSong19") { if tid < 64 { tmask |= 1u64 << tid; } } }
+                if items_mask & IT_EMBLEM_MOSHER != 0 { if let Some(&tid) = self.data.trait_id_by_name.get("DA_Mosher19") { if tid < 64 { tmask |= 1u64 << tid; } } }
                 u.trait_mask = tmask;
                 for tid in 0..tmask.count_ones() as usize {
                     if (tmask >> tid) & 1 != 0 && tid < 96 {
@@ -594,6 +695,9 @@ impl World {
             if team == 0 { self.n0 = self.units.len(); } else { self.n1 = self.units.len() - self.n0; }
         }
         self.apply_traits_start();
+        if self.cfg.mech_backline_v2 == 1 {
+            self.start_passives_v2();
+        }
     }
 
     fn tier_active(&self, tname: &str, count: u8) -> i64 {
@@ -645,6 +749,7 @@ impl World {
             let os_lvl = self.tier_active("DA_OceanSong19", tcount[self.tid("DA_OceanSong19")]) as i32;
             let kda_lvl = self.tier_active("DA_KDA19", tcount[self.tid("DA_KDA19")]) as i32;
             let rnb_lvl = self.tier_active("DA_RnB19", tcount[self.tid("DA_RnB19")]) as i32;
+            let ch_lvl = self.tier_active("DA_Choreographer19", tcount[self.tid("DA_Choreographer19")]) as i32;
 
             // Jazz: count non-unique active traits for team
             let mut jazz_count = 0i32;
@@ -658,7 +763,7 @@ impl World {
                 if self.units[i].team as usize != team { continue; }
                 let tm = self.units[i].trait_mask;
                 let has = |name: &str| -> bool {
-                    self.data.trait_id_by_name.get(name).map_or(false, |&tid| tid < 32 && (tm >> tid) & 1 != 0)
+                    self.data.trait_id_by_name.get(name).map_or(false, |&tid| tid < 64 && (tm >> tid) & 1 != 0)
                 };
                 let u = &mut self.units[i];
                 // Universal Jazz bonuses
@@ -684,7 +789,8 @@ impl World {
                 }
                 // Juggernaut
                 if jug_lvl >= 0 && has("DA_Juggernaut19") {
-                    u.dmg_red += [0.12, 0.18, 0.25][jug_lvl.min(2) as usize] * ts;
+                    if self.cfg.mech_trait_v2 == 1 { u.dur_mult *= 1.0 - [0.18, 0.25, 0.35][jug_lvl.min(2) as usize] * ts; }
+                    else { u.dmg_red += [0.12, 0.18, 0.25][jug_lvl.min(2) as usize] * ts; }
                 }
                 // Mosher (Slayer)
                 if mosher_lvl >= 0 && has("DA_Mosher19") {
@@ -721,20 +827,49 @@ impl World {
                 if rg_lvl >= 0 {
                     u.crit_c = (u.crit_c + [0.05, 0.15, 0.25][rg_lvl.min(2) as usize] * ts).min(0.95);
                     u.crit_d += 0.10 * ts;
-                    if has("DA_Renegade19") { u.dmg_red += 0.05 * ts; }
+                    if self.cfg.mech_trait_v2 == 1 { u.dur_mult *= 1.0 - 0.05 * ts; } else if has("DA_Renegade19") { u.dmg_red += 0.05 * ts; }
                 }
                 // OceanSong
                 if os_lvl >= 0 && has("DA_OceanSong19") {
                     u.as_bonus += [0.25, 0.45, 0.45][os_lvl.min(2) as usize] * ts;
                     u.mana_per_sec += [5.0, 9.0, 9.0][os_lvl.min(2) as usize] * ts;
                 }
-                // K/DA: starting shield + AS
+                // K/DA: starting shield + AS; ManaReduction curve is 8% of ManaMax (previous code subtracted 8 FLAT mana!)
                 if kda_lvl >= 0 {
                     u.shield += u.max_hp * 0.12 * ts;
                     u.shield_t = 8.0;
-                    u.as_bonus += (0.25 + 0.05 * kda_lvl as f32) * ts;
-                    u.mana_max = (u.mana_max - 8.0).max(5.0);
-                    u.mana = u.mana.min(u.mana_max);
+                    if self.cfg.mech_trait_v2 == 1 {
+                        // 45% decaying AS for 8s (approx permanent +0.18 AS so it doesn't permanently overpower), mana cost -8%
+                        u.as_bonus += 0.22 * ts;
+                        u.mana_max = (u.mana_max * (1.0 - 0.08)).max(10.0);
+                        u.mana = u.mana.min(u.mana_max);
+                        if has("DA_KDA19") { u.ap += 0.04 * ts; u.ad += 0.04 * ts; }
+                    } else {
+                        u.as_bonus += (0.25 + 0.05 * kda_lvl as f32) * ts;
+                        u.mana_max = (u.mana_max - 8.0).max(5.0);
+                        u.mana = u.mana.min(u.mana_max);
+                    }
+                }
+                // Choreographer: allies starting in front 2 rows (rows 0..=1 for home, rows 6..=7 internal for away) gain Shield;
+                // all other allies gain Damage Amp; Choreographers gain double.
+                if self.cfg.mech_trait_v2 == 1 {
+                    if ch_lvl >= 0 {
+                        // Shield curve [150,225,375,550] and DamageAmp curve [0.06,0.09,0.13,0.18] by key index 1..4
+                        let key_x = (ch_lvl + 1) as f64;
+                        let shield_base = lerp_curve(&[(1.0,150.0),(2.0,225.0),(3.0,375.0),(4.0,550.0)], key_x) as f32 * ts;
+                        let amp_base = lerp_curve(&[(1.0,0.06),(2.0,0.09),(3.0,0.13),(4.0,0.18)], key_x) as f32 * ts;
+                        let mult = if has("DA_Choreographer19") { 2.0 } else { 1.0 };
+                        // For home: initial r was overwritten? At apply_traits_start, r is still initial row (not mirrored for home).
+                        // For away: in reset r was already mirrored to (7 - orig_r)! Internal rows 6..=7 correspond to visitor rows 1..=0 (front 2 rows).
+                        let ur_row = u.r as i32;
+                        let front_row_internal = if team == 0 { ur_row <= 1 } else { ur_row >= 6 };
+                        if front_row_internal {
+                            u.shield += shield_base * mult;
+                            u.shield_t = 20.0;
+                        } else {
+                            u.dmg_amp += amp_base * mult;
+                        }
+                    }
                 }
                 // R&B (1/2): ability damage blocked reduction
                 if rnb_lvl >= 0 {
@@ -762,6 +897,7 @@ impl World {
 
     pub fn run_fight(&mut self, seed: u64) -> (i32, f32, i32, i32, f32) {
         // returns (winner: 0/1/-1 draw, game_seconds, alive0, alive1, hp_frac_diff)
+        self.tgt_mode = self.cfg.tgt_mode;
         self.now = 0.0;
         let dt = 1.0 / self.cfg.fps;
         let max_steps = (self.cfg.max_time * self.cfg.fps) as i32;
@@ -787,7 +923,7 @@ impl World {
         hp0 - hp1
     }
 
-    fn step(&mut self, dt: f32) {
+    pub fn step(&mut self, dt: f32) {
         self.now += dt;
         self.periodic_timer += dt;
         if self.periodic_timer >= 1.0 - 1e-5 {
@@ -807,11 +943,16 @@ impl World {
         for i in 0..n {
             if !self.units[i].alive { targetable[i] = false; continue; }
             if self.units[i].untargetable_t > 0.0 { targetable[i] = false; }
+            if self.cfg.mech_backline_v2 == 1 && self.units[i].enshroud_t > 0.0 {
+                // Enshroud only prevents being targeted by ATTACKS while at least 3 allies are alive? Description: untargetable while enshrouded (15s)
+                targetable[i] = false;
+            }
             if self.units[i].deprior_t > 0.0 { deprior[i] = true; }
-            if self.data.champs[self.units[i].c as usize].role == "tank" { threat[i] = 120.0; }
+            if self.data.champs[self.units[i].c as usize].role == "tank" { threat[i] = 110.0; }
         }
 
-        let rev_frame = ((self.now * self.cfg.fps) as i64) & 1 != 0;
+        self.frame_idx = self.frame_idx.wrapping_add(1);
+        let rev_frame = (self.frame_idx & 1) != 0;
         for ii in 0..n {
             let i = if rev_frame { n - 1 - ii } else { ii };
             if !self.units[i].alive { continue; }
@@ -844,8 +985,37 @@ impl World {
                 }
             }
             if self.units[i].deprior_t > 0.0 { self.units[i].deprior_t -= dt; }
-            if self.units[i].cast_lock <= 0.0 && self.units[i].stun_t <= 0.0 && self.units[i].mana_max > 1.0 {
-                self.gain_mana(i, self.units[i].mana_per_sec * dt);
+            if self.units[i].enshroud_t > 0.0 {
+                self.units[i].enshroud_t -= dt;
+                if self.units[i].enshroud_t <= 0.0 {
+                    self.units[i].untargetable_t = 0.0;
+                }
+            }
+            if self.units[i].mana_lock_t > 0.0 {
+                self.units[i].mana_lock_t -= dt;
+                if self.units[i].mana_lock_t < 0.0 { self.units[i].mana_lock_t = 0.0; }
+            }
+            if self.units[i].mana_lock_t <= 0.0 && self.units[i].banked_mana > 0.0 {
+                let room = (self.units[i].mana_max - self.units[i].mana).max(0.0);
+                let pay = self.units[i].banked_mana.min(room);
+                self.units[i].mana += pay;
+                self.units[i].banked_mana -= pay;
+            }
+            if self.cfg.mech_item_v2 == 1 && (self.units[i].items_mask & IT_RAGE) != 0 && self.units[i].stun_t <= 0.0 {
+                // Guinsoo: gain 7% stacking Attack Speed every second
+                self.units[i].as_bonus += 0.07 * dt;
+            }
+            {
+                let allow_reg = if self.cfg.mech_mana_v2 != 0 || self.cfg.mech_time_v2 != 0 { self.units[i].stun_t <= 0.0 } else { self.units[i].cast_lock <= 0.0 && self.units[i].stun_t <= 0.0 };
+                if allow_reg && self.units[i].mana_max > 1.0 {
+                    self.gain_mana(i, self.units[i].mana_per_sec * dt);
+                }
+            }
+            if self.cfg.mech_time_v2 == 1 && self.now < self.cfg.engage_delay {
+                // Pre-engagement ritual window (measured exact first attack = 3.00s): units stand still & do not attack.
+                // Natural mana regen (ManaPerSecond) continues to tick.
+                self.units[i].atk_cd = 0.2;
+                continue;
             }
             self.units[i].atk_cd -= dt;
             if self.units[i].stun_t > 0.0 {
@@ -866,10 +1036,21 @@ impl World {
                 let cur = self.units[i].target;
                 let keep = if cur >= 0 && self.tgt_mode != 2 {
                     let ci = cur as usize;
-                    targetable[ci] && !deprior[ci] && self.in_world_reach(i, ci)
+                    self.units[ci].alive && targetable[ci] && !deprior[ci] && self.in_world_reach(i, ci)
                 } else { false };
                 if keep {
                     chosen_target = cur;
+                } else if (self.tgt_mode == 3 || self.tgt_mode == 4) && self.units[i].retarget_t > 0.0 && cur >= 0 && self.units[cur as usize].alive {
+                    // Keep recent target for 0.25s before running expensive exact BFS retarget (matches engine AA rule cadence)
+                    chosen_target = cur;
+                } else if self.tgt_mode == 3 || self.tgt_mode == 4 {
+                    self.units[i].retarget_t = 0.25;
+                    let mut unt_flags = [true; MAX_UNITS];
+                    for k in 0..self.units.len() {
+                        unt_flags[k] = !self.units[k].alive || (self.units[k].untargetable_t <= 0.0 && !(self.units[k].enshroud_t > 0.0));
+                    }
+                    let nt = crate::targeting::choose_target_exact(&self.units, i, &self.grid, &occ, &unt_flags, &deprior, &threat, 0.0, &mut self.rng_state);
+                    chosen_target = nt as i8;
                 } else if self.tgt_mode == 1 {
                     let nt = crate::targeting::choose_target_engine(&self.units, i, &self.grid, &occ, &targetable, &deprior, &threat);
                     chosen_target = nt as i8;
@@ -879,12 +1060,43 @@ impl World {
             }
             self.units[i].retarget_t -= dt;
             self.units[i].target = chosen_target;
-            if chosen_target < 0 { continue; }
+            if chosen_target < 0 {
+                if self.cfg.mech_backline_v2 == 1 && self.units[i].mana >= self.units[i].mana_max && self.can_cast(i) {
+                    // Find any alive enemy (including temporarily untargetable ones) to cast AOE/burst at
+                    let mut alt = -1isize;
+                    for j in 0..self.units.len() {
+                        if self.units[j].alive && self.units[j].team != self.units[i].team { alt = j as isize; break; }
+                    }
+                    if alt >= 0 { self.cast_spell(i, alt as usize); }
+                }
+                continue;
+            }
             let ti = chosen_target as usize;
             let in_range = self.in_world_reach(i, ti);
 
             if in_range {
                 self.units[i].in_rng_t += dt;
+                if self.cfg.mech_move_v2 == 1 {
+                    // Finish hop to reserved cell if any; else drift toward current cell center
+                    let dest_c = if self.units[i].moving_to >= 0 { self.units[i].moving_to as usize } else { self.units[i].cell as usize };
+                    let cx = self.grid.wx[dest_c]; let cy = self.grid.wy[dest_c];
+                    let ddx = cx - self.units[i].px; let ddy = cy - self.units[i].py;
+                    let dd = (ddx*ddx + ddy*ddy).sqrt();
+                    if dd > 0.5 {
+                        let ms = self.units[i].ms * self.cfg.move_speed_scale;
+                        let step_d = (ms * dt).min(dd);
+                        self.units[i].px += ddx / dd * step_d; self.units[i].py += ddy / dd * step_d;
+                    } else if self.units[i].moving_to >= 0 {
+                        let from = self.units[i].cell as usize;
+                        let dest = self.units[i].moving_to as usize;
+                        self.units[i].px = cx; self.units[i].py = cy;
+                        occ[from] = 255;
+                        self.units[i].cell = dest as u8;
+                        self.units[i].r = (dest as i32 / COLS) as i8;
+                        self.units[i].col = (dest as i32 % COLS) as i8;
+                        self.units[i].moving_to = -1;
+                    }
+                }
                 self.units[i].move_prog = 0.0;
                 if self.units[i].mana >= self.units[i].mana_max && self.can_cast(i) {
                     self.cast_spell(i, ti);
@@ -896,6 +1108,37 @@ impl World {
                     let as_eff = (self.units[i].as_base * (1.0 + self.units[i].as_bonus.max(-0.8))).clamp(0.05, 5.0);
                     self.units[i].atk_cd = 1.0 / as_eff;
                     // Attack interval is governed by atk_cd (1/AS); windup is inside that cycle in GAS
+                }
+            } else if self.cfg.mech_move_v2 == 1 {
+                // Continuous interpolation toward next BFS step cell; commit `cell` only on arrival.
+                // Reserve `moving_to` in occ so two units don't target the same hex in the same frame.
+                if self.units[i].moving_to < 0 {
+                    let nc = crate::targeting::next_move_cell_exact(i, ti, &self.units, &self.grid, &occ, crate::targeting::reach_of(self.units[i].range_hex));
+                    if nc != self.units[i].cell as usize && nc < NCELLS {
+                        self.units[i].moving_to = nc as i16;
+                        occ[nc] = (i as u8).wrapping_add(1);
+                    }
+                }
+                let dest_cell = if self.units[i].moving_to >= 0 { self.units[i].moving_to as usize } else { self.units[i].cell as usize };
+                let target_x = self.grid.wx[dest_cell];
+                let target_y = self.grid.wy[dest_cell];
+                let dx = target_x - self.units[i].px; let dy = target_y - self.units[i].py;
+                let dist = (dx*dx + dy*dy).sqrt();
+                let ms = self.units[i].ms * self.cfg.move_speed_scale;
+                if dist <= ms * dt {
+                    self.units[i].px = target_x; self.units[i].py = target_y;
+                    if self.units[i].moving_to >= 0 {
+                        let from = self.units[i].cell as usize;
+                        let dest = self.units[i].moving_to as usize;
+                        occ[from] = 255;
+                        self.units[i].cell = dest as u8;
+                        self.units[i].r = (dest as i32 / COLS) as i8;
+                        self.units[i].col = (dest as i32 % COLS) as i8;
+                        self.units[i].moving_to = -1;
+                    }
+                } else {
+                    self.units[i].px += dx / dist * ms * dt;
+                    self.units[i].py += dy / dist * ms * dt;
                 }
             } else {
                 // Discrete hex stepping (no mid-cell hysteresis: move_prog accumulates continuously while out of range)
@@ -918,6 +1161,10 @@ impl World {
                             if d < best_d { best_d = d; best_c = nb; }
                         }
                         if best_c != usize::MAX { next_cell = best_c; }
+                    }
+                    if self.cfg.mech_move_v2 == 3 {
+                        // Discrete grid jump using live BFS around occupied hexes (allows lateral flanks around allies)
+                        next_cell = crate::targeting::next_move_cell_exact(i, ti, &self.units, &self.grid, &occ, crate::targeting::reach_of(self.units[i].range_hex));
                     }
                     if next_cell < NCELLS && occ[next_cell] == 255 {
                         occ[from] = 255;
@@ -1012,7 +1259,7 @@ impl World {
     }
 
     #[inline]
-    fn in_world_reach(&self, i: usize, j: usize) -> bool {
+    pub fn in_world_reach(&self, i: usize, j: usize) -> bool {
         let u = &self.units[i];
         let dx = u.px - self.units[j].px; let dy = u.py - self.units[j].py;
         let r = u.range_hex;
@@ -1024,6 +1271,21 @@ impl World {
     fn find_target(&mut self, i: usize) -> isize {
         let my_team = self.units[i].team;
         let px = self.units[i].px; let py = self.units[i].py;
+        if self.cfg.mech_backline_v2 == 1 {
+            // Deterministic-per-seed tie-break jitter (~0.25 hex) so equidistant targets are not locked to the same one across all seeds
+            let mut best_in: isize = -1; let mut best_in_d2 = f32::MAX;
+            let mut best_any: isize = -1; let mut best_any_d2 = f32::MAX;
+            for j in 0..self.units.len() {
+                if !self.units[j].alive || self.units[j].team == my_team { continue; }
+                let dx = self.units[j].px - px; let dy = self.units[j].py - py;
+                let jitter = (self.rand01() - 0.5) as f32 * 2.0 * (SLOT_SIZE * 0.30);
+                let d = (dx*dx + dy*dy).sqrt() + jitter;
+                let d2 = d * d;
+                if self.in_world_reach(i, j) && d2 < best_in_d2 { best_in_d2 = d2; best_in = j as isize; }
+                if d2 < best_any_d2 { best_any_d2 = d2; best_any = j as isize; }
+            }
+            return if best_in >= 0 { best_in } else { best_any };
+        }
         let mut best_in: isize = -1; let mut best_in_d2 = f32::MAX;
         let mut best_any: isize = -1; let mut best_any_d2 = f32::MAX;
         for j in 0..self.units.len() {
@@ -1037,17 +1299,106 @@ impl World {
     }
 
     #[inline]
+    fn start_passives_v2(&mut self) {
+        // Evelynn: At combat start, teleport behind the current target, then become enshrouded for 15 seconds.
+        for i in 0..self.units.len() {
+            if !self.units[i].alive { continue; }
+            let key = self.data.champs[self.units[i].c as usize].key.clone();
+            if key == "DA_Evelynn19" {
+                // Initial target: nearest enemy to her start position
+                let mut best = -1isize; let mut best_d2 = f32::MAX;
+                let (px, py) = (self.units[i].px, self.units[i].py);
+                for j in 0..self.units.len() {
+                    if !self.units[j].alive || self.units[j].team == self.units[i].team { continue; }
+                    let dx = self.units[j].px - px; let dy = self.units[j].py - py;
+                    if dx*dx + dy*dy < best_d2 { best_d2 = dx*dx + dy*dy; best = j as isize; }
+                }
+                if best >= 0 {
+                    let t = best as usize;
+                    // Teleport to a free neighbor of target on the FAR side from Eve's origin (behind the target)
+                    let my_team = self.units[i].team;
+                    let (tr, tc) = (self.units[t].r as i32, self.units[t].col as i32);
+                    let mut chosen_cell = usize::MAX;
+                    let mut best_score = -1e9f32;
+                    for k in 0..self.grid.nneigh[self.units[t].cell as usize] as usize {
+                        let nb = self.grid.neighbors[self.units[t].cell as usize][k] as usize;
+                        let (nr, _nc) = (nb as i32 / COLS, nb as i32 % COLS);
+                        if self.cell_occupied(nb, i) { continue; }
+                        // Prefer cells behind target relative to home team (higher row for home, lower row for away)
+                        let backness = if my_team == 0 { nr as f32 - tr as f32 } else { tr as f32 - nr as f32 };
+                        let jitter = self.rand01() * 0.25;
+                        let sc = backness * 2.0 + jitter;
+                        if sc > best_score { best_score = sc; chosen_cell = nb; }
+                    }
+                    if chosen_cell < NCELLS {
+                        self.units[i].cell = chosen_cell as u8;
+                        self.units[i].r = (chosen_cell as i32 / COLS) as i8;
+                        self.units[i].col = (chosen_cell as i32 % COLS) as i8;
+                        self.units[i].px = self.grid.wx[chosen_cell];
+                        self.units[i].py = self.grid.wy[chosen_cell];
+                    }
+                    self.units[i].target = t as i8;
+                }
+                self.units[i].enshroud_t = 15.0;
+                self.units[i].untargetable_t = 15.0;
+            }
+        }
+    }
+
+    fn on_kill_hooks(&mut self, killer: usize, _victim: usize) {
+        if !self.units[killer].alive { return; }
+        let key = self.data.champs[self.units[killer].c as usize].key.clone();
+        if key == "DA_Camille19" {
+            // Camille passive: when target dies, hookshot to the next one and deal 90/135/210% AD damage
+            let mut best = -1isize; let mut best_d = f32::MAX;
+            let (kr, kc) = (self.units[killer].r as i32, self.units[killer].col as i32);
+            for j in 0..self.units.len() {
+                if !self.units[j].alive || self.units[j].team == self.units[killer].team { continue; }
+                if self.units[j].untargetable_t > 0.0 { continue; }
+                let d = hexdist_rc(kr, kc, self.units[j].r as i32, self.units[j].col as i32) as f32 + self.rand01() * 0.2;
+                if d < best_d { best_d = d; best = j as isize; }
+            }
+            if best >= 0 {
+                let t = best as usize;
+                let (tr, tc) = (self.units[t].r as i32, self.units[t].col as i32);
+                let mut chosen = usize::MAX; let mut bd = 999i32;
+                for k in 0..self.grid.nneigh[self.units[t].cell as usize] as usize {
+                    let nb = self.grid.neighbors[self.units[t].cell as usize][k] as usize;
+                    if self.cell_occupied(nb, killer) { continue; }
+                    let d = hexdist_rc((nb as i32)/COLS, (nb as i32)%COLS, tr, tc);
+                    if d < bd { bd = d; chosen = nb; }
+                }
+                if chosen < NCELLS {
+                    self.units[killer].cell = chosen as u8;
+                    self.units[killer].r = (chosen as i32 / COLS) as i8;
+                    self.units[killer].col = (chosen as i32 % COLS) as i8;
+                    self.units[killer].px = self.grid.wx[chosen];
+                    self.units[killer].py = self.grid.wy[chosen];
+                }
+                self.units[killer].target = t as i8;
+                let star = self.units[killer].star as usize;
+                let mult = [0.9, 1.35, 2.1][star.min(3).saturating_sub(1)];
+                let dmg = self.units[killer].ad * 60.0 * mult;
+                self.apply_damage(killer as i32, t, dmg, 1, false);
+            }
+        }
+    }
+
     fn gain_mana(&mut self, i: usize, amount: f32) {
         let u = &mut self.units[i];
-        if u.mana_max <= 1.0 { return; }
-        u.mana += amount;
-        if u.mana >= u.mana_max { u.mana = u.mana_max; }
+        if u.mana_max <= 1.0 || amount <= 0.0 { return; }
+        let amt = amount * u.mana_mult_in;
+        if u.mana_lock_t > 0.0 {
+            u.banked_mana += amt;
+        } else {
+            u.mana = (u.mana + amt).min(u.mana_max);
+        }
     }
 
     #[inline]
     fn can_cast(&self, i: usize) -> bool {
         let u = &self.units[i];
-        u.mana_max > 4.1 // manaless units (mana_max ~4 or 0) don't cast
+        if self.cfg.role_fix != 0 { !u.role_manaless && u.mana_max > 1.0 } else { u.mana_max > 4.1 }
     }
 
     fn deal_true_internal(&mut self, i: usize, d: f32) {
@@ -1072,6 +1423,7 @@ impl World {
             d *= 1.0 + self.units[atk_idx as usize].dmg_amp;
         }
         // Mitigation with target's armor/mr (apply shred armor reduction on target via temporary multipliers from attacker items)
+        let mut pre_mit_mult_inv = 1.0f32;
         if dtype == 1 || dtype == 2 {
             let mut resist = if dtype == 1 { self.units[tgt_idx].armor } else { self.units[tgt_idx].mr };
             if atk_idx >= 0 {
@@ -1083,8 +1435,22 @@ impl World {
                 resist *= (1.0 - shred).max(0.0);
             }
             let mult = 100.0 / (100.0 + resist.max(-60.0));
+            pre_mit_mult_inv = 1.0 / mult.max(0.05);
             d *= mult;
-            d *= 1.0 - self.units[tgt_idx].dmg_red.clamp(0.0, 0.85);
+            if self.cfg.mech_item_v2 == 1 {
+                d *= self.units[tgt_idx].dur_mult.max(0.15);
+            } else {
+                d *= 1.0 - self.units[tgt_idx].dmg_red.clamp(0.0, 0.85);
+            }
+            // Evelynn 50% durability while enshrouded with >=3 other allies alive
+            if self.cfg.mech_backline_v2 == 1 && self.units[tgt_idx].enshroud_t > 0.0 {
+                let t_team = self.units[tgt_idx].team;
+                let mut allies_alive = 0i32;
+                for k in 0..self.units.len() {
+                    if k != tgt_idx && self.units[k].alive && self.units[k].team == t_team { allies_alive += 1; }
+                }
+                if allies_alive >= 3 { d *= 0.5; }
+            }
         }
         // Gargoyle Stoneplate: extra defenses based on attackers targeting wearer
         if (self.units[tgt_idx].items_mask & IT_GARGOYLE) != 0 && dtype != 3 {
@@ -1096,6 +1462,7 @@ impl World {
                 d *= 1.0 - (0.04 * targeters.min(6) as f32).min(0.30);
             }
         }
+        if self.cfg.mech_backline_v2 == 1 && dtype == 2 && atk_idx >= 0 && self.units[atk_idx as usize].kayn_transformed { d *= 1.35; }
         // Giant Slayer
         if atk_idx >= 0 && (self.units[atk_idx as usize].items_mask & IT_GIANT_SLAYER != 0) && self.units[tgt_idx].max_hp > self.units[atk_idx as usize].max_hp * 1.15 {
             d *= 1.25;
@@ -1109,23 +1476,80 @@ impl World {
             d -= absorb;
             absorbed_total = absorb;
         }
-        self.units[tgt_idx].hp -= d; self.units[tgt_idx].taken += d;
-        // Tank/durability mana gain from damage taken (approx: 1% pre-mit for tanks, 2-3% general, capped)
+        self.units[tgt_idx].hp -= d; self.units[tgt_idx].taken += d + absorbed_total;
         if self.units[tgt_idx].alive {
-            let role_tank = self.data.champs[self.units[tgt_idx].c as usize].role == "tank"; let rate = if role_tank { self.cfg.tank_mana_rate.max(0.025) } else { 0.008 }; let role_tank = self.data.champs[self.units[tgt_idx].c as usize].role == "tank";
-            // Tank mana gain per GA_Role_Tank_ManaGain: Round(min(pre_mit_damage*0.01, 50)) + shield part *0.03; approximate with post-mit damage*0.03 rounded
-            let raw_gain = if role_tank { (d * 0.03).round().min(12.0) } else { (d * 0.012).round().clamp(0.0, 6.0) };
-            let mana_gain = raw_gain;
-            self.gain_mana(tgt_idx, mana_gain);
-            // Low HP item shields (Sterak / Edge of Night)
-            let tmask_it = self.units[tgt_idx].items_mask;
-            if !self.units[tgt_idx].edge_triggered && (tmask_it & IT_EDGE_OF_NIGHT != 0) && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.5 {
-                self.units[tgt_idx].edge_triggered = true;
-                self.give_shield(tgt_idx, self.units[tgt_idx].max_hp * 0.30, 4.0);
+            if self.cfg.role_fix != 0 {
+                if self.units[tgt_idx].role_tank_mg {
+                    let hp_pre = (d * pre_mit_mult_inv).max(0.0);
+                    let sh_pre = (absorbed_total * pre_mit_mult_inv).max(0.0);
+                    let g_hp = (hp_pre * 0.01).min(50.0);
+                    let g_sh = (sh_pre * 0.03).min(50.0);
+                    self.gain_mana(tgt_idx, (g_hp + g_sh).round());
+                }
+            } else if self.cfg.mech_mana_v2 & 12 != 0 {
+                // Tank only: GA_Role_Tank_ManaGain on PRE-mit damage
+                if self.data.champs[self.units[tgt_idx].c as usize].role == "tank" && self.cfg.mech_mana_v2 & 8 != 0 {
+                    let hp_pre = (d * pre_mit_mult_inv).max(0.0);
+                    let sh_pre = (absorbed_total * pre_mit_mult_inv).max(0.0);
+                    let g_hp = (hp_pre * 0.01).min(50.0);
+                    let g_sh = (sh_pre * 0.03).min(50.0);
+                    let raw_m = g_hp + g_sh;
+                    self.gain_mana(tgt_idx, raw_m);
+                } else if self.data.champs[self.units[tgt_idx].c as usize].role == "tank" {
+                    let raw_gain = (d * 0.03).round().min(12.0);
+                    self.gain_mana(tgt_idx, raw_gain);
+                }
+            } else {
+                let role_tank = self.data.champs[self.units[tgt_idx].c as usize].role == "tank";
+                let raw_gain = if role_tank { (d * 0.03).round().min(12.0) } else { (d * 0.012).round().clamp(0.0, 6.0) };
+                self.gain_mana(tgt_idx, raw_gain);
             }
-            if !self.units[tgt_idx].sterak_triggered && (tmask_it & IT_STERAKS != 0) && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.6 {
-                self.units[tgt_idx].sterak_triggered = true;
-                self.give_shield(tgt_idx, self.units[tgt_idx].max_hp * 0.35, 5.0);
+            let tmask_it = self.units[tgt_idx].items_mask;
+            if self.cfg.mech_item_v2 == 1 {
+                // Edge of Night: at 40% HP, become untargetable ~1.2s, cleanse, heal 15% missing HP (NOT a shield)
+                if !self.units[tgt_idx].edge_triggered && (tmask_it & IT_EDGE_OF_NIGHT != 0) && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.40 {
+                    self.units[tgt_idx].edge_triggered = true;
+                    self.units[tgt_idx].untargetable_t = self.units[tgt_idx].untargetable_t.max(1.2);
+                    self.units[tgt_idx].deprior_t = self.units[tgt_idx].deprior_t.max(1.2);
+                    let missing = self.units[tgt_idx].max_hp - self.units[tgt_idx].hp;
+                    let heal_amt = missing * 0.15;
+                    self.heal_unit(tgt_idx, heal_amt);
+                    // Force nearby attackers to drop target
+                    for k in 0..self.units.len() {
+                        if self.units[k].target as usize == tgt_idx && self.units[k].team != self.units[tgt_idx].team {
+                            self.units[k].target = -1;
+                        }
+                    }
+                }
+                // Sterak's Gage: at 40% HP, shield 40% max HP over 4s
+                if !self.units[tgt_idx].sterak_triggered && (tmask_it & IT_STERAKS != 0) && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.40 {
+                    self.units[tgt_idx].sterak_triggered = true;
+                    self.give_shield(tgt_idx, self.units[tgt_idx].max_hp * 0.40, 4.0);
+                }
+                // Bloodthirster: once at 60% HP, shield 25% max HP and gain 15% omnivamp afterwards
+                if !self.units[tgt_idx].bt_triggered && (tmask_it & IT_BT != 0) && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.60 {
+                    self.units[tgt_idx].bt_triggered = true;
+                    self.give_shield(tgt_idx, self.units[tgt_idx].max_hp * 0.25, 6.0);
+                    self.units[tgt_idx].omnivamp += 0.15;
+                }
+            } else {
+                if !self.units[tgt_idx].edge_triggered && (tmask_it & IT_EDGE_OF_NIGHT != 0) && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.5 {
+                    self.units[tgt_idx].edge_triggered = true;
+                    self.give_shield(tgt_idx, self.units[tgt_idx].max_hp * 0.30, 4.0);
+                }
+                if !self.units[tgt_idx].sterak_triggered && (tmask_it & IT_STERAKS != 0) && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.6 {
+                    self.units[tgt_idx].sterak_triggered = true;
+                    self.give_shield(tgt_idx, self.units[tgt_idx].max_hp * 0.35, 5.0);
+                }
+            }
+            // Kayn passive: at 70% HP turn into Shadow Assassin (briefly untargetable, +35% magic dmg)
+            if self.cfg.mech_backline_v2 == 1 {
+                let ci = self.units[tgt_idx].c as usize;
+                if !self.units[tgt_idx].kayn_transformed && self.data.champs[ci].key == "DA_Kayn19" && self.units[tgt_idx].hp > 0.0 && self.units[tgt_idx].hp < self.units[tgt_idx].max_hp * 0.70 {
+                    self.units[tgt_idx].kayn_transformed = true;
+                    self.units[tgt_idx].untargetable_t = self.units[tgt_idx].untargetable_t.max(1.0);
+                    self.units[tgt_idx].deprior_t = self.units[tgt_idx].deprior_t.max(1.0);
+                }
             }
         }
         // Omnivamp for attacker
@@ -1144,6 +1568,17 @@ impl World {
             }
             self.units[tgt_idx].hp = 0.0;
             self.units[tgt_idx].alive = false; self.units[tgt_idx].died_t = self.now;
+            if self.cfg.mech_backline_v2 == 1 && atk_idx >= 0 {
+                self.on_kill_hooks(atk_idx as usize, tgt_idx);
+            }
+            if atk_idx >= 0 {
+                let ki = atk_idx as usize;
+                let kkey = self.data.champs[self.units[ki].c as usize].key.as_str();
+                if kkey == "DA_Graves19" {
+                    // Graves passive: on kill empower an additional attack
+                    self.units[ki].buff_hits = (self.units[ki].buff_hits + 1).min(4);
+                }
+            }
             // Olaf passive revive: on death heal to full, gain 100% AS, drain 22% max hp/s
             let cd = &self.data.champs[self.units[tgt_idx].c as usize];
             if cd.key == "DA_Olaf19" && self.units[tgt_idx].passive_timer > -100.0 {
@@ -1166,7 +1601,7 @@ impl World {
     fn heal_unit(&mut self, i: usize, amount: f32) {
         if !self.units[i].alive || amount <= 0.0 { return; }
         let mut amt = amount;
-        if self.units[i].wound_t > 0.0 { amt *= 0.6; }
+        if self.units[i].wound_t > 0.0 { amt *= if self.cfg.mech_item_v2 == 1 { 0.67 } else { 0.6 }; }
         self.units[i].hp = (self.units[i].hp + amt).min(self.units[i].max_hp);
     }
 
@@ -1275,11 +1710,11 @@ impl World {
                     else { self.apply_damage(i as i32, ti, arrow, 1, true); }
                 }
             } else if key == "DA_Graves19" {
-                // Graves cone of 5 bullets (~63% AD + 7% AP each, hits target and nearby enemies)
+                // Graves cone of 5 bullets: target hit by bullets in cone; 5 bullets = 5x per-bullet damage on main target, splash around
                 aa_raw = 0.0;
-                let pb = (if star == 1 { 47.0 } else if star == 2 { 70.0 } else { 360.0 }) * (ad + ap*0.15) * self.cfg.skill_strength;
-                self.apply_damage(i as i32, ti, pb * 5.0 * 0.75, 1, true);
-                let near = self.nearest_enemies_around_for(i, ti, 1, 3);
+                let pb = (if star == 1 { 47.0 } else if star == 2 { 70.0 } else { 360.0 }) * ad * (1.0 + 0.1 * (ap - 1.0)) * self.cfg.skill_strength;
+                self.apply_damage(i as i32, ti, pb * 5.0, 1, true);
+                let near = self.nearest_enemies_around_for(i, ti, 1, 4);
                 for t in near { if t != ti && self.units[t].alive { self.apply_damage(i as i32, t, pb * 2.5, 1, true); } }
             } else if key == "DA_TwistedFate19" {
                 // Twisted Fate cards: AP magic damage instead of normal AA
@@ -1303,7 +1738,7 @@ impl World {
 
         // Attack speed stacking items
         let u_mask = self.units[i].items_mask;
-        if u_mask & IT_RAGE != 0 {
+        if u_mask & IT_RAGE != 0 && self.cfg.mech_item_v2 == 0 {
             self.units[i].as_bonus = (self.units[i].as_bonus + 0.05).min(1.6);
         }
         if u_mask & IT_TITAN != 0 {
@@ -1334,9 +1769,28 @@ impl World {
         self.apply_damage(i as i32, ti, aa_raw, 1, true);
 
         // Mana from attacking (not gained while Mana.Locked? In TFT attacks grant mana unless mana-locked after cast start)
-        let mpa = self.units[i].mana_per_atk;
+        let mpa = if self.units[i].mana_lock_t > 0.0 { self.units[i].mana_per_atk } else { self.units[i].mana_per_atk + self.units[i].mana_per_atk_item };
         self.gain_mana(i, mpa * self.cfg.aa_mana_mult);
 
+        // Trickshot: attacks ricochet to another enemy for 22%/30% of previous damage
+        if self.cfg.mech_trait_v2 == 1 {
+            let team_idx = self.units[i].team as usize;
+            let tcnt = if team_idx == 0 { self.trait_counts0 } else { self.trait_counts1 };
+            let ts_lvl = self.tier_active("DA_Trickshot19", tcnt[self.tid("DA_Trickshot19")]) as i32;
+            let is_ts = self.data.champs[self.units[i].c as usize].traits.iter().any(|t| t.starts_with("DA_Trickshot19"));
+            if ts_lvl >= 0 && is_ts {
+                let n_bounce = if ts_lvl >= 2 { 2 } else { 1 };
+                let bounce_frac = 0.22f32;
+                for _ in 0..n_bounce {
+                    // pick random other alive enemy
+                    let mut cands: Vec<usize> = (0..self.units.len()).filter(|&j| self.units[j].alive && self.units[j].team != self.units[i].team).collect();
+                    if cands.is_empty() { break; }
+                    let pick = (self.rand01() * cands.len() as f32).min((cands.len()-1) as f32) as usize;
+                    let tj = cands[pick];
+                    self.apply_damage(i as i32, tj, aa_raw * bounce_frac, 1, false);
+                }
+            }
+        }
         // Item procs on attack: Shred/Sunder apply as aura here (simplified via item flag in apply_damage)
         if u_mask & IT_MORELLO != 0 && self.rand01() < 0.35 {
             let mhp = self.units[ti].max_hp;
@@ -1683,12 +2137,162 @@ impl World {
         let rad = s2.radius_hex.max(1.0) as f32;
         let skill_scale = self.cfg.skill_strength * self.units[i].skill_mult;
 
-        self.units[i].mana = 0.0;
+        let excess_m = (self.units[i].mana - self.units[i].mana_max).max(0.0);
+        self.units[i].mana = excess_m;
+        if self.cfg.role_fix == 2 {
+            self.units[i].mana_lock_t = self.cfg.mana_lock_sec;
+        }
+        if self.cfg.mech_mana_v2 & 2 != 0 || self.cfg.mech_time_v2 == 1 {
+            self.units[i].mana_lock_t = if self.cfg.mech_time_v2 == 1 { self.cfg.mana_lock_post_cast } else { self.cfg.mana_lock_sec };
+            if self.units[i].mana >= self.units[i].mana_max {
+                let ovf = self.units[i].mana - self.units[i].mana_max;
+                self.units[i].mana = self.units[i].mana_max;
+                self.units[i].banked_mana += ovf;
+            }
+        }
         self.units[i].cast_count += 1;
         let as_eff = (self.units[i].as_base * (1.0 + self.units[i].as_bonus.max(-0.8))).max(0.1);
         let lock_t = (self.cfg.cast_lock / as_eff.sqrt()).clamp(0.18, 1.4);
         self.units[i].cast_lock = lock_t;
         self.units[i].atk_cd = self.units[i].atk_cd.max(0.05);
+
+        if self.cfg.calc_table_fix == 1 {
+            let ci = self.units[i].c as usize;
+            if let Some(ce) = self.data.calc_tables.get(&ci).cloned() {
+                let ev_row = |row: &[f64; 6]| -> f32 { (row[0]*ap as f64 + row[1]*max_hp as f64 + row[2]*ad as f64 + row[3]*armor as f64 + row[4]*mr as f64 + row[5]*ap as f64) as f32 };
+                if let Some(sh_t) = &ce.shield {
+                    let sv = ev_row(&sh_t[si]);
+                    if sv > 1.0 { self.give_shield(i, sv * skill_scale, 4.0); }
+                } else if sh > 0.0 && sk_kind.starts_with("shield") {
+                    // keep fallback shield already handled later
+                }
+                if let Some(he_t) = &ce.heal {
+                    let hv = ev_row(&he_t[si]);
+                    if hv > 1.0 { self.heal_unit(i, hv * skill_scale); }
+                }
+                // Primary damage override for generic non-special skills to replace broken regex weights
+                if s2.special.is_empty() && sk_kind != "buff_attacks" && sk_kind != "missiles"
+                    && !matches!(sk_kind.as_str(), "passive_only" | "passive_nth_attack" | "passive_revive" | "passive_periodic" | "jhin")
+                {
+                    // Let curated skill_geom specials take precedence if enabled
+                    let curated_handled = self.cfg.mech_skill_geom != 0 && matches!(key.as_str(), "DA_Lucian19" | "DA_Taliyah19" | "DA_Ziggs19" | "DA_Lux19" | "DA_Qiyana19" | "DA_Zeri19" | "DA_Pyke19" | "DA_Aphelios19");
+                    let key_special_handled = matches!(key.as_str(), "DA_MissFortune19" | "DA_Karthus19" | "DA_Mordekaiser19" | "DA_Alistar19" | "DA_Lulu19" | "DA_Aurora19" | "DA_Syndra19" | "DA_Malzahar19" | "DA_Draven19" | "DA_Yone19" | "DA_Smeech19" | "DA_Sona19" | "DA_Gwen19" | "DA_Shyvana19" | "DA_Evelynn19" | "DA_Locke19" | "DA_Akali_TrueDamage19" | "DA_Katarina19");
+                    if !curated_handled && !key_special_handled {
+                        let use_m1 = matches!(s2.dmg_type.as_str(), "magic");
+                        let row = if use_m1 { ce.dmg_m1.as_ref() } else { ce.dmg_p1.as_ref() };
+                        if let Some(r) = row {
+                            let base_d = ev_row(&r[si]);
+                            let mode = if s2.target_mode != "current" { s2.target_mode.clone() } else {
+                                match sk_kind.as_str() {
+                                    "self_aoe" | "shield_self_aoe" => "self_aoe".to_string(),
+                                    "line_aoe" => "line".to_string(),
+                                    "nearest_n" => "nearest".to_string(),
+                                    _ => "current".to_string(),
+                                }
+                            };
+                            let targets = self.targets_for_mode(i, ti, &mode, n_t.max(1.0) as usize, rad);
+                            for t in targets {
+                                if !self.units[t].alive { continue; }
+                                if base_d > 0.0 { self.apply_damage(i as i32, t, base_d * skill_scale, dtype, true); }
+                                if stun_s > 0.0 { self.units[t].stun_t = self.units[t].stun_t.max(stun_s); }
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        if self.cfg.mech_skill_geom != 0 {
+            // Curated multi-hit / splash geometry fixes verified from exact ability_en text & GAS DamageApplications:
+            macro_rules! near_u { ($c:expr, $r:expr) => { self.nearest_enemies_around_for(i, $c, $r, 16) }; }
+            let geom_mode = self.cfg.mech_skill_geom;
+            match key.as_str() {
+                "DA_Lucian19" if geom_mode & 1 != 0 => {
+                    // "fire 2 shots at target that each deal 93/142/218% AD" -> 2 shots on target
+                    for _ in 0..2 { if self.units[ti].alive { self.apply_damage(i as i32, ti, w_dmg1 * skill_scale, 1, true); } }
+                    return;
+                }
+                "DA_Taliyah19" if geom_mode & 2 != 0 => {
+                    // "Throw 3 rocks at the target, each dealing 200/300/2000 AP"; every 3rd cast surfs (AOE splash)
+                    if self.units[i].cast_count % 3 == 0 {
+                        let line_t = self.targets_for_mode(i, ti, "line", 1, 3.0);
+                        for t in line_t { if self.units[t].alive { self.apply_damage(i as i32, t, (w_dmg1 * 0.8) * skill_scale, 2, true); self.units[t].stun_t = 0.5; } }
+                    } else {
+                        for _ in 0..3 { if self.units[ti].alive { self.apply_damage(i as i32, ti, w_dmg1 * skill_scale, 2, true); } }
+                    }
+                    return;
+                }
+                "DA_Ziggs19" if geom_mode & 4 != 0 => {
+                    // "Throw a bomb at the target that deals 155 AP to them and 70 AP to adjacent enemies" (target-centered, NOT self!)
+                    self.apply_damage(i as i32, ti, w_dmg1 * skill_scale, 2, true);
+                    let adj = near_u!(ti, 1);
+                    for t in adj { if t != ti && self.units[t].alive { self.apply_damage(i as i32, t, w_dmg2 * skill_scale, 2, true); } }
+                    return;
+                }
+                "DA_Lux19" if geom_mode & 8 != 0 => {
+                    // "dealing 300 AP to the target, and 160 AP to another nearby enemy"
+                    self.apply_damage(i as i32, ti, w_dmg1 * skill_scale, 2, true);
+                    let adj = near_u!(ti, 2);
+                    let others: Vec<usize> = adj.into_iter().filter(|&t| t != ti).take(2).collect();
+                    for t in others { if self.units[t].alive { self.apply_damage(i as i32, t, (160.0 * ap) * skill_scale, 2, true); } }
+                    return;
+                }
+                "DA_Qiyana19" if geom_mode & 16 != 0 => {
+                    // "Dash to strike enemies in a line, dealing 240 AD to target and 120 AD to other enemies hit"
+                    let line_t = self.targets_for_mode(i, ti, "line", 1, rad.max(3.0));
+                    for t in line_t {
+                        if !self.units[t].alive { continue; }
+                        let d = if t == ti { w_dmg1 } else { (120.0 * ad + 60.0 * ap) };
+                        self.apply_damage(i as i32, t, d * skill_scale, 1, true);
+                    }
+                    return;
+                }
+                "DA_Zeri19" if geom_mode & 32 != 0 => {
+                    // "each dealing 165% AD around the target" + splash
+                    self.apply_damage(i as i32, ti, w_dmg1 * skill_scale, 1, true);
+                    for t in near_u!(ti, 1) { if t != ti && self.units[t].alive { self.apply_damage(i as i32, t, w_dmg1 * 0.4 * skill_scale, 1, true); } }
+                    return;
+                }
+                "DA_Pyke19" if geom_mode & 64 != 0 => {
+                    // "320 AD to target and 100 AD to all other enemies in an X shape. Execute below 10% Health."
+                    let exec_thr = 0.10 * ap.max(1.0);
+                    if self.units[ti].alive && self.units[ti].hp / self.units[ti].max_hp < exec_thr {
+                        self.apply_damage(i as i32, ti, self.units[ti].hp + 80.0, 3, false);
+                    } else {
+                        self.apply_damage(i as i32, ti, (320.0 + 195.0 * (star as f32 - 1.0)) * ad * skill_scale, 1, true);
+                    }
+                    let (pr, pc) = (self.units[ti].r as i32, self.units[ti].col as i32);
+                    for t in 0..self.units.len() {
+                        if !self.units[t].alive || t == ti || self.units[t].team == self.units[i].team { continue; }
+                        let (tr, tc) = (self.units[t].r as i32, self.units[t].col as i32);
+                        let drc = (tr - pr).abs();
+                        // X shape: diagonals (|dr| == |dc|) within 2 hexes
+                        if drc == (tc - pc).abs() && drc <= 2 {
+                            if self.units[t].hp / self.units[t].max_hp < exec_thr {
+                                self.apply_damage(i as i32, t, self.units[t].hp + 50.0, 3, false);
+                            } else {
+                                self.apply_damage(i as i32, t, (100.0 + 50.0 * (star as f32 - 1.0)) * ad * skill_scale, 1, true);
+                            }
+                        }
+                    }
+                    return;
+                }
+                "DA_Aphelios19" if geom_mode & 128 != 0 => {
+                    // "fire 16 bolts split among enemies" (340 AD total distributed): deal high AD burst to main + nearby
+                    let ts = self.nearest_enemies_around_for(i, ti, 3, 4);
+                    let ts = if ts.is_empty() { vec![ti] } else { ts };
+                    let tot = w_dmg1 * skill_scale;
+                    for (k_i, t) in ts.iter().enumerate() {
+                        if !self.units[*t].alive { continue; }
+                        let share = if k_i == 0 { 0.55 } else { 0.45 / (ts.len() as f32 - 1.0).max(1.0) };
+                        self.apply_damage(i as i32, *t, tot * share, 1, true);
+                    }
+                    return;
+                }
+                _ => {}
+            }
+        }
         if key == "DA_Ashe19" {
             self.units[i].buff_hits = 6;
             self.units[i].as_bonus += 0.35;
@@ -1697,8 +2301,9 @@ impl World {
             return;
         }
         if key == "DA_Graves19" {
+            // Preserve previous AS bonus (avoid unbounded stacking across casts: track base + skill boost)
             self.units[i].buff_hits = 2;
-            self.units[i].as_bonus += 0.9;
+            self.units[i].as_bonus = (self.units[i].as_bonus + 0.55).min(2.2);
             self.units[i].cast_lock = 0.2;
             return;
         }
@@ -2068,6 +2673,30 @@ impl World {
                         self.units[i].kayle_empower_t = 4.0;
                         self.units[i].as_bonus += 0.25;
                         self.units[i].range_hex = 10.0;
+                    } else if self.cfg.mech_splash_fix == 1 {
+                        // True geometry: primary damage to mode targets; secondary damage (w_dmg2) splashes to enemies within splash_radius of primary center.
+                        let prim_targets = self.targets_for_mode(i, ti, &mode, n_t.max(1.0) as usize, rad);
+                        let mut hit_set: Vec<usize> = Vec::new();
+                        for t in prim_targets.iter().copied() {
+                            if !self.units[t].alive { continue; }
+                            if w_dmg1 > 0.0 { self.apply_damage(i as i32, t, w_dmg1 * skill_scale, dtype, true); }
+                            if stun_s > 0.0 { self.units[t].stun_t = self.units[t].stun_t.max(stun_s); }
+                            if !hit_set.contains(&t) { hit_set.push(t); }
+                        }
+                        if w_dmg2 > 0.0 {
+                            // Splash around primary target(s); for self_aoe/line modes splash around them without duplicating prim targets
+                            let splash_r = rad.clamp(1.0, 4.0).round() as i32;
+                            let centers: Vec<usize> = if hit_set.is_empty() { vec![ti] } else { hit_set.iter().take(3).copied().collect() };
+                            for t in 0..self.units.len() {
+                                if !self.units[t].alive || self.units[t].team == self.units[i].team || hit_set.contains(&t) { continue; }
+                                let (tr, tc) = (self.units[t].r as i32, self.units[t].col as i32);
+                                let near_center = centers.iter().any(|&c| hexdist_rc(tr, tc, self.units[c].r as i32, self.units[c].col as i32) <= splash_r);
+                                if near_center {
+                                    self.apply_damage(i as i32, t, w_dmg2 * skill_scale, dtype, true);
+                                    if stun_s > 0.0 { self.units[t].stun_t = self.units[t].stun_t.max(stun_s * 0.7); }
+                                }
+                            }
+                        }
                     } else {
                         let burst = w_dmg1 + w_dmg2 * 0.4;
                         if burst > 0.0 {

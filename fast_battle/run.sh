@@ -6,11 +6,15 @@
 #   ./run.sh stream <input.jsonl> [threads] [cpus_csv]      # streaming JSONL: file or "-" for stdin
 #   ./run.sh funnel <spec.json> <budget_sec> [exact|funnel] [cpus_csv]
 #   ./run.sh interactive [threads] [cpus_csv]               # persistent JSONL server on stdin/stdout
+#   export FB_PRESET=rank                                   # optional: use within-group ranking preset (slower, better fine placement ranking)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 export FAST_DATA="${FAST_DATA:-$ROOT/data/fast_data.json}"
 export TFT_DATA="${TFT_DATA:-/opt/jcc-sim/data}"
 export LD_PRELOAD="${LD_PRELOAD:-/usr/lib/x86_64-linux-gnu/libjemalloc.so.2}"
+if [[ "${FB_PRESET:-}" == "rank" ]]; then
+  export FB_PARAMS="${FB_PARAMS:-{\"FB_TGT_MODE\":3,\"FB_MECH_ITEM\":1,\"FB_MECH_MANA\":4}}"
+fi
 
 MODE="${1:-bench}"
 case "$MODE" in

@@ -10,7 +10,7 @@ fn main() {
     for (i, u) in j["home"].as_array().unwrap().iter().enumerate() {
         let cid = data.champ_id(u[0].as_str().unwrap()).unwrap();
         let items = u[4].as_array().unwrap().iter().filter_map(|it| data.item_id(it.as_str().unwrap())).collect();
-        units.push((cid, u[1].as_i64().unwrap(), ((pos[i]/7) as i32, (pos[i]%7) as i32), items));
+        units.push((cid, u[1].as_i64().unwrap(), if i < pos.len() { ((pos[i]/7) as i32, (pos[i]%7) as i32) } else { (u[2].as_i64().unwrap() as i32, u[3].as_i64().unwrap() as i32) }, items));
     }
     for u in j["away"].as_array().unwrap() {
         let cid = data.champ_id(u[0].as_str().unwrap()).unwrap();

@@ -332,7 +332,14 @@ fn run_funnel_bench(spec_path: &str, budget_sec: f64, threads: usize, algo: &str
                 let image = Rc::new(Image::load_default());
                 let mut m = Match::new(rules.clone(), data.clone(), Box::new(tft_rng::PyRandom::new(1)), 8);
                 let mut ef = EngineFight::new(image);
-                let mut fw = FastWorld::new(fd.clone(), FightConfig { fps: 20.0, max_time: 24.0, ..FightConfig::default() });
+                let env_cfg = FightConfig {
+                        fps: 20.0, max_time: 24.0,
+                        tgt_mode: std::env::var("FB_FUNNEL_TGT").ok().and_then(|s| s.parse().ok()).unwrap_or(0),
+                        mech_item_v2: std::env::var("FB_FUNNEL_ITEM").ok().and_then(|s| s.parse().ok()).unwrap_or(0),
+                        mech_mana_v2: std::env::var("FB_FUNNEL_MANA").ok().and_then(|s| s.parse().ok()).unwrap_or(0),
+                        ..FightConfig::default()
+                    };
+                    let mut fw = FastWorld::new(fd.clone(), env_cfg);
                 let bridge = FDataBridge::new(fd.clone(), &hb, &ab);
                 let b1_fast = bridge.board(&ab, &[]);
                 let mut rng = Rng(98765 + (t as u64) * 1234567 + (round_idx as u64) * 3331);

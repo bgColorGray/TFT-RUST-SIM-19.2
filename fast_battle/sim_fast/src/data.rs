@@ -108,6 +108,24 @@ pub struct TraitTier {
     pub mods: Vec<Vec<TraitTierMod>>,
 }
 
+#[derive(Default, Clone, Debug)]
+pub struct ChampCalcCoeffs {
+    // Each slot is [6 weights: ap, hp, ad, arm, mr, const] x 3 star levels; all-zero means absent
+    pub shield: Option<[[f64; 6]; 3]>,
+    pub heal: Option<[[f64; 6]; 3]>,
+    pub dmg_m1: Option<[[f64; 6]; 3]>,
+    pub dmg_p1: Option<[[f64; 6]; 3]>,
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct RoleInfo {
+    pub mpa: f32,
+    pub mps: f32,
+    pub as_b: f32,
+    pub tank_mg: bool,
+    pub manaless: bool,
+}
+
 pub struct Data {
     pub champs: Vec<ChampData>,
     pub champ_id_by_key: HashMap<String, usize>,
@@ -115,6 +133,8 @@ pub struct Data {
     pub item_id_by_key: HashMap<String, usize>,
     pub item_list: Vec<ItemData>,
     pub trait_ge: HashMap<String, Vec<TraitTier>>,
+    pub calc_tables: HashMap<usize, ChampCalcCoeffs>,
+    pub role_table: HashMap<usize, RoleInfo>,
     pub trait_names: Vec<String>,
     pub trait_id_by_name: HashMap<String, usize>,
 }
@@ -172,21 +192,75 @@ impl Data {
                 trait_ge.insert(k.clone(), serde_json::from_value(v.clone()).unwrap());
             }
         }
-        // Map trait path name (DA_Xxx19) to a trait index
+        // Canonical short trait names (DA_Xxx19); also map full "DA_Xxx19.DA_Xxx19" paths to the SAME index.
         let mut tset: Vec<String> = Vec::new();
+        let mut full_paths: Vec<(String, String)> = Vec::new();
         for c in &champs {
             for t in &c.traits {
-                if !tset.contains(t) { tset.push(t.clone()); }
+                let short = t.split('.').next().unwrap_or(t).to_string();
+                if !tset.contains(&short) { tset.push(short.clone()); }
+                if t.contains('.') { full_paths.push((t.clone(), short)); }
             }
         }
-        // Also include emblem item traits (Hitmaker19, Oceansong19, Mosher19)
         for extra in ["DA_Hitmaker19", "DA_OceanSong19", "DA_Mosher19"] {
             if !tset.contains(&extra.to_string()) { tset.push(extra.to_string()); }
         }
         tset.sort();
         let mut trait_id_by_name = HashMap::new();
         for (i, t) in tset.iter().enumerate() { trait_id_by_name.insert(t.clone(), i); }
-        Arc::new(Data { champs, champ_id_by_key, items, item_id_by_key, item_list, trait_ge, trait_names: tset, trait_id_by_name })
+        for (full, short) in full_paths {
+            if let Some(&idx) = trait_id_by_name.get(&short) {
+                trait_id_by_name.insert(full, idx);
+            }
+        }
+        // Load exact CalcComponent linear weights (6 weights per star level: ap, hp, ad, arm, mr, const)
+        let mut calc_tables: HashMap<usize, ChampCalcCoeffs> = HashMap::new();
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(include_str!("calc_coeffs_embedded.json")) {
+            if let Some(obj) = v.as_object() {
+                for (k, ent) in obj.iter() {
+                    if let Some(&cid) = champ_id_by_key.get(k.as_str()) {
+                        let mut ce = ChampCalcCoeffs::default();
+                        let parse3 = |key: &str| -> Option<[[f64;6];3]> {
+                            let arr = ent.get(key)?.as_array()?;
+                            if arr.len() < 3 { return None; }
+                            let mut out = [[0.0f64; 6]; 3];
+                            let mut any = false;
+                            for r in 0..3 {
+                                if let Some(row) = arr[r].as_array() {
+                                    for c in 0..6 {
+                                        out[r][c] = row.get(c).and_then(|x| x.as_f64()).unwrap_or(0.0);
+                                        if out[r][c].abs() > 1e-9 { any = true; }
+                                    }
+                                }
+                            }
+                            if any { Some(out) } else { None }
+                        };
+                        ce.shield = parse3("ShieldCalc1");
+                        ce.heal = parse3("HealthCalc1");
+                        ce.dmg_m1 = parse3("MagicDamageCalc1");
+                        ce.dmg_p1 = parse3("PhysicalDamageCalc1");
+                        calc_tables.insert(cid, ce);
+                    }
+                }
+            }
+        }
+        let mut role_table: HashMap<usize, RoleInfo> = HashMap::new();
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(include_str!("role_table_embedded.json")) {
+            if let Some(obj) = v.as_object() {
+                for (k, r) in obj.iter() {
+                    if let Some(&cid) = champ_id_by_key.get(k.as_str()) {
+                        role_table.insert(cid, RoleInfo {
+                            mpa: r.get("mpa").and_then(|x| x.as_f64()).unwrap_or(0.0) as f32,
+                            mps: r.get("mps").and_then(|x| x.as_f64()).unwrap_or(0.0) as f32,
+                            as_b: r.get("as_b").and_then(|x| x.as_f64()).unwrap_or(0.0) as f32,
+                            tank_mg: r.get("tank_mg").and_then(|x| x.as_bool()).unwrap_or(false),
+                            manaless: r.get("manaless").and_then(|x| x.as_bool()).unwrap_or(false),
+                        });
+                    }
+                }
+            }
+        }
+        Arc::new(Data { champs, champ_id_by_key, items, item_id_by_key, item_list, trait_ge, calc_tables, role_table, trait_names: tset, trait_id_by_name })
     }
 
     pub fn champ_id(&self, key: &str) -> Option<usize> {
