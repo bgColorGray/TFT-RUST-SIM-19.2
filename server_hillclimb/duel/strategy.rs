@@ -117,14 +117,14 @@ pub(super) fn solve(m: &Matrix, prior: Vec<f64>, counter: f64) -> Solution {
                 .sum::<f64>()
         })
         .collect();
-    let mut home = vec![0.; n];
+    let mut visits = vec![0usize; n];
     let mut loss = vec![0.; m.cols - 1];
     let mut away = fixed;
     const STEPS: usize = 192;
     let step = 1. / STEPS as f64;
     for _ in 0..STEPS {
         let i = best(&totals);
-        home[i] += step;
+        visits[i] += 1;
         for (j, v) in loss.iter_mut().enumerate() {
             *v -= payoff(m.row(i)[j + 1]) * step
         }
@@ -134,6 +134,11 @@ pub(super) fn solve(m: &Matrix, prior: Vec<f64>, counter: f64) -> Solution {
             *v += constant[k] + risk * payoff(m.row(k)[j])
         }
     }
+    // Convert integer counts once so a pure strategy has exactly unit mass.
+    let home: Vec<f64> = visits
+        .into_iter()
+        .map(|k| k as f64 / STEPS as f64)
+        .collect();
     let value: Vec<_> = (0..n)
         .map(|i| {
             m.row(i)
@@ -247,7 +252,9 @@ mod tests {
     }
     #[test]
     fn response_follows_probabilities() {
-        assert_eq!(solve(&matrix(), vec![1., 0., 0.], 1.).ranking[0], 0);
+        let always_stay = solve(&matrix(), vec![1., 0., 0.], 1.);
+        assert_eq!(always_stay.ranking[0], 0);
+        assert_eq!(always_stay.home, vec![1., 0.]);
         assert_eq!(solve(&matrix(), vec![0., 0.1, 0.9], 0.).ranking[0], 1);
         let p = Policy::parse(&json!({"history":{"stay":10}})).unwrap();
         assert!((p.stay - 0.675).abs() < 1e-8);

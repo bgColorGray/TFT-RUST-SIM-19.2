@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双边策略对照 · 站位搜索</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f6;color:#183037;font:15px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1310px;margin:auto;padding:38px 3vw 64px}
+header,.bar,.controls,.kpis,.line{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+small{font-weight:700;color:#147566;letter-spacing:.12em}
+h1{font-size:clamp(27px,3.25vw,42px);margin:4px 0 0;line-height:1.3}h2{font-size:19px;margin:0}p{margin:6px 0;color:#4b6268}
+section{padding:22px 26px;border:1px solid #dbe3e4;background:white;border-radius:16px;margin:18px 0}
+button{cursor:pointer;font:inherit;font-weight:600;color:#28464e;border:none;border-radius:8px;padding:8px 16px;background:#e6ecee}
+button[aria-pressed=true]{background:#143c43;color:white}
+button:hover{filter:brightness(.95)}button:focus-visible,input:focus-visible{outline:3px solid #f1b852}
+.controls{padding-bottom:15px;border-bottom:1px solid #e2e8ea}
+#stay{width:clamp(170px,22vw,330px);accent-color:#15766a;margin:0 14px;vertical-align:middle}
+label{font-weight:600}output{color:#087463;display:inline-block;min-width:42px}
+#reset{font-size:13px;background:#edf4f2;color:#076456}
+.kpis{margin:18px 0 4px;align-items:stretch}.kpis div{flex:1 0 145px}
+.kpis span{display:block;color:#52666d;font-size:14px}.kpis b{font-size:clamp(24px,2.8vw,35px);font-weight:650}
+.v1{color:#3559a2}.v2,.up{color:#007663}.down{color:#b14c30}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;margin-top:14px}
+th,td{padding:9px 10px;border-bottom:1px solid #e0e8e9}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead{font-size:13px;color:#52676e}thead th{font-weight:600}tbody tr:hover{background:#f4f9f9}
+tbody th{font-size:14px;font-weight:550}
+td.g{font-weight:650}td.track{min-width:155px;width:20%}
+.track i{height:5px;background:#3e63af;display:block;border-radius:2px;margin:4px 0}.track i+i{background:#008676}
+.note{font-size:13px;margin-top:13px}details{margin-top:18px}summary{cursor:pointer;font-weight:600}
+@media(max-width:700px){main{padding:22px 12px}section{padding:16px}#stay{display:block;margin:14px 0;width:240px}.kpis div{flex:1 0 110px}.kpis{gap:10px}.scroll{font-size:14px}th,td{padding:8px}}
+</style></head><body><main>
+<header><div><small>S19　/　完整战斗模拟</small><h1>双边站位策略对照</h1></div><div>
+<button id="short" aria-pressed="true">10 秒</button> <button id="fixed" aria-pressed="false">1 万场</button></div></header>
+<p id="subtitle"></p>
+<section>
+<div class="controls"><div><label for="stay">对手不动的概率　<output id="prob"></output></label>
+<input id="stay" type="range" min="0" max="100" step="5" value="35">
+<button id="reset">恢复 35%</button></div><span>只重算已选站位的得分，不重新搜索</span></div>
+<div class="kpis" id="stats" aria-live="polite"></div>
+<p>默认站位直接使用输入棋盘。V1 按换位均值和原位得分排名。V2 根据动作概率和相互反制更新候选，并让默认站位参加终选。</p>
+</section>
+<section><div class="bar"><h2>各对局首选的加权得分</h2>
+<div><b class="v1">━ V1</b>　<b class="v2">━ V2</b></div></div>
+<div class="scroll"><table><thead><tr><th>我方对对手</th><th>默认</th><th>V1</th><th>V2</th><th style="text-align:left">两版对比</th><th>V2 − V1</th><th>V1 最低</th><th>V2 最低</th></tr></thead>
+<tbody id="ranking"></tbody></table></div>
+<p class="note">三次搜索独立选出首选后再复核。最低分取三次中最低的一次，差值以百分点表示。各对局等权。</p></section>
+<section><h2>原位和换位分开看</h2>
+<div class="scroll"><table><thead><tr><th>我方对对手</th><th>默认原位</th><th>V1 原位</th><th>V2 原位</th><th>默认换位</th><th>V1 换位</th><th>V2 换位</th><th>V1 场数</th><th>V2 场数</th></tr></thead>
+<tbody id="split"></tbody></table></div>
+<p class="note">原位用 96 个新种子。16 个未见换位各用 12 个新种子。所有对照组使用同一批验证布局，排除两版搜索阶段尝试过的布局。平局计半分。场数为平均完成的配对战斗数。</p>
+<details><summary>查看每次的得分和终选样本量</summary><div class="scroll"><table>
+<thead><tr><th>我方对对手</th><th>方案</th><th>第 1 次</th><th>第 2 次</th><th>第 3 次</th><th>平均终选种子数</th><th>最长耗时</th></tr></thead>
+<tbody id="trials"></tbody></table></div></details></section>
+<p class="note">概率滑块用于观察同一批站位在不同对手假设下的得分变化。35% 是实验假设，实际对手偏好尚未校准。离线 4-2 模拟含棋子、装备及当场羁绊，未接入海克斯、战斗符咒或跨回合叠层，双方均为 50 金。</p>
+</main><script>
+const report=/*PAYLOAD*/;
+const el=id=>document.getElementById(id);
+let mode='10s';
+const pct=v=>(100*v).toFixed(1)+'%';
+const delta=v=>(v>0?'+':'')+(v*100).toFixed(1);
+const color=v=>v>0?'up':v<0?'down':'';
+function draw(){
+ const timed=mode==='10s',d=report.data[mode], p=+el('stay').value/100;
+ el('short').setAttribute('aria-pressed',timed);
+ el('fixed').setAttribute('aria-pressed',!timed);
+ el('prob').textContent=(100*p).toFixed(0)+'%';
+ el('subtitle').textContent=(timed?'64 个物理核 · 每次限时 10 秒':'64 个物理核 / 128 线程 · 每次固定 10,000 场，无 10 秒限制')+' · '+d.rows.length+' 个对局 · 每版各跑 3 次';
+ const score=a=>a.fixed*p+(1-p)*a.moved;
+ const samples=a=>a.scores.map(([f,m])=>score({fixed:f,moved:m}));
+ const avg=d.means,change=score(avg.v2)-score(avg.v1);
+ el('stats').innerHTML=[['默认站位',pct(score(avg.default)),''],['V1 平均',pct(score(avg.v1)),'v1'],['V2 平均',pct(score(avg.v2)),'v2'],['V2 相对 V1 · 百分点',delta(change),color(change)]].map(([k,v,c])=>`<div><span>${k}</span><b class="${c}">${v}</b></div>`).join('');
+ let ranking='',split='',trials='';
+ for(const r of d.rows){
+  let a=score(r.v1), b=score(r.v2);
+  ranking+=`<tr><th>${r.name}</th><td>${pct(score(r.default))}</td><td class="v1">${pct(a)}</td><td class="v2">${pct(b)}</td><td class="track"><i style="width:${100*a}%"></i><i style="width:${100*b}%"></i></td><td class="g ${color(b-a)}">${delta(b-a)}</td><td>${pct(Math.min(...samples(r.v1)))}</td><td>${pct(Math.min(...samples(r.v2)))}</td></tr>`;
+  split+=`<tr><th>${r.name}</th>`+['fixed','moved'].map(k=>['default','v1','v2'].map(v=>`<td class="${v}">${pct(r[v][k])}</td>`).join('')).join('')+`<td>${Math.round(r.v1.paired)}</td><td>${Math.round(r.v2.paired)}</td></tr>`;
+  for(const v of ['v1','v2'])trials+=`<tr><th>${r.name}</th><td class="${v}">${v.toUpperCase()}</td>${samples(r[v]).map(x=>'<td>'+pct(x)+'</td>').join('')}<td>${r[v].seeds.toFixed(1)}</td><td>${(r[v].ms/1000).toFixed(2)} 秒</td></tr>`;
+ }
+ el('ranking').innerHTML=ranking;el('split').innerHTML=split;el('trials').innerHTML=trials;
+}
+el('stay').oninput=draw;el('reset').onclick=()=>{el('stay').value=35;draw()};
+el('short').onclick=()=>{mode='10s';draw()};el('fixed').onclick=()=>{mode='10k';draw()};draw();
+</script></body></html>
