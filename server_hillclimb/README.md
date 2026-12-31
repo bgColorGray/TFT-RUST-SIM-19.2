@@ -1,14 +1,25 @@
 # 完整战斗双边站位搜索
 
-当前入口为 [summit1000.rs](summit1000.rs)，策略对照程序为 `duel_policy2`，历史常驻程序为 `duel_warm`。只做离线模拟。给定双方棋盘，推荐 `best_pos_list_robust[0]`，坐标按己方原棋子顺序返回。行 0 是后排，行 3 是前排。输出不改变装备、星级或阵容。输入可见 [specs](specs/)，各配置的角色和射程仅用于生成候选。首轮大成阵容测试为 4-2，无强化符文，双方均为 50 金币。
+当前入口为 [summit1000.rs](summit1000.rs)，默认常驻程序为 `duel_pace`，初版策略对照程序为 `duel_policy2`，历史常驻程序为 `duel_warm`。只做离线模拟。给定双方棋盘，推荐 `best_pos_list_robust[0]`，坐标按己方原棋子顺序返回。行 0 是后排，行 3 是前排。输出不改变装备、星级或阵容。输入可见 [specs](specs/)，各配置的角色和射程仅用于生成候选。首轮大成阵容测试为 4-2，无强化符文，双方均为 50 金币。
 
-### 战斗输入的覆盖范围
+### 按完整战斗场数比较搜索
+
+使用 `bin/duel_pace` 常驻程序，启动方式为 `bash run_bilateral.sh serve`。在常驻进程中发送 `{"op":"curve","strategy":"v1","games":500,"trial":0,"seconds":10,"spec":...}`。指定 `seconds` 时必须不超过 10 秒，计时从进程开始读取该条请求后算起。测试另从客户端写入到读回计时，每次只发一个请求。离线曲线可省略 `seconds`，按指定场数完整跑完。可选 `pace:true` 先根据已经完成的矩阵批次数和耗时估计下一档耗时，时间不够就返回最近一次终选。启用此选项不会提前判定任何一场战斗的胜负。
+
+- 支持 100、250、500、1000、2000、5000、10000 场。每档都对候选、输入默认站位和上一档首选重新配对终选，当场锁定第一套。后续沿用前面的探索数据和胜者，累计成本包含之前每次终选。一次跑至 1 万场就能取得七个预算的决定，不能把七档场数再相加。两版都用这套分配规则，和历史的固定 1 万场方案分别报告。
+- 先按胜平负计分，平局计半。曲线使用引擎 `fight_entries` 结算的对敌扣血减自身扣血作为微小的同分偏好。复核沿用 35% 原位、65% 未见换位的综合分，不加扣血奖励。原来的 `op=search` 保持旧评分。
+- 一个我方站位 × 一个对方站位 × 一个种子计一场。`total_games` 含截止前已派给执行线程并承诺跑完的战斗，`games_done` 是发出结果前已收到的场数，`paired_games` 只计整批配齐、已经用于评分的场数。终选结果只在完整档位更新，`checkpoints[-1].total_games` 是实际交付所依据的最近一档。反制复用收益矩阵的列，因此另计为零。总场数等于探索和终选之和。启动预热和独立验收分别统计。未达首档则返回原位并标记 `verified=false`。
+- 双方可各自传入 `home_augments`、`home_charms`、`home_health`、`home_health_max`、`home_gold` 和相应 `away_` 字段。显式 null、装备清单不完整会拒绝运行。旧完整样例省略上述状态时仍按无强化、无符咒、初始血量和 50 金的控制条件模拟。不要用省略字段来代表未知。传入强化 ID 仅启用原核独立战斗支持的部分，选择时生成的道具、额外棋子或跨局叠层仍需另行还原。
+- [七人口观测](../scripts/distill/seven/home.json) 原样保留，未知装备、强化、对手状态和回合不作为真值。另建 [受控镜像](results_data/count_first/seven_synthetic.json) 测试站位算法。保留棋子、星级、位置和盖伦的两件已知装备。假设双方都是这七人，4-2、100 血、50 金、拥抱 II、无符咒，另给奎桑提石像鬼、永恩饮血、亚索饮血及泰坦，其余无额外装备。该局不代表用户实战。
+- 复现时将 `results_data/count_first/seven_synthetic.json` 复制到实验目录的 `specs/`，保留与旧版不同的输出目录。执行 `python3 run_curve.py --bin bin/duel_pace --out results/curve_new` 后执行 `python3 run_curve.py --bin bin/duel_pace --out results/curve_new --pace-only`。计时使用 64 个物理核，离线和复核使用相同核心的 128 个线程。每场景每版各 3 次，排除所有预算和双方策略搜索过的对手布局，原位复核 96 个独立种子，换位复核 16 种布局各 12 个种子。仅计实际交付首选，重复布局只验收一次。
+
+### 历史 V1/V2 对照的战斗输入范围
 
 | 机制 | 这批 V1 和 V2 对照的实际行为 |
 |---|---|
 | 棋子、星级、站位、物品、等级和回合 | 双方都传给原版战斗核。每位棋子的装备随棋子移动，双方视角由引擎转换。 |
 | 羁绊及转职 | 原核先穿戴装备，再按上场棋子和动态贡献计算当场羁绊档位。烬阵容含 `DA_Hitmaker19_Emblem`。依赖历史层数、特殊选择或额外场上对象的效果没有逐项验证。 |
-| 海克斯强化、战斗符咒 | 当前搜索和验收均向 `fight_full` 传递四个空列表。仅在输入 JSON 中附加强化字段不会生效。 |
+| 海克斯强化、战斗符咒 | 历史搜索和验收均向 `fight_full` 传递四个空列表。新增的按场数搜索已支持传入这些字段。 |
 | 玩家和跨回合状态 | 双方金币固定为 50，玩家血量沿用新建对局的初始值。没有从真实整局恢复跨回合叠层、任务、强化生成的独立单位等状态。 |
 
 [战斗调用](summit1000.rs#L277) 和 [模拟器实现](patches/crates_tft-engine_src_engine_match.rs#L593) 决定上述口径。另一个[七人镜像诊断](../scripts/distill/seven/probe_summary.json)验证了部分强化可以通过战斗参数生效。该诊断独立于本次策略对照，不能把无强化结果直接外推至有强化对局。
@@ -118,13 +129,13 @@ with subprocess.Popen(["bash", "run_bilateral.sh", "serve"], text=True,
 
 ```bash
 mkdir -p bin src/crates/tft-engine/examples/duel
-install -m644 duel/strategy.rs src/crates/tft-engine/examples/duel/strategy.rs
+install -m644 duel/strategy.rs duel/curve.rs src/crates/tft-engine/examples/duel/
 install -m644 summit1000.rs src/crates/tft-engine/examples/duel.rs
 export RUSTFLAGS="-C target-cpu=native" TFT_DATA="$PWD/src/data"
 cargo test --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
 cargo build --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
-install -m755 src/target/release/examples/duel bin/duel_policy2
-export BIN=bin/duel_policy2
+install -m755 src/target/release/examples/duel bin/duel_pace
+export BIN=bin/duel_pace
 python3 check_resident.py --out "results/warm_$(date +%Y%m%d_%H%M%S)"
 python3 -m unittest -v test_bilateral
 export ROOT="$PWD" OUT="results/duel_$(date +%Y%m%d_%H%M%S)"

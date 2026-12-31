@@ -239,6 +239,7 @@ mod tests {
             values: vec![(1., 0.), (1., 0.), (0., 0.), (0., 0.), (0., 0.), (1., 0.)],
             seeds: 1,
             done: 6,
+            charged: 6,
         }
     }
     #[test]

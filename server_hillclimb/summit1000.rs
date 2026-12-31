@@ -2,6 +2,8 @@
 //! search SPEC bilateral_coop|single_deep SECONDS THREADS TRIAL OUTPUT CPUS [INITIAL]
 //! evalpos SPEC POSITIONS AWAY_BOARDS SEEDS SEED_BASE THREADS OUTPUT CPUS
 //! serve WARMUP_SPEC THREADS CPUS   (line-delimited JSON over stdin/stdout)
+#[path = "duel/curve.rs"]
+mod curve;
 #[path = "duel/strategy.rs"]
 mod strategy;
 use serde_json::{json, Value};
@@ -81,7 +83,71 @@ impl Rng {
 }
 
 #[derive(Clone)]
+struct BattleState {
+    gold: f64,
+    health: f64,
+    max_health: f64,
+    augments: Vec<Name>,
+    charms: Vec<Name>,
+}
+fn battle_state(v: &Value, side: &str, rules: &Rules) -> Result<BattleState, String> {
+    let number = |key: &str, default: f64| {
+        let path = format!("{side}_{key}");
+        match v.get(&path) {
+            None => Ok(default),
+            Some(x) => x
+                .as_f64()
+                .filter(|a| *a >= 0. && a.is_finite())
+                .ok_or_else(|| format!("missing or invalid {path}")),
+        }
+    };
+    let names = |key: &str| -> Result<Vec<Name>, String> {
+        let path = format!("{side}_{key}");
+        match v.get(&path) {
+            None => Ok(vec![]),
+            Some(x) => x
+                .as_array()
+                .ok_or_else(|| format!("unknown {path}"))?
+                .iter()
+                .map(|v| {
+                    v.as_str()
+                        .filter(|s| !s.is_empty())
+                        .map(Name::new)
+                        .ok_or_else(|| format!("invalid {path}"))
+                })
+                .collect(),
+        }
+    };
+    let complete = format!("{side}_items_complete");
+    if let Some(flags) = v.get(&complete) {
+        let n = v[side].as_array().map_or(0, Vec::len);
+        if !flags
+            .as_array()
+            .is_some_and(|a| a.len() == n && a.iter().all(|f| f.as_bool() == Some(true)))
+        {
+            return Err(format!(
+                "incomplete {side} items, supply an explicit scenario"
+            ));
+        }
+    }
+    let max_health = number("health_max", rules.health)?;
+    let health = number("health", max_health)?;
+    if health <= 0. || health > max_health {
+        return Err(format!("invalid {side} health"));
+    }
+    Ok(BattleState {
+        gold: number("gold", 50.)?,
+        health,
+        max_health,
+        augments: names("augments")?,
+        charms: names("charms")?,
+    })
+}
+
+#[derive(Clone)]
 struct Spec {
+    state: [BattleState; 2],
+    damage_tie: bool,
     round: Round,
     home_base: Vec<Unit>,
     away_base: Vec<Unit>,
@@ -146,6 +212,10 @@ fn parse_board(v: &Value) -> Result<Vec<Unit>, String> {
 }
 
 fn parse_spec(v: &Value, rules: &Rules) -> Result<Spec, String> {
+    let state = [
+        battle_state(v, "home", rules)?,
+        battle_state(v, "away", rules)?,
+    ];
     let home = parse_board(&v["home"])?;
     let away = parse_board(&v["away"])?;
     let level = |k: &str, n: usize| match v.get(k) {
@@ -227,6 +297,8 @@ fn parse_spec(v: &Value, rules: &Rules) -> Result<Spec, String> {
         return Err("invalid away carry".into());
     }
     Ok(Spec {
+        state,
+        damage_tie: false,
         round: rnd,
         home_base: home,
         away_base: away,
@@ -285,7 +357,7 @@ impl Worker {
                     units: units_h,
                     augments: vec![],
                     level: Some(spec.home_level),
-                    gold: Some(50.0),
+                    gold: Some(spec.state[0].gold),
                 },
             ),
             (
@@ -294,7 +366,7 @@ impl Worker {
                     units: away_units.to_vec(),
                     augments: vec![],
                     level: Some(spec.away_level),
-                    gold: Some(50.0),
+                    gold: Some(spec.state[1].gold),
                 },
             ),
         ]);
@@ -302,14 +374,36 @@ impl Worker {
         self.ef.early_rule = None;
         self.ef.max_seconds = None;
         self.m.rand = Box::new(tft_rng::PyRandom::new(seed as u128));
-        let r = self
-            .ef
-            .fight_full(&mut self.m, 0, Some(1), &spec.round, &[], &[], &[], &[]);
+        for (player, state) in self.m.players.iter_mut().zip(&spec.state) {
+            player.health = state.health;
+            player.planning_health = state.health as i64;
+            player.health_max = state.max_health;
+        }
+        let [home, away] = &spec.state;
+        let r = self.ef.fight_full(
+            &mut self.m,
+            0,
+            Some(1),
+            &spec.round,
+            &home.charms,
+            &away.charms,
+            &home.augments,
+            &away.augments,
+        );
+        assert!(!self.ef.early_stopped, "unexpected early stop");
         let wd = match r.home_won {
             Some(true) => 1.0,
             Some(false) => 0.0,
             None => 0.5,
         };
+        if spec.damage_tie {
+            let entries = self
+                .m
+                .fight_entries(&spec.round, &(0, Some(1), 0.0, false), &r);
+            let e = &entries[0].1;
+            // Preserve win/draw as the primary objective, even on a large paired matrix.
+            return (wd, (e.dealt - e.received) * 1e-6);
+        }
         let mut a0 = 0.0;
         let mut a1 = 0.0;
         if let Some(rep) = &self.ef.last_report {
@@ -502,6 +596,7 @@ struct Job {
     slot: usize,
     reply: mpsc::Sender<(usize, Outcome)>,
     until: Option<Instant>,
+    admission: Arc<std::sync::Mutex<(usize, bool)>>,
 }
 struct Pool {
     spec: Arc<Spec>,
@@ -557,8 +652,12 @@ impl Pool {
                 loop {
                     let incoming = { queue.lock().unwrap().recv() };
                     let Ok(job) = incoming else { break };
-                    if job.until.is_some_and(|end| Instant::now() >= end) {
-                        continue;
+                    {
+                        let mut admission = job.admission.lock().unwrap();
+                        if admission.1 || job.until.is_some_and(|end| Instant::now() >= end) {
+                            continue;
+                        }
+                        admission.0 += 1;
                     }
                     // A queued job always owns its request. Keep the warmed script image,
                     // reset all mutable match/engine state when the request changes.
@@ -609,6 +708,7 @@ impl Pool {
         end: Option<Instant>,
     ) -> Matrix {
         let (tx, rx) = mpsc::channel();
+        let admission = Arc::new(std::sync::Mutex::new((0usize, false)));
         let cols = away.len();
         let cells = home.len() * cols;
         assert!(cells > 0 && seeds > 0);
@@ -617,6 +717,7 @@ impl Pool {
             values: vec![(0., 0.); cells],
             seeds: 0,
             done: 0,
+            charged: 0,
         };
         for s in 0..seeds {
             let seed = base + s as u64 * 209458;
@@ -631,6 +732,7 @@ impl Pool {
                             slot: s * cells + i * cols + j,
                             reply: tx.clone(),
                             until: end,
+                            admission: admission.clone(),
                         })
                         .unwrap();
                 }
@@ -649,6 +751,12 @@ impl Pool {
             };
             results[slot] = Some(v);
             matrix.done += 1;
+        }
+        // Freeze admissions before returning. Already admitted fights always run to completion.
+        {
+            let mut counter = admission.lock().unwrap();
+            counter.1 = true;
+            matrix.charged = counter.0;
         }
         // Never favor fast wins or losses at the deadline. Only complete paired rounds count.
         for round in results.chunks_exact(cells) {
@@ -674,6 +782,7 @@ struct Matrix {
     values: Vec<Outcome>,
     seeds: usize,
     done: usize,
+    charged: usize,
 }
 impl Matrix {
     fn row(&self, i: usize) -> &[Outcome] {
@@ -851,6 +960,7 @@ fn search(
     let mut seen = HashSet::new();
     let mut tested = HashSet::new();
     let mut rounds = 0usize;
+    let mut charged = 0;
     let mut done = 0;
     let mut used = 0;
     let mut frontier = vec![base];
@@ -996,6 +1106,7 @@ fn search(
         let seed = 2 * (1_000_000_000u64 + trial * 10_000_000_000 + rounds as u64 * 50_000_000);
         let tick = Instant::now();
         let m = pool.play(&home, &away, seeds, seed, (!exact).then_some(deadline));
+        charged += m.charged;
         done += m.done;
         if m.seeds == 0 {
             break;
@@ -1064,7 +1175,7 @@ fn search(
     let enc_away = |p: &Pos| pos_json(p, spec.away_base.len());
     let mut result = json!({"algo":mode,"budget_sec":budget,"trial":trial,"startup_sec":startup,
         "threads":pool.width,"generations":rounds,"home_archive_size":seen.len(),
-        "games_done":done,"paired_games":used,"early_stopped_fights":0,
+        "total_games":charged,"games_done":done,"paired_games":used,"early_stopped_fights":0,
         "final_reranked":final_round,"seeds_per_board":final_seeds,"verified":rounds>0,
         "best_pos_list_robust":encode(&frontier),"best_pos_list_fixed":encode(&fixed),
         "best_pos_list":encode(&frontier),"scores":rows,"trace":trace,
@@ -1085,9 +1196,13 @@ fn search(
 
 fn request(pool: &mut Pool, rules: &Rules, line: &str, start: Instant) -> Result<Value, String> {
     let req: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
-    let spec = Arc::new(parse_spec(&req["spec"], rules)?);
+    let mut input = parse_spec(&req["spec"], rules)?;
+    let op = req.get("op").map_or(Some("search"), Value::as_str);
+    input.damage_tie = op == Some("curve");
+    let spec = Arc::new(input);
     pool.spec = spec.clone();
-    let mut result = match req.get("op").map_or(Some("search"), Value::as_str) {
+    let mut result = match op {
+        Some("curve") => curve::run(pool, &req, start)?,
         Some("search") => {
             let budget = req
                 .get("seconds")
@@ -1173,7 +1288,7 @@ fn serve(pool: &mut Pool, rules: &Rules, start: Instant) {
     writeln!(
         out,
         "{}",
-        json!({"ready":true,"threads":pool.width,"warmup_sec":start.elapsed().as_secs_f64()})
+        json!({"ready":true,"threads":pool.width,"warmup_games":pool.width+1,"warmup_sec":start.elapsed().as_secs_f64()})
     )
     .unwrap();
     out.flush().unwrap();
@@ -1271,6 +1386,29 @@ fn main() {
 mod tests {
     use super::*;
     #[test]
+    fn rejects_unknown_items_and_battle_state() {
+        let rules = Rules::load_default();
+        let v = json!({"home":[["x",1,0,0,[]]],"away":[["y",1,0,0,[]]],"stage":2,"round":1});
+        for (key, val) in [
+            ("home_augments", Value::Null),
+            ("home_items_complete", json!([false])),
+            ("away_gold", Value::Null),
+            ("home_health", json!(0)),
+            ("away_charms", Value::Null),
+        ] {
+            let mut bad = v.clone();
+            bad[key] = val;
+            assert!(parse_spec(&bad, &rules).is_err())
+        }
+        let mut x = v.clone();
+        x["home_augments"] = json!(["DA_ComebackStory"]);
+        x["home_health"] = json!(30);
+        let s = parse_spec(&x, &rules).unwrap();
+        assert_eq!(s.state[0].health, 30.);
+        assert_eq!(s.state[0].augments.len(), 1);
+        assert!(s.state[1].augments.is_empty());
+    }
+    #[test]
     fn budget_is_exact() {
         let total: usize = (0..12)
             .map(|r| {
@@ -1342,6 +1480,7 @@ mod tests {
             ],
             seeds: 4,
             done: 24,
+            charged: 24,
         };
         assert_eq!(m.rank(2), vec![1, 0]);
         assert_eq!(m.counters(&[0, 1]), vec![2, 1]);
