@@ -1,0 +1,225 @@
+Unable to find image 'rust:1-alpine' locally
+1-alpine: Pulling from library/rust
+da0a1c98e295: Pulling fs layer
+c59cea1694f3: Pulling fs layer
+2e09d62d6c6c: Pulling fs layer
+da0a1c98e295: Verifying Checksum
+da0a1c98e295: Download complete
+da0a1c98e295: Pull complete
+c59cea1694f3: Verifying Checksum
+c59cea1694f3: Download complete
+c59cea1694f3: Pull complete
+2e09d62d6c6c: Verifying Checksum
+2e09d62d6c6c: Download complete
+2e09d62d6c6c: Pull complete
+Digest: sha256:8d4d01b8a90fa378730b35ca7a07c6dae02c95a3b4ca5e4905807206f26ae997
+Status: Downloaded newer image for rust:1-alpine
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded itoa v1.0.19
+  Downloaded equivalent v1.0.3
+  Downloaded adler2 v2.0.1
+  Downloaded cfg-if v1.0.5
+  Downloaded foldhash v0.2.0
+  Downloaded memchr v2.8.3
+  Downloaded zmij v1.0.23
+  Downloaded crc32fast v1.5.6
+  Downloaded simd-adler32 v0.3.10
+  Downloaded miniz_oxide v0.9.1
+  Downloaded serde_core v1.0.229
+  Downloaded flate2 v1.1.11
+  Downloaded indexmap v2.14.2
+  Downloaded serde_json v1.0.154
+  Downloaded hashbrown v0.17.2
+  Downloaded zlib-rs v0.6.9
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling crc32fast v1.5.6
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling serde_json v1.0.154
+   Compiling indexmap v2.14.2
+   Compiling foldhash v0.2.0
+   Compiling adler2 v2.0.1
+   Compiling memchr v2.8.3
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling simd-adler32 v0.3.10
+   Compiling miniz_oxide v0.9.1
+   Compiling tft-rng v19.2.0 (/src/crates/tft-rng)
+   Compiling flate2 v1.1.11
+   Compiling tft-match v19.2.0 (/src/crates/tft-match)
+warning: unused variable: `hooks`
+    --> crates/tft-match/src/frame.rs:1321:35
+     |
+1321 |     pub fn draw_fights(&mut self, hooks: &mut dyn MatchHooks, r: &Round) -> Vec<Pairing> {
+     |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_hooks`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling tft-engine v19.2.0 (/src/crates/tft-engine)
+warning: unused import: `HashSet`
+  --> crates/tft-engine/src/charms_match.rs:10:26
+   |
+10 | use crate::fx::{HashMap, HashSet};
+   |                          ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unnecessary parentheses around `if` condition
+    --> crates/tft-engine/src/world.rs:2810:32
+     |
+2810 | ...                   if (o.as_str().ends_with(u.as_str()) || c.as_str().contains(u.as_str())) {
+     |                          ^                                                                   ^
+     |
+     = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+     |
+2810 -                             if (o.as_str().ends_with(u.as_str()) || c.as_str().contains(u.as_str())) {
+2810 +                             if o.as_str().ends_with(u.as_str()) || c.as_str().contains(u.as_str()) {
+     |
+
+warning: unnecessary parentheses around `if` condition
+    --> crates/tft-engine/src/world.rs:2822:24
+     |
+2822 |                     if (o.as_str().ends_with(u.as_str()) || c.as_str().contains(u.as_str())) {
+     |                        ^                                                                   ^
+     |
+help: remove these parentheses
+     |
+2822 -                     if (o.as_str().ends_with(u.as_str()) || c.as_str().contains(u.as_str())) {
+2822 +                     if o.as_str().ends_with(u.as_str()) || c.as_str().contains(u.as_str()) {
+     |
+
+warning: unused import: `Mover`
+    --> crates/tft-engine/src/world.rs:3059:33
+     |
+3059 |         use crate::told_order::{Mover, ToldOrder};
+     |                                 ^^^^^
+
+warning: `tft-match` (lib) generated 1 warning (run `cargo fix --lib -p tft-match` to apply 1 suggestion)
+warning: unused variable: `s`
+    --> crates/tft-engine/src/charms_match.rs:2579:13
+     |
+2579 |         let s = asc_of(&aw.army).unwrap();
+     |             ^ help: if this is intentional, prefix it with an underscore: `_s`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates/tft-engine/src/natives_tft.rs:4751:13
+     |
+4751 |     let mut window = window;
+     |         ----^^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/tft-engine/src/vm.rs:303:13
+    |
+303 |     let mut told = |which: String, v: &Value| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `frand` is never used
+   --> crates/tft-engine/src/charms_match.rs:160:4
+    |
+160 | fn frand(r: &mut dyn Rand) -> f32 {
+    |    ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seed` is never used
+   --> crates/tft-engine/src/env.rs:963:19
+    |
+569 | impl Env {
+    | -------- method in this implementation
+...
+963 |     pub(crate) fn seed(&self) -> u64 {
+    |                   ^^^^
+
+warning: `tft-engine` (lib) generated 9 warnings (run `cargo fix --lib -p tft-engine` to apply 7 suggestions)
+warning: unused import: `BufRead`
+  --> crates/tft-engine/examples/expert_gen.rs:10:15
+   |
+10 | use std::io::{BufRead, Write};
+   |               ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `image`
+  --> crates/tft-engine/examples/fast_sim.rs:27:12
+   |
+27 | fn run_job(image: &Rc<Image>, rules: &Arc<Rules>, data: &Arc<ShopData>, m: &mut Match, ef: &mut EngineFight, rnd: &Round, hb: &[(Str...
+   |            ^^^^^ help: if this is intentional, prefix it with an underscore: `_image`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `rules`
+  --> crates/tft-engine/examples/fast_sim.rs:27:31
+   |
+27 | fn run_job(image: &Rc<Image>, rules: &Arc<Rules>, data: &Arc<ShopData>, m: &mut Match, ef: &mut EngineFight, rnd: &Round, hb: &[(Str...
+   |                               ^^^^^ help: if this is intentional, prefix it with an underscore: `_rules`
+
+warning: unused variable: `data`
+  --> crates/tft-engine/examples/fast_sim.rs:27:51
+   |
+27 | fn run_job(image: &Rc<Image>, rules: &Arc<Rules>, data: &Arc<ShopData>, m: &mut Match, ef: &mut EngineFight, rnd: &Round, hb: &[(Str...
+   |                                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_data`
+
+warning: unused variable: `r1`
+  --> crates/tft-engine/examples/fast_sim.rs:82:13
+   |
+82 |         let r1 = run_job(&image, &rules, &data, &mut m1, &mut ef1, &rnd, &hb, &ab, 8, 9, 50, 999, None);
+   |             ^^ help: if this is intentional, prefix it with an underscore: `_r1`
+
+warning: unused variable: `t`
+  --> crates/tft-engine/examples/fast_sim.rs:84:13
+   |
+84 |         let t = Instant::now();
+   |             ^ help: if this is intentional, prefix it with an underscore: `_t`
+
+warning: variable does not need to be mutable
+   --> crates/tft-engine/examples/expert_gen.rs:122:17
+    |
+122 |         let mut used: HashSet<(i32,i32)> = p.iter().enumerate().filter(|(k,_)| *k != i).map(|(_,v)| *v).collect();
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `hl`
+   --> crates/tft-engine/examples/expert_gen.rs:155:9
+    |
+155 |     let hl = home_t.len().max(1) as i64 + 1; let hl = sc["home_level"].as_i64().unwrap_or(8);
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_hl`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `mg`
+   --> crates/tft-engine/examples/expert_gen.rs:169:27
+    |
+169 |         let (sc_v, wd, w, mg) = ev.eval_pos(home_t, &away, hl, al, p, seeds_s, 1_000_003);
+    |                           ^^ help: if this is intentional, prefix it with an underscore: `_mg`
+
+warning: fields `rules`, `data`, and `image` are never read
+  --> crates/tft-engine/examples/expert_gen.rs:39:5
+   |
+38 | struct Evaluator {
+   |        --------- fields in this struct
+39 |     rules: Arc<Rules>,
+   |     ^^^^^
+40 |     data: Arc<ShopData>,
+   |     ^^^^
+41 |     image: Rc<Image>,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tft-engine` (example "fast_sim") generated 5 warnings (run `cargo fix --example "fast_sim" -p tft-engine` to apply 5 suggestions)
+warning: `tft-engine` (example "expert_gen") generated 5 warnings (run `cargo fix --example "expert_gen" -p tft-engine` to apply 4 suggestions)
+    Finished `release` profile [optimized] target(s) in 5m 25s

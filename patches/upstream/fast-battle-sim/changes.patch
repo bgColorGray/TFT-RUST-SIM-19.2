@@ -1,0 +1,1171 @@
+diff --git a/crates/tft-engine/src/asc.rs b/crates/tft-engine/src/asc.rs
+index 1f3620d..ff89ccc 100644
+--- a/crates/tft-engine/src/asc.rs
++++ b/crates/tft-engine/src/asc.rs
+@@ -581,6 +581,7 @@ pub struct AbilityStatic {
+     pub source_blocked: Vec<Name>,
+     pub source_required: Vec<Name>,
+     pub cost: Option<Name>,
++    pub cost_mods: Vec<(Option<Name>, i64, Value)>,
+     pub cooldown_tags: Vec<Name>,
+     pub owned: Vec<Name>,
+     pub blocks: Vec<Name>,
+@@ -600,7 +601,15 @@ impl AbilityStatic {
+             Some(f) => !f.native && f.raw_code.as_array().map_or(false, |a| !a.is_empty()),
+             None => false,
+         };
++        let cost_mods = cost.map(|cc| {
++            modifiers(&w.image.class_defaults(cc)).iter().map(|m| (
++                attr_name(&m.get(n!("Attribute"))),
++                match m.get(n!("ModifierOp")) { Value::None => 0, v => v.i() },
++                m.get(n!("ModifierMagnitude")),
++            )).collect::<Vec<_>>()
++        }).unwrap_or_default();
+         let s = Rc::new(AbilityStatic {
++            cost_mods,
+             policy: fnum(d, n!("InstancingPolicy"), 0.0) as i64,
+             retrigger: fd(d, n!("bRetriggerInstancedAbility")).truthy(),
+             tags: T::names(&fd(d, n!("AbilityTags"))),
+@@ -859,6 +868,10 @@ pub struct SpecKnown {
+     mods: RefCell<Option<Rc<Vec<ModDef>>>>,
+     captures: RefCell<Option<Rc<Captures>>>,
+     calcs: RefCell<Option<Rc<Vec<(CalcEvent, Name)>>>>,
++    pub asset_tags: RefCell<Option<Rc<Vec<Name>>>>,
++    pub granted_tags: RefCell<Option<Rc<Vec<Name>>>>,
++    pub components: RefCell<Option<Rc<Vec<ObjRef>>>>,
++    pub policy_stacking: Cell<(i64, i64)>,
+ }
+ 
+ /// An attribute an effect's definition captures without a snapshot (FGameplayEffectAttributeCaptureDefinition):
+@@ -1099,6 +1112,7 @@ impl SpecN {
+     }
+ 
+     pub fn with_defn(cls: Name, defn: Rc<Fields>, level: f64, source: Option<Rc<AscN>>, ability: Option<ObjRef>) -> Rc<SpecN> {
++        let ps = (fnum(&defn, n!("DurationPolicy"), INSTANT as f64) as i64, fnum(&defn, n!("StackingType"), 0.0) as i64);
+         Rc::new(SpecN {
+             cls,
+             defn,
+@@ -1111,12 +1125,15 @@ impl SpecN {
+             stacks: Cell::new(1),
+             duration: Cell::new(None),
+             context: RefCell::new(SpecContext::default()),
+-            known: Rc::new(SpecKnown::default()),
++            known: Rc::new(SpecKnown {
++                policy_stacking: Cell::new(ps),
++                ..SpecKnown::default()
++            }),
+         })
+     }
+ 
+     pub fn components(&self) -> Vec<ObjRef> {
+-        fd(&self.defn, n!("GEComponents")).items().into_iter().filter_map(|c| c.as_obj().cloned()).collect()
++        self.comps().as_ref().clone()
+     }
+ 
+     /// A copy of the spec with its own lists and maps.
+@@ -1620,11 +1637,92 @@ impl DamageLists {
+ pub type HeardListener = Rc<dyn Fn(&World, &Heard)>;
+ pub type ActivateListener = Rc<dyn Fn(&World, &ObjRef, bool)>;
+ 
++
++fn env_off(k: &str) -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| true) && std::env::var(k).is_ok()
++}
++
++
++
++/// Attribute table with a flat index-by-Name array kept in sync on every mutable borrow drop, so `value_or`/`base_or`
++/// are a plain array read while existing `attrs.borrow()` / `attrs.borrow_mut()` callers keep working unchanged.
++pub const ATTR_CAP: usize = 1 << 20;
++
++/// Attribute table with a flat array mirror indexed by Name.0 for O(1) reads (plain memory loads).
++pub struct AttrStore {
++    map: RefCell<IndexMap<Name, [f64; 2]>>,
++    arr: RefCell<Vec<[f64; 2]>>,
++    ptr: Cell<*const [f64; 2]>,
++    len: Cell<usize>,
++}
++
++pub struct AttrRefMut<'a> {
++    inner: std::cell::RefMut<'a, IndexMap<Name, [f64; 2]>>,
++    store: &'a AttrStore,
++}
++
++impl<'a> std::ops::Deref for AttrRefMut<'a> {
++    type Target = IndexMap<Name, [f64; 2]>;
++    #[inline(always)]
++    fn deref(&self) -> &Self::Target { &self.inner }
++}
++impl<'a> std::ops::DerefMut for AttrRefMut<'a> {
++    #[inline(always)]
++    fn deref_mut(&mut self) -> &mut Self::Target { &mut self.inner }
++}
++impl<'a> Drop for AttrRefMut<'a> {
++    #[inline]
++    fn drop(&mut self) {
++        // Sync map entries into the flat array; keys are never removed from `attrs` (only inserted or updated in place).
++        let mut a = self.store.arr.borrow_mut();
++        for (k, v) in self.inner.iter() {
++            let i = k.0 as usize;
++            if i < ATTR_CAP {
++                if a.len() <= i { a.resize(i + 4096, [f64::NAN, f64::NAN]); }
++                a[i] = *v;
++            }
++        }
++        self.store.ptr.set(a.as_ptr());
++        self.store.len.set(a.len());
++    }
++}
++
++impl AttrStore {
++    pub fn new() -> Self {
++        Self { map: RefCell::new(IndexMap::default()), arr: RefCell::new(Vec::new()), ptr: Cell::new(std::ptr::null()), len: Cell::new(0) }
++    }
++    #[inline(always)]
++    pub fn borrow(&self) -> std::cell::Ref<'_, IndexMap<Name, [f64; 2]>> {
++        self.map.borrow()
++    }
++    #[inline(always)]
++    pub fn borrow_mut(&self) -> AttrRefMut<'_> {
++        AttrRefMut { inner: self.map.borrow_mut(), store: self }
++    }
++    #[inline(always)]
++    pub fn get_current(&self, i: usize) -> f64 {
++        if i < self.len.get() {
++            unsafe { (*self.ptr.get().add(i))[1] }
++        } else {
++            f64::NAN
++        }
++    }
++    #[inline(always)]
++    pub fn get_base(&self, i: usize) -> f64 {
++        if i < self.len.get() {
++            unsafe { (*self.ptr.get().add(i))[0] }
++        } else {
++            f64::NAN
++        }
++    }
++}
++
+ pub struct AscN {
+     pub me: Weak<Obj>,
+     pub owner: Weak<Obj>,
+     /// name: [base, current]
+-    pub attrs: RefCell<IndexMap<Name, [f64; 2]>>,
++    pub attrs: AttrStore,
+     /// the attribute sets it was made with (units.rs make_set, natives_board.rs new_army): holds_set
+     sets: RefCell<Vec<Name>>,
+     pub mods: RefCell<IndexMap<Name, Vec<(Option<Rc<Eff>>, i64, f64)>>>,
+@@ -1777,7 +1875,7 @@ impl AscN {
+         let a = Rc::new(AscN {
+             me: Rc::downgrade(asc_obj),
+             owner: Rc::downgrade(owner),
+-            attrs: RefCell::new(IndexMap::default()),
++            attrs: AttrStore::new(),
+             sets: RefCell::new(Vec::new()),
+             mods: RefCell::new(IndexMap::default()),
+             tags: TagCounts::default(),
+@@ -1926,22 +2024,37 @@ impl AscN {
+         self.value_or(name, 0.0)
+     }
+ 
++    #[inline(always)]
+     pub fn value_or(&self, name: Name, default: f64) -> f64 {
++        let i = name.0 as usize;
++        if i < ATTR_CAP && !env_off("OPT_NO_ATTR") {
++            let v = self.attrs.get_current(i);
++            return if v.is_nan() { default } else { v };
++        }
+         self.attrs.borrow().get(&name).map(|a| a[1]).unwrap_or(default)
+     }
+ 
++    #[inline(always)]
+     pub fn base(&self, name: Name) -> f64 {
+         self.base_or(name, 0.0)
+     }
+ 
++    #[inline(always)]
+     pub fn base_or(&self, name: Name, default: f64) -> f64 {
++        let i = name.0 as usize;
++        if i < ATTR_CAP && !env_off("OPT_NO_ATTR") {
++            let v = self.attrs.get_base(i);
++            return if v.is_nan() { default } else { v };
++        }
+         self.attrs.borrow().get(&name).map(|a| a[0]).unwrap_or(default)
+     }
+ 
+     pub fn init_attr(&self, name: Name, base: f64, current: Option<f64>) {
+-        self.attrs.borrow_mut().insert(name, [f32r(base), f32r(current.unwrap_or(base))]);
++        let v = [f32r(base), f32r(current.unwrap_or(base))];
++        self.attrs.borrow_mut().insert(name, v);
+     }
+ 
++
+     /// The limits an attribute's set puts on a new current value.
+     pub fn clamp(&self, name: Name, mut v: f64) -> f64 {
+         if name == n!("Health") {
+@@ -2702,23 +2815,22 @@ impl AscN {
+             return false;
+         }
+         {
+-            let tags = self.tags.under.borrow();
+-            // an ability is blocked when one of its tags, or a parent of one, is among the EXPLICIT blocked tags: a blocked tag
+-            // blocks the abilities tagged with it or under it, not those above it
+-            let blocked = self.blocked.count.borrow();
+-            if st.tags.iter().any(|t| T::chain(*t).iter().any(|p| blocked.contains_key(p))) {
+-                return false;
++            if !self.blocked.count.borrow().is_empty() {
++                let blocked = self.blocked.count.borrow();
++                if st.tags.iter().any(|t| T::chain(*t).iter().any(|p| blocked.contains_key(p))) {
++                    return false;
++                }
+             }
+-            if st.blocked_by.iter().any(|t| tags.contains_key(t)) {
++            if st.blocked_by.iter().any(|t| self.tags.has(*t)) {
+                 return false;
+             }
+-            if st.required.iter().any(|t| !tags.contains_key(t)) {
++            if st.required.iter().any(|t| !self.tags.has(*t)) {
+                 return false;
+             }
+-            if st.source_blocked.iter().any(|t| tags.contains_key(t)) {
++            if st.source_blocked.iter().any(|t| self.tags.has(*t)) {
+                 return false;
+             }
+-            if st.source_required.iter().any(|t| !tags.contains_key(t)) {
++            if st.source_required.iter().any(|t| !self.tags.has(*t)) {
+                 return false;
+             }
+         }
+@@ -2727,7 +2839,7 @@ impl AscN {
+                 return false;
+             }
+         }
+-        if st.cooldown_tags.iter().any(|t| self.tags.under.borrow().contains_key(t)) {
++        if st.cooldown_tags.iter().any(|t| self.tags.has(*t)) {
+             return false;
+         }
+         if st.can_script {
+@@ -2776,16 +2888,24 @@ impl AscN {
+ 
+     /// CheckCost: no attribute may go below 0 by the cost's modifiers.
+     pub fn can_pay(self: &Rc<Self>, w: &World, cost_cls: Name, level: f64) -> bool {
+-        let spec = SpecN::new(w, cost_cls, level, Some(self.clone()), None);
+-        for m in modifiers(&spec.defn) {
+-            let name = attr_name(&m.get(crate::n!("Attribute")));
+-            let mag = magnitude(w, &m.get(crate::n!("ModifierMagnitude")), &spec, Some(self));
+-            let (Some(name), Some(mag)) = (name, mag) else { continue };
+-            let op = match m.get(crate::n!("ModifierOp")) {
+-                Value::None => 0,
+-                v => v.i(),
+-            };
+-            if op == 0 && self.value(name) + mag < 0.0 {
++        type CostModVec = std::rc::Rc<Vec<(Option<Name>, i64, Value)>>;
++        thread_local! { static COST_CACHE: RefCell<std::collections::HashMap<Name, CostModVec>> = RefCell::new(std::collections::HashMap::new()); }
++        let mods = COST_CACHE.with(|c| {
++            if let Some(x) = c.borrow().get(&cost_cls) { return x.clone(); }
++            let m: Vec<(Option<Name>, i64, Value)> = modifiers(&w.image.class_defaults(cost_cls)).iter().map(|m| (
++                attr_name(&m.get(n!("Attribute"))),
++                match m.get(n!("ModifierOp")) { Value::None => 0, v => v.i() },
++                m.get(n!("ModifierMagnitude")),
++            )).collect();
++            let m = std::rc::Rc::new(m);
++            c.borrow_mut().insert(cost_cls, m.clone());
++            m
++        });
++        for (name, op, mm) in mods.iter() {
++            let mag = cost_mag(w, mm, level, self);
++            let mag = match mag { Some(x) => Some(x), None => { let spec = SpecN::new(w, cost_cls, level, Some(self.clone()), None); magnitude(w, mm, &spec, Some(self)) } };
++            let (Some(name), Some(mag)) = (*name, mag) else { continue };
++            if *op == 0 && self.value(name) + mag < 0.0 {
+                 return false;
+             }
+         }
+@@ -3272,6 +3392,17 @@ pub fn curve_at(w: &World, curve: &Value, x: f64) -> Option<f64> {
+     w.image.curve(tname, rname, x)
+ }
+ 
++/// Cost modifier magnitude (level scaling only; falls back to full magnitude for attribute-based costs).
++fn cost_mag(w: &World, m: &Value, level: f64, target: &Rc<AscN>) -> Option<f64> {
++    let kind = vnum(m, crate::n!("MagnitudeCalculationType"), 0.0) as i64;
++    if kind == 0 {
++        let sf = m.get(crate::n!("ScalableFloatMagnitude"));
++        if !sf.truthy() { return Some(0.0); }
++        return Some(scalable(w, &sf, level));
++    }
++    None
++}
++
+ /// A ScalableFloat: its value, times its curve row at the level when it names one.
+ pub fn scalable(w: &World, sf: &Value, level: f64) -> f64 {
+     if !sf.truthy() {
+@@ -3665,6 +3796,10 @@ pub fn comps_of(defn: &Fields) -> Vec<ObjRef> {
+ 
+ /// The tags an effect gives its target while it is on (UE: TargetTagsGameplayEffectComponent).
+ pub fn granted_tags(defn: &Fields) -> Vec<Name> {
++    compute_granted_tags(defn)
++}
++
++fn compute_granted_tags(defn: &Fields) -> Vec<Name> {
+     let mut out = Vec::new();
+     for comp in comps_of(defn) {
+         if comp.cls == n!("TargetTagsGameplayEffectComponent") {
+@@ -3675,7 +3810,30 @@ pub fn granted_tags(defn: &Fields) -> Vec<Name> {
+     T::unique(out)
+ }
+ 
++pub fn granted_tags_rc(defn: &Rc<Fields>) -> Rc<Vec<Name>> {
++    thread_local! {
++        static GRANTED_CACHE: RefCell<Vec<(std::rc::Weak<Fields>, Rc<Vec<Name>>)>> = RefCell::new(Vec::new());
++    }
++    let p = Rc::as_ptr(defn);
++    GRANTED_CACHE.with(|c| {
++        {
++            let mut v = c.borrow_mut();
++            if let Some(idx) = v.iter().position(|(w, _)| w.upgrade().is_some_and(|r| Rc::as_ptr(&r) == p)) {
++                let (w, rc) = v.remove(idx);
++                if w.upgrade().is_some() { v.push((w, rc.clone())); return rc; }
++            }
++        }
++        let rc = Rc::new(compute_granted_tags(defn));
++        c.borrow_mut().push((Rc::downgrade(defn), rc.clone()));
++        rc
++    })
++}
++
+ pub fn asset_tags(defn: &Fields) -> Vec<Name> {
++    compute_asset_tags(defn)
++}
++
++fn compute_asset_tags(defn: &Fields) -> Vec<Name> {
+     let mut out = T::names(&fd(defn, n!("InheritableGameplayEffectTags")).get(crate::n!("CombinedTags")));
+     for comp in comps_of(defn) {
+         if comp.cls == n!("AssetTagsGameplayEffectComponent") {
+@@ -3685,6 +3843,25 @@ pub fn asset_tags(defn: &Fields) -> Vec<Name> {
+     T::unique(out)
+ }
+ 
++pub fn asset_tags_rc(defn: &Rc<Fields>) -> Rc<Vec<Name>> {
++    thread_local! {
++        static ASSET_CACHE: RefCell<Vec<(std::rc::Weak<Fields>, Rc<Vec<Name>>)>> = RefCell::new(Vec::new());
++    }
++    let p = Rc::as_ptr(defn);
++    ASSET_CACHE.with(|c| {
++        {
++            let mut v = c.borrow_mut();
++            if let Some(idx) = v.iter().position(|(w, _)| w.upgrade().is_some_and(|r| Rc::as_ptr(&r) == p)) {
++                let (w, rc) = v.remove(idx);
++                if w.upgrade().is_some() { v.push((w, rc.clone())); return rc; }
++            }
++        }
++        let rc = Rc::new(compute_asset_tags(defn));
++        c.borrow_mut().push((Rc::downgrade(defn), rc.clone()));
++        rc
++    })
++}
++
+ /// Unreal's UImmunityGameplayEffectComponent (items.rs immunity_applied keeps the unit's effects that carry one): while
+ /// such an effect is on and not inhibited, an effect one of its ImmunityQueries matches is not applied, asked before
+ /// the effect's own checks (no chance roll); the target's OnImmunityBlockGameplayEffect hears of it, with the effect
+@@ -3885,8 +4062,8 @@ pub fn decide(w: &World, spec: &Rc<SpecN>, target: &Rc<AscN>) -> Outcome {
+     if let Some(why) = refusal(w, spec, target) {
+         return Outcome::Refused(why);
+     }
+-    let policy = fnum(&spec.defn, n!("DurationPolicy"), INSTANT as f64) as i64;
+-    if policy != INSTANT && fnum(&spec.defn, n!("StackingType"), 0.0) as i64 != 0 {
++    let (policy, stacking) = spec.known.policy_stacking.get();
++    if policy != INSTANT && stacking != 0 {
+         if let Some(old) = find_stackable(spec, target) {
+             return if overflow_denied(&old) { Outcome::Denied(old) } else { Outcome::Onto(old) };
+         }
+@@ -5283,7 +5460,10 @@ pub fn remove_matching(w: &World, asc: &Rc<AscN>, stacks: i64, fits: &dyn Fn(&Rc
+ 
+ /// An "asset tags" query's tags of an active effect: the definition's asset tags and the spec's own.
+ pub fn all_asset_tags(eff: &Eff) -> Vec<Name> {
+-    let mut t = asset_tags(&eff.spec.defn);
++    if eff.spec.dynamic_tags.borrow().is_empty() {
++        return asset_tags_rc(&eff.spec.defn).as_ref().clone();
++    }
++    let mut t = asset_tags(eff.spec.defn.as_ref());
+     t.extend(eff.spec.dynamic_tags.borrow().iter().copied());
+     t
+ }
+@@ -5291,6 +5471,18 @@ pub fn all_asset_tags(eff: &Eff) -> Vec<Name> {
+ /// A "granted tags" query's tags (wider than its name): the asset tags and the granted ones, the definition's and the spec's
+ /// own.
+ pub fn all_tags(eff: &Eff) -> Vec<Name> {
++    let dt = eff.spec.dynamic_tags.borrow();
++    let dg = eff.spec.dynamic_granted.borrow();
++    if dt.is_empty() && dg.is_empty() {
++        let a = asset_tags_rc(&eff.spec.defn);
++        let g = granted_tags_rc(&eff.spec.defn);
++        if g.is_empty() { return a.as_ref().clone(); }
++        let mut t = Vec::with_capacity(a.len() + g.len());
++        t.extend_from_slice(&a);
++        for x in g.iter() { if !t.contains(x) { t.push(*x); } }
++        return t;
++    }
++    drop(dt); drop(dg);
+     let mut t = all_asset_tags(eff);
+     t.extend(granted_tags(&eff.spec.defn));
+     t.extend(eff.spec.dynamic_granted.borrow().iter().copied());
+@@ -6670,23 +6862,38 @@ pub fn effect_query_matches(w: &World, q: &Value, eff: &Rc<Eff>) -> bool {
+             return false;
+         }
+     }
+-    let mut own = asset_tags(defn);
+-    own.extend(spec.dynamic_tags.borrow().iter().copied());
+     let etq = q.get(crate::n!("EffectTagQuery"));
+-    if !T::query_empty(&etq) && !T::query_matches(&etq, &own) {
+-        return false;
++    let stq = q.get(crate::n!("SourceTagQuery"));
++    let mut made: Vec<Name> = Vec::new();
++    if !T::query_empty(&etq) {
++        let mut own = asset_tags_rc(defn).as_ref().clone();
++        own.extend(spec.dynamic_tags.borrow().iter().copied());
++        if !T::query_matches(&etq, &own) {
++            return false;
++        }
++        made = own;
++    } else if !T::query_empty(&stq) {
++        made = asset_tags_rc(defn).as_ref().clone();
++        made.extend(spec.dynamic_tags.borrow().iter().copied());
++    } else if !T::query_empty(&q.get(crate::n!("SourceAggregateTagQuery"))) {
++        made = asset_tags_rc(defn).as_ref().clone();
++        made.extend(spec.dynamic_tags.borrow().iter().copied());
+     }
+-    let mut made = own.clone();
+-    if let Some(ab) = spec.ability.as_ref().and_then(ability_of) {
+-        made.extend(T::names(&fd(&ab.spec.defaults, n!("AbilityTags"))));
++    if !T::query_empty(&stq) || !T::query_empty(&q.get(crate::n!("SourceAggregateTagQuery"))) {
++        if made.is_empty() {
++            made = asset_tags_rc(defn).as_ref().clone();
++            made.extend(spec.dynamic_tags.borrow().iter().copied());
++        }
++        if let Some(ab) = spec.ability.as_ref().and_then(ability_of) {
++            made.extend(T::names(&fd(&ab.spec.defaults, n!("AbilityTags"))));
++        }
+     }
+-    let stq = q.get(crate::n!("SourceTagQuery"));
+     if !T::query_empty(&stq) && !T::query_matches(&stq, &made) {
+         return false;
+     }
+     let satq = q.get(crate::n!("SourceAggregateTagQuery"));
+     if !T::query_empty(&satq) {
+-        let mut all = made.clone();
++        let mut all = made;
+         if let Some(s) = &spec.source {
+             all.extend(s.tags.all());
+         }
+diff --git a/crates/tft-engine/src/board.rs b/crates/tft-engine/src/board.rs
+index 39740d9..c442a65 100644
+--- a/crates/tft-engine/src/board.rs
++++ b/crates/tft-engine/src/board.rs
+@@ -776,7 +776,8 @@ pub fn default_board_path() -> PathBuf {
+ 
+ impl BoardData {
+     pub fn load_default() -> BoardData {
+-        BoardData::load(&default_board_path())
++        thread_local! { static T: BoardData = BoardData::load(&default_board_path()); }
++        T.with(|t| t.clone())
+     }
+ 
+     pub fn load(path: &std::path::Path) -> BoardData {
+diff --git a/crates/tft-engine/src/chrono.rs b/crates/tft-engine/src/chrono.rs
+index 7fd115f..1dddfba 100644
+--- a/crates/tft-engine/src/chrono.rs
++++ b/crates/tft-engine/src/chrono.rs
+@@ -224,7 +224,7 @@ impl Declared {
+ /// A module's rank: its place in the default image's object order, backwards; none: last.
+ fn table_rank(o: &ObjRef) -> usize {
+     static R: std::sync::OnceLock<HashMap<Name, usize>> = std::sync::OnceLock::new();
+-    let r = R.get_or_init(|| crate::image::ImageData::shared_default().raw_order.iter().enumerate().map(|(i, p)| (*p, i)).collect());
++    let r = R.get_or_init(|| crate::image::ImageData::shared_default().raw_order.iter().enumerate().map(|(i, p)| (Name::new_global(p.as_str()), i)).collect());
+     o.path.and_then(|p| r.get(&p).copied()).map_or(usize::MAX, |i| usize::MAX - 1 - i)
+ }
+ 
+diff --git a/crates/tft-engine/src/engine_match.rs b/crates/tft-engine/src/engine_match.rs
+index 8b8b48c..99a2239 100644
+--- a/crates/tft-engine/src/engine_match.rs
++++ b/crates/tft-engine/src/engine_match.rs
+@@ -281,9 +281,32 @@ pub struct EngineFight {
+     twin_begun: Vec<(usize, Vec<crate::carry::Pair>, crate::carry::Told)>,
+     /// a twin's: keep its actors and what they are two frames after its begin
+     pub keep_begin: bool,
++    /// optional early cut-off (seconds of combat time); when set and reached, partial stats are recorded
++    pub max_seconds: Option<f64>,
++    pub partial: Option<(f64, f64, i64, i64)>,
++    pub early_rule: Option<EarlyStopRule>,
++    pub early_trace: bool,
++    /// (t, hp0_frac, hp1_frac, a0, a1, dealt0, dealt1) every 0.5s of game time
++    pub trace: Vec<(f64, f64, f64, i32, i32, f64, f64)>,
++    /// (setup_ms, loop_ms, end_ms)
++    pub phase_ms: (f64, f64, f64),
++    pub init_hp: (f64, f64),
++    pub final_state: (f64, f64, i32, i32),
++    pub early_stopped: bool,
+     pub begun: Option<(Vec<crate::carry::Pair>, crate::carry::Told)>,
+ }
+ 
++#[derive(Clone, Copy, Debug)]
++pub struct EarlyStopRule {
++    pub min_sec: f64,          // only apply loss/win dominance stops after this combat time
++    pub loss_alive_diff: i32,  // enemy_alive - my_alive >= this -> forced loss (if > 0)
++    pub loss_my_hp_frac: f64,  // and my remaining hp fraction <= this (if > 0)
++    pub loss_enemy_hp_frac: f64, // and enemy remaining hp fraction >= this (if > 0)
++    pub win_alive_diff: i32,   // my_alive - enemy_alive >= this -> forced win (if > 0)
++    pub win_my_hp_frac: f64,   // and my remaining hp fraction >= this (if > 0)
++    pub hard_cutoff_sec: f64,  // after this combat time, decide by (my_hp_frac - enemy_hp_frac) + 0.15*(a0-a1) sign (>0 win, <0 loss, 0 draw); if <=0 disabled
++}
++
+ impl EngineFight {
+     /// A world for a fight outside the match's one world: its arenas stand where the match's do, and every player has a
+     /// controller there.
+@@ -295,7 +318,7 @@ impl EngineFight {
+     }
+ 
+     pub fn new(image: Rc<Image>) -> EngineFight {
+-        EngineFight { image, step: STEP, stats: FightStats::default(), keep_log: false, logs: Vec::new(), keep_fights: false, fights_log: Vec::new(), nothing_back: false, last_pve: None, last_report: None, last_traits: Vec::new(), last_round: Vec::new(), overrides: Default::default(), ages: None, first_update_in_start_frame: true, twins: 0, twin_notes: Vec::new(), twin_seconds: (0, 0.0), twin_winners: Default::default(), twin_begun: Vec::new(), keep_begin: false, begun: None }
++        EngineFight { image, step: STEP, stats: FightStats::default(), keep_log: false, logs: Vec::new(), keep_fights: false, fights_log: Vec::new(), nothing_back: false, last_pve: None, last_report: None, last_traits: Vec::new(), last_round: Vec::new(), overrides: Default::default(), ages: None, first_update_in_start_frame: true, twins: 0, twin_notes: Vec::new(), twin_seconds: (0, 0.0), twin_winners: Default::default(), twin_begun: Vec::new(), keep_begin: false, begun: None, max_seconds: None, partial: None, early_rule: None, early_trace: false, trace: Vec::new(), phase_ms: (0.0, 0.0, 0.0), init_hp: (1.0, 1.0), final_state: (1.0, 1.0, 0, 0), early_stopped: false }
+     }
+ 
+     pub fn fight(&mut self, m: &mut Match, home: usize, away: Option<usize>, rnd: &Round) -> FightResult {
+@@ -628,8 +651,10 @@ impl EngineFight {
+                     }
+                 }
+             }
+-            // the fight report (FightReport): each unit's health at the start and the frame it died
++            let t_setup_end = std::time::Instant::now();
+             let h0: Vec<f64> = units.iter().map(health).collect();
++            let h0_sum: Vec<f64> = [0i64, 1].iter().map(|&side| units.iter().enumerate().filter(|(_, u)| u.ext_ref().unwrap().actor().unwrap().team.get() == side).map(|(i, _)| h0[i]).sum()).collect();
++            self.init_hp = (h0_sum[0], h0_sum[1]);
+             let mut died: Vec<Option<f64>> = vec![None; units.len()];
+             // the first combat update in the start frame (first_update_in_start_frame)
+             if self.first_update_in_start_frame {
+@@ -637,7 +662,70 @@ impl EngineFight {
+             }
+             let limit = ((w.phase_length + w.overtime_length) / self.step) as i64 + 2;
+             let mut frames = 0;
++            self.partial = None;
++            self.trace.clear();
++            self.early_stopped = false;
++            let mut early_winner: Option<Option<i64>> = None;
++            let mut last_trace_half = -1i64;
+             while board.state.get() == 1 && frames < limit {
++                let elapsed = w.now.get() - board.start.get();
++                if self.max_seconds.is_some_and(|ms| elapsed >= ms - 1e-9) || self.early_rule.map_or(false, |r| r.hard_cutoff_sec > 0.0 && elapsed >= r.hard_cutoff_sec - 1e-9) {
++                    let hp = |t: i64| { let mut s = 0.0; for u in units.iter() { let tm = u.ext_ref().and_then(|e| e.actor().map(|a| a.team.get())); if tm == Some(t) { s += asc_of(u).unwrap().value(n!("Health")).max(0.0); } } s };
++                    let alive = |t: i64| { let mut n_alive = 0i64; for u in units.iter() { let mut ok = false; if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() { ok = a.team.get() == t && !a.dead(); } } if ok { n_alive += 1; } } n_alive };
++                    let (hp0, hp1, al0, al1) = (hp(0), hp(1), alive(0), alive(1));
++                    self.partial = Some((hp0, hp1, al0, al1));
++                    if self.max_seconds.is_none() {
++                        if let Some(r) = self.early_rule {
++                            let f0 = hp0 / h0_sum[0].max(1.0); let f1 = hp1 / h0_sum[1].max(1.0);
++                            let adv = (f0 - f1) + 0.12 * (al0 - al1) as f64;
++                            early_winner = Some(if adv > 0.03 { Some(0) } else if adv < -0.03 { Some(1) } else { None });
++                            self.early_stopped = true;
++                        }
++                    }
++                    break;
++                }
++                if let Some(r) = self.early_rule {
++                    if elapsed >= r.min_sec {
++                        let mut hp_cur = [0.0f64; 2]; let mut al = [0i32; 2];
++                        for u in units.iter() {
++                            if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() {
++                                let tm = a.team.get().clamp(0, 1) as usize;
++                                if !a.dead() { al[tm] += 1; hp_cur[tm] += asc_of(u).unwrap().value(n!("Health")).max(0.0); }
++                            } }
++                        }
++                        let f0 = hp_cur[0] / h0_sum[0].max(1.0);
++                        let f1 = hp_cur[1] / h0_sum[1].max(1.0);
++                        if r.loss_alive_diff > 0 && al[1] - al[0] >= r.loss_alive_diff
++                            && (r.loss_my_hp_frac <= 0.0 || f0 <= r.loss_my_hp_frac)
++                            && (r.loss_enemy_hp_frac <= 0.0 || f1 >= r.loss_enemy_hp_frac) {
++                            early_winner = Some(Some(1)); self.early_stopped = true;
++                            self.partial = Some((hp_cur[0], hp_cur[1], al[0] as i64, al[1] as i64));
++                            break;
++                        }
++                        if r.win_alive_diff > 0 && al[0] - al[1] >= r.win_alive_diff && f0 >= r.win_my_hp_frac {
++                            early_winner = Some(Some(0)); self.early_stopped = true;
++                            self.partial = Some((hp_cur[0], hp_cur[1], al[0] as i64, al[1] as i64));
++                            break;
++                        }
++                    }
++                }
++                if self.early_trace {
++                    let half = (elapsed * 2.0) as i64;
++                    if half != last_trace_half {
++                        last_trace_half = half;
++                        let mut hp_cur = [0.0f64; 2]; let mut al = [0i32; 2];
++                        for u in units.iter() {
++                            if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() {
++                                let tm = a.team.get().clamp(0, 1) as usize;
++                                if !a.dead() { al[tm] += 1; hp_cur[tm] += asc_of(u).unwrap().value(n!("Health")).max(0.0); }
++                            } }
++                        }
++                        let st = |tm: i64, k: &str| units.iter().filter(|u| u.ext_ref().map_or(false, |e| e.actor().map_or(false, |a| a.team.get() == tm))).map(|u| asc_of(u).map_or(0.0, |s| s.value_or(Name::new(k), 0.0))).sum::<f64>();
++                        let d0 = st(0, "PhysicalDamageDealtThisCombat") + st(0, "MagicDamageDealtThisCombat") + st(0, "TrueDamageDealtThisCombat");
++                        let d1 = st(1, "PhysicalDamageDealtThisCombat") + st(1, "MagicDamageDealtThisCombat") + st(1, "TrueDamageDealtThisCombat");
++                        self.trace.push((elapsed, hp_cur[0] / h0_sum[0].max(1.0), hp_cur[1] / h0_sum[1].max(1.0), al[0], al[1], d0, d1));
++                    }
++                }
+                 w.tick(self.step);
+                 frames += 1;
+                 if self.keep_begin && frames == 2 {
+@@ -655,6 +743,17 @@ impl EngineFight {
+                     died[i] = if dead { died[i].or(Some(w.now.get() - board.start.get())) } else { None };
+                 }
+             }
++            let t_loop_end = std::time::Instant::now();
++            {
++                let mut hpf = [0.0f64; 2]; let mut alf = [0i32; 2];
++                for u in units.iter() {
++                    if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() {
++                        let tm = a.team.get().clamp(0, 1) as usize;
++                        if !a.dead() { alf[tm] += 1; hpf[tm] += asc_of(u).unwrap().value(n!("Health")).max(0.0); }
++                    } }
++                }
++                self.final_state = (hpf[0] / h0_sum[0].max(1.0), hpf[1] / h0_sum[1].max(1.0), alf[0], alf[1]);
++            }
+             report = report_of(&units, &h0, &died, w.now.get() - board.start.get());
+             if board.state.get() == 1 {
+                 board.force_resolve(&w);
+@@ -664,7 +763,8 @@ impl EngineFight {
+             }
+             // the combat phase's exit: EndAllCombats' teardown (Board::tear_down)
+             board.tear_down(&w);
+-            winner = board.winner.get();
++            winner = early_winner.unwrap_or(board.winner.get());
++            self.phase_ms = (t_setup_end.duration_since(t0).as_secs_f64()*1000.0, t_loop_end.duration_since(t_setup_end).as_secs_f64()*1000.0, std::time::Instant::now().duration_since(t_loop_end).as_secs_f64()*1000.0);
+             // ... and what the fight gathered, back to them (traits.rs keep_numbers; a ghost's copy keeps nothing)
+             if let Some(ch) = charms.filter(|_| !self.nothing_back) {
+                 for (team, p) in [(0i64, Some(home).filter(|_| over_home.is_none())), (1i64, if ghost || over_away.is_some() { None } else { away })] {
+diff --git a/crates/tft-engine/src/image.rs b/crates/tft-engine/src/image.rs
+index f861e13..92d66b3 100644
+--- a/crates/tft-engine/src/image.rs
++++ b/crates/tft-engine/src/image.rs
+@@ -71,8 +71,10 @@ pub struct FuncData {
+ pub struct FuncDef {
+     pub d: &'static FuncData,
+     pub compiled: RefCell<Option<Rc<crate::vm::Code>>>,
++    pub compiled_fast: std::cell::OnceCell<Rc<crate::vm::Code>>,
+     /// what the interpreter needs to know to call it, worked out on the first call
+     pub facts: RefCell<Option<Rc<crate::vm::Facts>>>,
++    pub facts_fast: std::cell::OnceCell<Rc<crate::vm::Facts>>,
+ }
+ 
+ impl std::ops::Deref for FuncDef {
+@@ -323,7 +325,7 @@ impl Image {
+             .class_data
+             .iter()
+             .map(|(n, c)| {
+-                let funcs = c.funcs.iter().map(|(f, d)| (*f, Rc::new(FuncDef { d, compiled: RefCell::new(None), facts: RefCell::new(None) }))).collect();
++                let funcs = c.funcs.iter().map(|(f, d)| (*f, Rc::new(FuncDef { d, compiled: RefCell::new(None), compiled_fast: std::cell::OnceCell::new(), facts: RefCell::new(None), facts_fast: std::cell::OnceCell::new() }))).collect();
+                 (*n, ClassDef { name: c.name, sup: c.sup, native: c.native, props: c.props.clone(), funcs })
+             })
+             .collect();
+diff --git a/crates/tft-engine/src/natives_more.rs b/crates/tft-engine/src/natives_more.rs
+index e0aa3f0..c0c3f64 100644
+--- a/crates/tft-engine/src/natives_more.rs
++++ b/crates/tft-engine/src/natives_more.rs
+@@ -875,8 +875,7 @@ fn pool_reset(w: &World, u: &ObjRef, s: &Rc<AscN>) {
+         }
+     }
+     out_of_combat(w, u);
+-    s.tags.count.borrow_mut().clear();
+-    s.tags.under.borrow_mut().clear();
++    s.tags.clear_all();
+ }
+ 
+ /// TFTAbilityTask_WaitForKill: a unit dies by the named killer's hand: OnKill(the dead).
+diff --git a/crates/tft-engine/src/shown.rs b/crates/tft-engine/src/shown.rs
+index cc83402..23fa640 100644
+--- a/crates/tft-engine/src/shown.rs
++++ b/crates/tft-engine/src/shown.rs
+@@ -30,7 +30,7 @@ pub const STAT_NAMES: [&str; STATS] = [
+ 
+ fn stat_names() -> &'static [Name; STATS] {
+     static N: std::sync::OnceLock<[Name; STATS]> = std::sync::OnceLock::new();
+-    N.get_or_init(|| STAT_NAMES.map(Name::new))
++    N.get_or_init(|| STAT_NAMES.map(Name::new_global))
+ }
+ 
+ /// A trait of a player's trait panel: its count, and the counter its text shows (0: none).
+diff --git a/crates/tft-engine/src/tags.rs b/crates/tft-engine/src/tags.rs
+index 936434f..d36b493 100644
+--- a/crates/tft-engine/src/tags.rs
++++ b/crates/tft-engine/src/tags.rs
+@@ -2,7 +2,7 @@
+ //! {GameplayTags: [tag structs], ParentTags: [...]}.
+ //! A tag matches another when it is that tag or lies under it ("A.B.C" matches "A.B"); an exact match needs the same tag.
+ 
+-use std::cell::RefCell;
++use std::cell::{Cell, RefCell};
+ use crate::fx::HashMap;
+ use std::rc::Rc;
+ 
+@@ -256,8 +256,14 @@ struct TagEvents {
+ }
+ 
+ /// An ability system's tags with their counts (FGameplayTagCountContainer).
++pub const FAST_TAG_CAP: usize = 1 << 20;
++
+ #[derive(Default)]
+ pub struct TagCounts {
++    /// flat mirror of `under` counts indexed by Name.0 (pointer cached for O(1) reads; updated in place on bump)
++    fast_under: RefCell<Vec<i32>>,
++    fast_ptr: Cell<*const i32>,
++    fast_len: Cell<usize>,
+     /// the tags held, each with its own count
+     pub count: RefCell<IndexMap<Name, i64>>,
+     /// for every held tag and every tag above it, the sum of the counts of the held tags that are it or lie under it
+@@ -357,6 +363,7 @@ impl TagCounts {
+                 } else {
+                     u.shift_remove(&p);
+                 }
++                self.fast_set(p, now as i32);
+                 (old, now)
+             };
+             let came_or_went = (old == 0) != (now == 0);
+@@ -428,10 +435,37 @@ impl TagCounts {
+         self.under.borrow().get(&tag).copied().unwrap_or(0)
+     }
+ 
++    #[inline(always)]
++    fn fast_set(&self, tag: Name, val: i32) {
++        let i = tag.0 as usize;
++        if i < FAST_TAG_CAP {
++            {
++                let mut v = self.fast_under.borrow_mut();
++                if v.len() <= i { v.resize(i + 4096, 0); }
++                v[i] = val;
++            }
++            self.fast_ptr.set(self.fast_under.borrow().as_ptr());
++            self.fast_len.set(self.fast_under.borrow().len());
++        }
++    }
++
++    #[inline(always)]
+     pub fn has(&self, tag: Name) -> bool {
++        let i = tag.0 as usize;
++        if i < self.fast_len.get() {
++            // SAFETY: fast_ptr tracks fast_under's buffer; TagCounts is single-threaded (World is !Send) and bump()
++            // only writes via fast_set when no borrow of fast_ptr is live; bump() runs listeners AFTER releasing fast_under.
++            return unsafe { *self.fast_ptr.get().add(i) > 0 };
++        }
+         self.under.borrow().contains_key(&tag)
+     }
+ 
++    pub fn clear_all(&self) {
++        self.count.borrow_mut().clear();
++        self.under.borrow_mut().clear();
++        self.fast_under.borrow_mut().fill(0);
++    }
++
+     pub fn has_str(&self, tag: &str) -> bool {
+         self.has(Name::new(tag))
+     }
+diff --git a/crates/tft-engine/src/vm.rs b/crates/tft-engine/src/vm.rs
+index 033842d..b4ff6fb 100644
+--- a/crates/tft-engine/src/vm.rs
++++ b/crates/tft-engine/src/vm.rs
+@@ -12,7 +12,7 @@ use std::rc::Rc;
+ use crate::fx::IndexMap;
+ use serde_json::Value as J;
+ 
+-use crate::image::{FuncDef, Td};
++use crate::image::{Image, FuncDef, Td};
+ use crate::value::*;
+ use crate::world::World;
+ 
+@@ -97,6 +97,9 @@ pub enum Op {
+     Jump(u32),
+     JumpIfNot(u32),
+     PushFlow(u32),
++    JumpI(usize),
++    JumpIfNotI(usize),
++    PushFlowI(usize),
+     PopFlow,
+     PopFlowIfNot,
+     ComputedJump,
+@@ -129,6 +132,11 @@ pub struct Code {
+     /// live on in the object between runs and stay a table by name
+     pub slots: Option<HashMap<Name, usize>>,
+     pub nslots: usize,
++    /// non-return parameter slot indices in the order of facts.params, with their flags; None for ubergraph
++    pub param_slots: Vec<(usize, u64, Name)>,
++    pub ret_slot: Option<usize>,
++    /// default value for each slot (lazy types are cheap values or structs built once per function compile)
++    pub defaults: Vec<Value>,
+ }
+ 
+ type SlotMap = RefCell<IndexMap<Name, usize>>;
+@@ -332,6 +340,15 @@ pub fn nothing_report() {
+     });
+ }
+ 
++fn code_default(f: &Rc<FuncDef>, i: usize, n: Name, image: &Image) -> Value {
++    let base = f.compiled_fast.get().and_then(|c| c.defaults.get(i)).cloned();
++    match base {
++        Some(v @ (Value::Struct(_) | Value::List(_) | Value::Map(_))) => copy_value(&v),
++        Some(other) => other,
++        None => image.default(f.types.get(&n).and_then(|t| t.as_ref())),
++    }
++}
++
+ fn new_slots(n: usize) -> SlotsRef {
+     Rc::new(RefCell::new(vec![None; n]))
+ }
+@@ -519,17 +536,24 @@ impl World {
+     }
+ 
+     fn facts(&self, f: &Rc<FuncDef>) -> Rc<Facts> {
++        if let Some(x) = f.facts_fast.get() { return x.clone(); }
+         if let Some(x) = f.facts.borrow().as_ref() {
+-            return x.clone();
++            let x = x.clone();
++            let _ = f.facts_fast.set(x.clone());
++            return x;
+         }
+         let x = Rc::new(facts_of(f));
+         *f.facts.borrow_mut() = Some(x.clone());
++        let _ = f.facts_fast.set(x.clone());
+         x
+     }
+ 
+     fn code(&self, f: &Rc<FuncDef>) -> Rc<Code> {
++        if let Some(c) = f.compiled_fast.get() { return c.clone(); }
+         if let Some(c) = f.compiled.borrow().as_ref() {
+-            return c.clone();
++            let c = c.clone();
++            let _ = f.compiled_fast.set(c.clone());
++            return c;
+         }
+         let uber = f.name.as_str().starts_with("ExecuteUbergraph");
+         let sm: SlotMap = RefCell::new(IndexMap::default());
+@@ -538,16 +562,40 @@ impl World {
+             sm.borrow_mut().entry(p.name).or_insert(len);
+         }
+         let stmts: Vec<Node> = f.raw_code.as_array().map(|a| a.iter().map(|n| compile(self, n, if uber { None } else { Some(&sm) })).collect()).unwrap_or_default();
+-        let index = stmts.iter().enumerate().map(|(i, n)| (n.off, i)).collect();
++        let index: HashMap<u32, usize> = stmts.iter().enumerate().map(|(i, n)| (n.off, i)).collect();
+         let (slots, nslots) = if uber {
+             (None, 0)
+         } else {
+             let m = sm.into_inner();
+             let n = m.len();
+-            (Some(m.into_iter().collect()), n)
++            (Some(HashMap::from_iter(m.into_iter())), n)
+         };
+-        let c = Rc::new(Code { stmts, index, slots, nslots });
++        let mut stmts = stmts;
++        for n in stmts.iter_mut() {
++            match n.op {
++                Op::Jump(off) => if let Some(&i) = index.get(&off) { n.op = Op::JumpI(i); },
++                Op::JumpIfNot(off) => if let Some(&i) = index.get(&off) { n.op = Op::JumpIfNotI(i); },
++                Op::PushFlow(off) => if let Some(&i) = index.get(&off) { n.op = Op::PushFlowI(i); },
++                _ => {}
++            }
++        }
++        let mut param_slots = Vec::new();
++        let mut ret_slot = None;
++        if let Some(sm) = &slots {
++            for p in &f.params {
++                if let Some(&i) = sm.get(&p.name) {
++                    if p.flags & 1 != 0 { ret_slot = Some(i); } else { param_slots.push((i, p.flags, p.name)); }
++                }
++            }
++        }
++        let defaults = (0..nslots).map(|i| {
++            let mut found = None;
++            if let Some(sm) = &slots { for (k, &idx) in sm.iter() { if idx == i { found = Some(*k); break; } } }
++            found.and_then(|nm| f.types.get(&nm)).and_then(|t| t.as_ref()).map(|td| self.image.default(Some(td))).unwrap_or(Value::None)
++        }).collect();
++        let c = Rc::new(Code { stmts, index, slots, nslots, param_slots, ret_slot, defaults });
+         *f.compiled.borrow_mut() = Some(c.clone());
++        let _ = f.compiled_fast.set(c.clone());
+         c
+     }
+ 
+@@ -766,8 +814,20 @@ impl World {
+         } else {
+             Locals::Slots(new_slots(code.nslots))
+         };
+-        for ((pname, flags), v) in facts.params.iter().zip(values.iter()) {
+-            write_local(&code, &local, *pname, if flags & 4 != 0 { v.clone() } else { copy_value(v) });
++        let mut handled = false;
++        if let Locals::Slots(t) = &local {
++            if code.param_slots.len() == facts.params.len() {
++                let mut tb = t.borrow_mut();
++                for (v, (si, flags, _)) in values.iter().zip(code.param_slots.iter()) {
++                    tb[*si] = Some(if flags & 4 != 0 { v.clone() } else { copy_value(v) });
++                }
++                handled = true;
++            }
++        }
++        if !handled {
++            for ((pname, flags), v) in facts.params.iter().zip(values.iter()) {
++                write_local(&code, &local, *pname, if flags & 4 != 0 { v.clone() } else { copy_value(v) });
++            }
+         }
+         let entry = if facts.uber { values.first().map(|v| v.i()) } else { None };
+         let mut new = Frame { obj: target.clone(), cls: fdef.class, fname: fdef.name, fdef: fdef.clone(), locals: local.clone(), flow: Vec::new() };
+@@ -780,7 +840,7 @@ impl World {
+                 }
+             }
+         }
+-        let ret = facts.ret.and_then(|r| read_local(&code, &local, r));
++        let ret = if let (Some(rs), Locals::Slots(t)) = (code.ret_slot, &local) { t.borrow()[rs].clone() } else { facts.ret.and_then(|r| read_local(&code, &local, r)) };
+         self.vm.unanswered.set(facts.ret.is_some() && ret.is_none());
+         Ok(ret.unwrap_or(Value::None))
+     }
+@@ -839,32 +899,36 @@ impl World {
+                 eprintln!("VM {:.4} {} {} {:#06x} {}", self.now.get(), frame.cls, frame.fname, b.get(&pc).copied().unwrap_or(0), obj.as_ref().map(|o| o.name.as_str().to_string()).unwrap_or_default());
+             }
+             match &node.op {
++                Op::JumpI(i) => { pc = *i; continue; }
+                 Op::Jump(off) => {
+                     pc = jump(&code, *off)?;
+                     continue;
+                 }
++                Op::JumpIfNotI(i) => {
++                    if !self.ev(&node.k[0], frame, obj.as_ref())?.truthy() {
++                        pc = *i;
++                        continue;
++                    }
++                }
+                 Op::JumpIfNot(off) => {
+                     if !self.ev(&node.k[0], frame, obj.as_ref())?.truthy() {
+                         pc = jump(&code, *off)?;
+                         continue;
+                     }
+                 }
++                Op::PushFlowI(i) => frame.flow.push((*i as u32) | 0x8000_0000),
+                 Op::PushFlow(off) => frame.flow.push(*off),
+                 Op::PopFlow => match frame.flow.pop() {
+                     None => return Ok(()),
+-                    Some(off) => {
+-                        pc = jump(&code, off)?;
+-                        continue;
+-                    }
++                    Some(off) if off & 0x8000_0000 != 0 => { pc = (off & 0x7fff_ffff) as usize; continue; }
++                    Some(off) => { pc = jump(&code, off)?; continue; }
+                 },
+                 Op::PopFlowIfNot => {
+                     if !self.ev(&node.k[0], frame, obj.as_ref())?.truthy() {
+                         match frame.flow.pop() {
+                             None => return Ok(()),
+-                            Some(off) => {
+-                                pc = jump(&code, off)?;
+-                                continue;
+-                            }
++                            Some(off) if off & 0x8000_0000 != 0 => { pc = (off & 0x7fff_ffff) as usize; continue; }
++                            Some(off) => { pc = jump(&code, off)?; continue; }
+                         }
+                     }
+                 }
+@@ -1060,7 +1124,7 @@ impl World {
+                 if let Some(v) = &t.borrow()[*i] {
+                     return Ok(v.clone());
+                 }
+-                let d = self.image.default(frame.fdef.types.get(n).and_then(|t| t.as_ref()));
++                let d = code_default(&frame.fdef, *i, *n, &self.image);
+                 t.borrow_mut()[*i] = Some(d.clone());
+                 Ok(d)
+             }
+@@ -1466,7 +1530,7 @@ impl World {
+                 Some((n, owner)) => Value::Field(*owner, *n),
+                 None => Value::None,
+             }),
+-            Op::Jump(_) | Op::JumpIfNot(_) | Op::PushFlow(_) | Op::PopFlow | Op::PopFlowIfNot | Op::ComputedJump | Op::Unknown => Err(
++            Op::Jump(_) | Op::JumpIfNot(_) | Op::PushFlow(_) | Op::JumpI(_) | Op::JumpIfNotI(_) | Op::PushFlowI(_) | Op::PopFlow | Op::PopFlowIfNot | Op::ComputedJump | Op::Unknown => Err(
+                 ScriptError::Error(format!("operation {} is not handled ({}::{} at {:#x})", node.op_name, frame.cls, frame.fname, node.off)),
+             ),
+         }
+@@ -1537,3 +1601,4 @@ mod tests {
+         assert_eq!(locals.borrow()[&Name::new("X")].i(), 1);
+     }
+ }
++
+diff --git a/crates/tft-engine/src/world.rs b/crates/tft-engine/src/world.rs
+index 24483d6..4ca7aa1 100644
+--- a/crates/tft-engine/src/world.rs
++++ b/crates/tft-engine/src/world.rs
+@@ -160,7 +160,7 @@ pub const DELEGATE_PHASE_ENTERED: i64 = 200;
+ macro_rules! n {
+     ($s:expr) => {{
+         static N: std::sync::OnceLock<$crate::value::Name> = std::sync::OnceLock::new();
+-        *N.get_or_init(|| $crate::value::Name::new($s))
++        *N.get_or_init(|| $crate::value::Name::new_global($s))
+     }};
+ }
+ 
+@@ -879,6 +879,36 @@ pub struct Config {
+     pub buffers: Vec<Value>,
+ }
+ 
++
++struct RegTables {
++    natives: Vec<(Name, crate::vm::NativeFn)>,
++    execute: Vec<(Name, ExecuteFn)>,
++    applied: Vec<(Name, AppliedFn)>,
++    removed: Vec<(Name, RemovedFn)>,
++    custom_magnitudes: Vec<(Name, MagnitudeFn)>,
++    passive_components: Vec<Name>,
++}
++impl RegTables {
++    fn capture(w: &World) -> Self {
++        Self {
++            natives: w.vm.natives.iter().map(|(k, v)| (*k, *v)).collect(),
++            execute: w.execute.borrow().iter().map(|(k, v)| (*k, *v)).collect(),
++            applied: w.applied.borrow().iter().map(|(k, v)| (*k, *v)).collect(),
++            removed: w.removed.borrow().iter().map(|(k, v)| (*k, *v)).collect(),
++            custom_magnitudes: w.custom_magnitudes.borrow().iter().map(|(k, v)| (*k, *v)).collect(),
++            passive_components: w.passive_components.borrow().clone(),
++        }
++    }
++    fn apply(&self, w: &mut World) {
++        for (k, v) in &self.natives { w.vm.natives.insert(*k, *v); }
++        w.execute.borrow_mut().extend(self.execute.iter().cloned());
++        w.applied.borrow_mut().extend(self.applied.iter().cloned());
++        w.removed.borrow_mut().extend(self.removed.iter().cloned());
++        w.custom_magnitudes.borrow_mut().extend(self.custom_magnitudes.iter().cloned());
++        w.passive_components.borrow_mut().extend(self.passive_components.iter().cloned());
++    }
++}
++
+ pub struct World {
+     pub image: Rc<Image>,
+     pub vm: VmState,
+diff --git a/crates/tft-match/src/names.rs b/crates/tft-match/src/names.rs
+index 0e17e2f..89b4820 100644
+--- a/crates/tft-match/src/names.rs
++++ b/crates/tft-match/src/names.rs
+@@ -32,7 +32,12 @@ thread_local! {
+     /// the last name asked for by each text's address and length; always checked against the text itself, so a
+     /// reused address with other text only falls through to the table
+     static RECENT: RefCell<Vec<(usize, usize, u32)>> = const { RefCell::new(Vec::new()) };
++    /// Thread-local dynamically interned names (ids >= LOCAL_BASE), never touching the global table.
++    static LOCAL_IDS: RefCell<HashMap<&'static str, u32, FxBuild>> = RefCell::new(HashMap::default());
++    static LOCAL_TEXTS: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) };
++    static LOCAL_ENABLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+ }
++const LOCAL_BASE: u32 = 0x4000_0000;
+ 
+ impl Name {
+     /// The name for a text, made the first time it is asked for.
+@@ -51,12 +56,35 @@ impl Name {
+                 return Name(id);
+             }
+         }
+-        let id = match IDS.with(|m| m.borrow().get(text).copied()) {
++        let mut id_opt = IDS.with(|m| m.borrow().get(text).copied());
++        if id_opt.is_none() && LOCAL_ENABLE.with(|c| c.get()) {
++            id_opt = LOCAL_IDS.with(|m| m.borrow().get(text).copied());
++        }
++        let id = match id_opt {
+             Some(id) => id,
+             None => {
+-                let (id, leaked) = Name::global(text);
+-                IDS.with(|m| m.borrow_mut().insert(leaked, id));
+-                id
++                if LOCAL_ENABLE.with(|c| c.get()) {
++                    // Check global table with read lock ONLY (never acquire write lock in hot path)
++                    if let Some(id) = { table().read().unwrap().ids.get(text).copied() } {
++                        IDS.with(|m| m.borrow_mut().insert(leaked_static(text), id));
++                        id
++                    } else {
++                        // Allocate thread-local id (safe: World is !Send and never crosses threads)
++                        LOCAL_IDS.with(|m| {
++                            let mut m = m.borrow_mut();
++                            if let Some(&id) = m.get(text) { return id; }
++                            let leaked = leaked_static(text);
++                            let idx = LOCAL_TEXTS.with(|v| { let mut v = v.borrow_mut(); let i = v.len() as u32; v.push(leaked); i });
++                            let id = LOCAL_BASE + idx;
++                            m.insert(leaked, id);
++                            id
++                        })
++                    }
++                } else {
++                    let (id, leaked) = Name::global(text);
++                    IDS.with(|m| m.borrow_mut().insert(leaked, id));
++                    id
++                }
+             }
+         };
+         RECENT.with(|r| {
+@@ -87,8 +115,64 @@ impl Name {
+         (id, leaked)
+     }
+ 
++    pub fn new_global(text: &str) -> Name {
++        if let Some(id) = IDS.with(|m| m.borrow().get(text).copied()) {
++            // Ensure id is a global id (< LOCAL_BASE)
++            if id < LOCAL_BASE { return Name(id); }
++        }
++        if let Some(&id) = table().read().unwrap().ids.get(text) {
++            IDS.with(|m| m.borrow_mut().insert(leaked_static(text), id));
++            return Name(id);
++        }
++        let (id, leaked) = Name::global(text);
++        IDS.with(|m| m.borrow_mut().insert(leaked, id));
++        Name(id)
++    }
++
++    pub fn enable_local_dynamic(on: bool) {
++        LOCAL_ENABLE.with(|c| c.set(on));
++    }
++
++    pub fn preload_global(texts: &[&str]) {
++        {
++            let t = table().read().unwrap();
++            if texts.iter().all(|x| t.ids.contains_key(*x)) { return; }
++        }
++        let mut t = table().write().unwrap();
++        for &s in texts {
++            if !t.ids.contains_key(s) {
++                let leaked: &'static str = Box::leak(s.to_owned().into_boxed_str());
++                let id = t.texts.len() as u32;
++                t.texts.push(leaked);
++                t.ids.insert(leaked, id);
++            }
++        }
++    }
++
++    pub fn sync_local_and_freeze_global() {
++        let t = table().read().unwrap();
++        IDS.with(|m| {
++            let mut m = m.borrow_mut();
++            m.reserve(t.texts.len());
++            for (i, &txt) in t.texts.iter().enumerate() {
++                m.entry(txt).or_insert(i as u32);
++            }
++        });
++        TEXTS.with(|v| {
++            let mut v = v.borrow_mut();
++            v.clear();
++            v.extend_from_slice(&t.texts);
++        });
++    }
++
+     pub fn as_str(self) -> &'static str {
+         let i = self.0 as usize;
++        if i >= LOCAL_BASE as usize {
++            return LOCAL_TEXTS.with(|v| v.borrow()[i - LOCAL_BASE as usize]);
++        }
++        if TEXTS.with(|v| i >= v.borrow().len()) {
++            return table().read().unwrap().texts[i];
++        }
+         if let Some(s) = TEXTS.with(|v| v.borrow().get(i).copied()) {
+             return s;
+         }
+@@ -120,3 +204,7 @@ impl From<&str> for Name {
+         Name::new(s)
+     }
+ }
++
++fn leaked_static(text: &str) -> &'static str {
++    Box::leak(text.to_owned().into_boxed_str())
++}

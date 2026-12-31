@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>金铲铲 AI 登顶国一：调研与实现方案复盘</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+  <style type="text/css">
+:root { --fg:#1f2328; --muted:#59636e; --bg:#ffffff; --border:#d0d7de; --code:#f6f8fa; --accent:#0b5fff; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --border:#30363d; --code:#161b22; --accent:#58a6ff; } }
+html { background: var(--bg); }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; color: var(--fg); max-width: 1080px; margin: 0 auto; padding: 36px 28px 80px; line-height: 1.75; font-size: 16px; }
+h1 { font-size: 30px; line-height:1.3; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+h2 { font-size: 23px; margin-top: 2.2em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+h3 { font-size: 18.5px; margin-top: 1.6em; }
+blockquote { border-left: 4px solid var(--accent); margin: 1em 0; padding: 0.2em 1em; color: var(--muted); background: var(--code); border-radius: 4px; }
+code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; border: 1px solid var(--border); }
+pre code { background: transparent; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 14.5px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 7px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.2em 0; }
+#TOC { background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; margin: 20px 0 28px; font-size: 14.5px; }
+#TOC ul { margin: 4px 0; padding-left: 20px; }
+#TOC > ul { padding-left: 4px; }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">金铲铲 AI 登顶国一：调研与实现方案复盘</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#金铲铲-ai-登顶国一事件资料调研与实现方案复盘" id="toc-金铲铲-ai-登顶国一事件资料调研与实现方案复盘">金铲铲 AI
+登顶国一事件：资料调研与实现方案复盘</a>
+<ul>
+<li><a href="#0-一页摘要" id="toc-0-一页摘要">0. 一页摘要</a></li>
+<li><a href="#1-事实梳理" id="toc-1-事实梳理">1. 事实梳理</a></li>
+<li><a href="#2-关键争议它到底是不是ai" id="toc-2-关键争议它到底是不是ai">2.
+关键争议：它到底是不是“AI”？</a></li>
+<li><a href="#3-同日容易混淆的-tft-端游事件neilo_24" id="toc-3-同日容易混淆的-tft-端游事件neilo_24">3. 同日容易混淆的 TFT
+端游事件（Neilo_24）</a></li>
+<li><a href="#4-背景2026-年-12-月这波ai-上分潮" id="toc-4-背景2026-年-12-月这波ai-上分潮">4. 背景：2026 年 12 月这波“AI
+上分潮”</a></li>
+<li><a href="#5-技术复盘从行为反推它可能是什么" id="toc-5-技术复盘从行为反推它可能是什么">5.
+技术复盘：从行为反推它可能是什么</a></li>
+<li><a href="#6-实现方案全景复习" id="toc-6-实现方案全景复习">6.
+实现方案全景（复习）</a></li>
+<li><a href="#7-如果自己做一个alphajcc-式系统参考架构与阶段计划" id="toc-7-如果自己做一个alphajcc-式系统参考架构与阶段计划">7.
+如果自己做一个“AlphaJCC 式”系统：参考架构与阶段计划</a></li>
+<li><a href="#8-工程难点与硬约束" id="toc-8-工程难点与硬约束">8.
+工程难点与硬约束</a></li>
+<li><a href="#9-合规与风险要摆在明面上" id="toc-9-合规与风险要摆在明面上">9. 合规与风险（要摆在明面上）</a></li>
+<li><a href="#10-尚未证实值得继续追踪的点" id="toc-10-尚未证实值得继续追踪的点">10.
+尚未证实、值得继续追踪的点</a></li>
+<li><a href="#附录-c补充实测tft-rust-sim-192-与-tft-fight-model-1922026-12-31-追加" id="toc-附录-c补充实测tft-rust-sim-192-与-tft-fight-model-1922026-12-31-追加">附录
+C：补充实测——TFT-RUST-SIM-19.2 与 TFT-FIGHT-MODEL-19.2（2026-12-31
+追加）</a></li>
+<li><a href="#附录-a资料索引" id="toc-附录-a资料索引">附录
+A：资料索引</a></li>
+<li><a href="#附录-b本地材料项目-volumescodejcc-ai-目录" id="toc-附录-b本地材料项目-volumescodejcc-ai-目录">附录
+B：本地材料（项目 <code>/Volumes/Code/jcc-ai</code> 目录）</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="金铲铲-ai-登顶国一事件资料调研与实现方案复盘">金铲铲 AI
+登顶国一事件：资料调研与实现方案复盘</h1>
+<p>调研日期：2026-12-31（凌晨）<br />
+证据范围：B 站/抖音相关视频的录屏与帧、X 原帖、越南媒体、NGA/PTT/V2EX
+讨论（搜索引擎可见部分）、GitHub 开源项目、Riot
+公开演讲与反作弊说明。<br />
+本地材料目录（已迁移到项目
+<code>/Volumes/Code/jcc-ai</code>）：<code>evidence/</code>（视频、抽帧、音频、字幕式转写）、<code>third_party/</code>（第三方仓库及自建批跑示例）、<code>scripts/</code>（实验脚本）、<code>results/</code>（实验输入输出）、<code>envs/torch211_env</code>（libtorch
+2.11 环境）。目录结构见 <code>README.md</code>。</p>
+<hr />
+<h2 id="0-一页摘要">0. 一页摘要</h2>
+<ol type="1">
+<li><strong>事件是真的，但“AI
+做的”是账号方的说法，没有任何作者公开技术资料。</strong> 金铲铲手游 Q
+区账号 <strong>AlphaJCC</strong>（Lv151，主赛季巅峰印记达成 4
+次，主播称其“最快 81 场登顶王者”）在 12 月 28 日凌晨前后连续对局，12 月
+30 日截图时以 <strong>1878 胜点</strong>排在标准排位“全区排名”第 1（第 2
+名 1780，第 3 名 1609）。随后该账号隐藏了战绩。</li>
+<li><strong>12 月 30 日当天该账号被封 3650 天。</strong>
+棋王小戴视频里展示了游戏内“举报核实邮件”：举报时间 2026-12-30
+01:13，因“存在作弊行为”封号 3650
+天（腾讯游戏安全中心）。这是目前唯一接近官方的处理证据，但<strong>没有公开公告说明封号原因</strong>，也不能区分是“AI
+外挂/脚本”还是“读内存/透视”。</li>
+<li><strong>打法特征非常一致</strong>：只玩永恩 +
+亚索这一套（社区叫“龙兄虎弟/疾风双雄”），不管海克斯和装备是否合适；装备给法被大量吐槽“乱给”（盖伦法爆/大天使/青龙刀，蕾欧娜羊刀+鬼书，一星
+Nidalee/Briar
+带无尽）；真正的差距在<strong>站位</strong>——卡牌单顶、亚索单顶、永恩单顶、盖伦沉底等“人类想不出来”的摆法，在准备阶段最后几秒整盘换位，让亚索/永恩穿过前排切后排主
+C。</li>
+<li><strong>它只“学会”了微观站位，没学会宏观运营。</strong>
+多位复盘者认为它的出装/海克斯选择粗糙，像“刚起步训练、还没学到出装那一步”。这反而说明：在
+S19
+这套依赖切入后排的阵容上，<strong>把站位这一项做到接近最优，就足以覆盖装备和运营的劣势</strong>，达到王者
+1878 分。</li>
+<li><strong>“国一”的含金量要打折看</strong>：是 Q 区（QQ
+登录）标准排位的榜首，不是跨区统一榜；同一天有主播指出 Q
+区外挂更多、微区高手更多。赛季总计 269 局、前四率 63.6%、平均排名
+4.0，最近 10 场平均
+2.1——是强，但“最近十场”这类窗口数据也容易被放大成神话。</li>
+<li><strong>容易混淆的另一件事</strong>：X 上火得最厉害的 Neilo_24
+视频（6.2k 赞、79 万播放）是 <strong>TFT
+端游</strong>高分段对手“最后一秒把 9 个单位全换位”，不是金铲铲，也不是
+AlphaJCC；中文社区把两件事合流成了“AI 攻占下棋”。</li>
+<li><strong>实现方案上，最贴合的行为解释是“窄而深的站位求解器 +
+自动化执行”</strong>：读双方棋盘（视觉或内存）→
+对候选对手棋盘做廉价战斗模拟/胜率预测 → 枚举或局部搜索站位 →
+压秒批量换位。不是通用大模型，也不像端到端大规模自博弈（那类项目目前连脚本
+bot 都打不过）。更详细的路线全景、阶段计划和止损点见第 6–8 节。</li>
+</ol>
+<hr />
+<h2 id="1-事实梳理">1. 事实梳理</h2>
+<h3 id="11-账号与战绩截图录屏可核实">1.1
+账号与战绩（截图/录屏可核实）</h3>
+<p>来源：Franky7 的 X 视频（12-30 07:25 UTC，59
+秒，金铲铲画面）、牛A的酱油哥视频（BV18F2kzKEPt）、棋王小戴视频（BV16z2CztEmQ）里的账号资料页与排行榜页。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>账号名</td>
+<td>AlphaJCC（社区也叫“阿尔法”，Alpha + 金铲铲拼音首字母）</td>
+</tr>
+<tr>
+<td>资料页</td>
+<td>Lv151，地区显示“北京 东城区”，未加入铲铲会</td>
+</tr>
+<tr>
+<td>段位印记</td>
+<td>“主赛季巅峰印记：用于展示曾达成主赛季宗师及王者段位的印记，达成次数
+4”；“赛博城市：最强王者 724 胜点”；主播转述“四个赛季最快 81
+场登顶王者”</td>
+</tr>
+<tr>
+<td>本赛季</td>
+<td>截图时 <strong>最强王者 1878 胜点</strong>；本赛季最高 <strong>1919
+胜点</strong></td>
+</tr>
+<tr>
+<td>排行榜</td>
+<td>“全区排名 / 标准排位 / 极彩音乐盛典”：#1 AlphaJCC 1878，#2
+神秘挑战者 1780，#3 河小山 1609，#4 魔梦小斗士 1532，#5 安诺小赌狗
+1460</td>
+</tr>
+<tr>
+<td>赛季统计</td>
+<td>269
+场，17.5%（吃鸡率），63.6%（前四率），4.0（平均排名）——具体字段顺序来自界面图标，数值无误</td>
+</tr>
+<tr>
+<td>最近十场</td>
+<td>“最近十场王者局 平均排名 2.1”（牛A 视频字幕；xemgame 转述为近 10
+场平均名次 2.1）</td>
+</tr>
+<tr>
+<td>对局时间</td>
+<td>录制到的对局记录从 12-28 00:18 到 07:05 前后连续多局（名次
+2、2、4、1、2…，胜点 +26/+24/+10/+37/+26），视频字幕称“24
+小时不间断”</td>
+</tr>
+<tr>
+<td>战绩可见性</td>
+<td>12-30
+白天已隐藏战绩；仍可通过搜索找到账号（金铲铲700、棋王小戴、手残的年级第一均提到）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-打法特征多个复盘视频一致描述">1.2
+打法特征（多个复盘视频一致描述）</h3>
+<ul>
+<li><strong>阵容</strong>：几乎只用“永恩 + 亚索”双 C
+体系（社区称“龙兄虎弟/疾风双雄”；S19 端游对应 4 费 Slayer
+系，亚索技能为直线突刺/位移，永恩技能会追着目标跑；金铲铲 S19
+基本同步）。遇到“宝宝学院”这类明显不搭的海克斯也硬玩。</li>
+<li><strong>装备</strong>：不按主流出装。例：盖伦带“法爆 + 大天使 +
+青龙刀”，蕾欧娜带“羊刀 + 鬼书”（越南媒体还举了“日炎/红 buff
+蕾欧娜”），有“无尽之刃”却给一星 Nidalee 或 Briar
+而不给亚索；永恩不带无尽；也有“0 肉装盖伦”“法爆盖伦”照样吃鸡的局。</li>
+<li><strong>站位（核心）</strong>：
+<ul>
+<li>单顶卡牌、单顶亚索、单顶永恩、盖伦沉底最后一排等“反直觉”摆法；</li>
+<li>目标都是让亚索/永恩绕过对方前排，沿边路或穿缝隙切入后排主
+C（视频里反复出现“亚索从最后一排绕到对面主 C
+脸上”“亚索跟着洛克的位移跑，追到天使面前”）；</li>
+<li>每回合反复调整站位，<strong>准备阶段最后几秒整盘换位</strong>（沈小夏：“每一波都在调整站位给亚索让出华容道”；牛A：“每回合都调整极其刁钻的最优站位”；苦瓜汁：“几乎每波都这样”，其中一局观察到对手在倒计时约
+6–7 秒换位后，AlphaJCC 这边也跟着整体换位）；</li>
+<li>对面无论怎么防（防永恩站位、把前排摆成一行），都能被找到角度。</li>
+</ul></li>
+<li><strong>战绩表现</strong>：经常以明显更差的棋子质量吃鸡/前二——对面 5
+个三星的 6 护卫狗头、10 级 5
+个二星的主唱艾希、两星史密奇大成、彩战力海克斯同行等，都被“盖伦一下没被打到就赢了”“亚索单顶切后排”翻盘。</li>
+</ul>
+<h3 id="13-时间线北京时间">1.3 时间线（北京时间）</h3>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>事件</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12-27 晚—12-28 凌晨</td>
+<td>AlphaJCC 连续上分对局（录到的记录 12-28 00:18–07:05 多局 1–2
+名），飙升到 1919 分；此后到 12-30 截图时 1878 分</td>
+<td>牛A/棋王小戴视频内录屏</td>
+</tr>
+<tr>
+<td>12-30 01:13</td>
+<td>有玩家举报 AlphaJCC；举报核实邮件显示“存在作弊行为，封号 3650
+天”</td>
+<td>棋王小戴 BV1vQ2CzJE8V 游戏内邮件截图</td>
+</tr>
+<tr>
+<td>12-30 07:13</td>
+<td>B 站 余弦mine 发布《AI 居然打上了金铲铲国一！》（572 秒，29k
+播放）</td>
+<td>B 站</td>
+</tr>
+<tr>
+<td>12-30 07:05 UTC（15:05）</td>
+<td>X 用户 Neilo_24 发帖：TFT 高分段遇到人“最后 1 秒换全部 9
+个单位”，792k 播放 / 6.2k 赞（<strong>TFT
+端游，不是金铲铲</strong>）</td>
+<td>X</td>
+</tr>
+<tr>
+<td>12-30 07:25 UTC（15:25）</td>
+<td>X 用户 Franky7 发帖称“金铲铲 AI 几天登顶国服第一”，附 59
+秒金铲铲录屏（排行榜 AlphaJCC #1），166k 播放</td>
+<td>X</td>
+</tr>
+<tr>
+<td>12-30 14:10</td>
+<td>牛A的酱油哥发布《只玩永恩亚索打上国服第一？金铲铲 ai
+时代来了！》（82k 播放）</td>
+<td>B 站</td>
+</tr>
+<tr>
+<td>12-30 14:30</td>
+<td>越南媒体 xemgame 发文《ĐTCL Mobile: 有玩家用 AI 冲到中国服 Top
+1，只玩永恩–亚索？》</td>
+<td>xemgame</td>
+</tr>
+<tr>
+<td>12-30 14:37</td>
+<td>沈小夏发布《AI
+上国一、亚索波波进后排！瞎出装备也能把把上分？》（165k
+播放，全场最高，素材注明“来自：金铲铲羁绊树”）</td>
+<td>B 站</td>
+</tr>
+<tr>
+<td>12-30 18:10</td>
+<td>金铲铲700 发布《【AI 登顶国一】只用一套！神级站位，把把切 C…》（38k
+播放）</td>
+<td>B 站</td>
+</tr>
+<tr>
+<td>12-30 19:00 / 19:30</td>
+<td>棋王小戴先发 14 分钟分析《是李逵还是李鬼？》，再发短评《ai
+外挂被制裁…》，后者开头展示了封号邮件</td>
+<td>B 站</td>
+</tr>
+<tr>
+<td>12-30 19:32</td>
+<td>云顶好导师发梗视频《国一理解：法师单顶！！（已邀请柯洁共创）》（35k
+播放）</td>
+<td>B 站</td>
+</tr>
+<tr>
+<td>12-30 20:04 / 20:57</td>
+<td>超大杯苦瓜汁、手残的年级第一等复盘视频</td>
+<td>B 站</td>
+</tr>
+<tr>
+<td>12-30 晚间—12-31</td>
+<td>NGA 多个帖子、PTT LoL 板帖子、V2EX、LINUX DO、贴吧跟进；X
+上“小邓同学”等二次传播</td>
+<td>各论坛</td>
+</tr>
+<tr>
+<td>12-31 00:19</td>
+<td>B 站 2-_-22 发布《我用 AI 分析金铲铲 QQ
+区第一的站位…》，其简介写明“AI
+登顶是网传说法，仅凭回放无法确认操作者”</td>
+<td>B 站</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-封号邮件原文棋王小戴视频约-010033-画面">1.4
+封号邮件原文（棋王小戴视频，约 0:10–0:33 画面）</h3>
+<blockquote>
+<p>举报核实邮件<br />
+亲爱的弈士，您于【2026-12-30
+01:13】举报了玩家【AlphaJCC】，该玩家因存在作弊行为，已受到【封号3650天】的处罚。感谢有你，与我们共同维护游戏环境！【腾讯游戏安全中心】</p>
+</blockquote>
+<p>要点与保留：</p>
+<ul>
+<li>“存在作弊行为”是腾讯安全侧的判定，但邮件<strong>没有说明</strong>是哪种作弊（外挂、脚本、读内存、透视、自动化输入……都算）。</li>
+<li>截至 12-31 凌晨，没搜到金铲铲官网/官微针对 AlphaJCC
+的公开公告，也没搜到作者本人的回应或技术说明。</li>
+<li>12-30 19:00 的 14 分钟视频里，棋王小戴还持“不一定是
+AI”的怀疑；半小时后的短评他改口称“用了外挂、提前知道打谁”，依据是封号邮件
++ 他对回放的观察，属于个人判断，不是官方定性。</li>
+</ul>
+<h3 id="15-社区舆论抽样">1.5 社区舆论（抽样）</h3>
+<ul>
+<li><strong>惊叹/道心破碎派</strong>（多数）：认为站位计算超出人类可及，“亚索单顶、卡牌单顶不可能是人类想出来的”；类比
+2017 年柯洁对 AlphaGo，“柯洁去了哪 AI 追到哪”（柯洁 12
+月下旬刚在直播里玩金铲铲、打到超凡大师，被网友玩梗）。</li>
+<li><strong>游戏理解被颠覆派</strong>：“AI
+无视装备理解、无视阵容强度、无所谓对面前排装，就靠站位微操就把一个大局观决策游戏赢了”（云顶一区王者玩家热评）。</li>
+<li><strong>外挂/不公平派</strong>：“人类手速不可能压秒换 9
+个棋子”“等于透视”“建议官方管”；PTT
+帖标题就是《这已经算外挂了吧？》，并讨论“赛前模拟、摆一次模拟一次，摆到赢为止”“明明外挂但抓不到”。</li>
+<li><strong>冷静/怀疑派</strong>：棋王小戴长视频逐帧看了一局——认为海克斯选择和抽牌运营很正常、有失误、那一局也有站位没打回来的地方，“不一定是
+AI”；2-_-22 视频强调“仅凭回放无法确认操作者”；也有评论指出“纯 AI
+也打不过系统局，递不到牌照样吃不到分”。</li>
+<li><strong>学习派</strong>：像围棋选手研究 AI
+棋谱一样，把它的摆位当教材——例如“打护卫狗头可以放心把战士放第一排”“打天使可以用亚索对位洛克骗位移”；“以后普通防永恩站位在
+AI 面前不存在了”。</li>
+</ul>
+<h3 id="16-事实分级">1.6 事实分级</h3>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已核实（多源截图/录屏）</td>
+<td>账号资料、1878/1919 胜点、排行榜
+#1（截图时刻）、隐藏战绩、只玩永恩亚索、出装异常、站位异常（单顶卡牌/亚索/永恩、压秒换位）、12-30
+封号 3650 天的游戏内邮件、B 站/X 传播数据</td>
+</tr>
+<tr>
+<td>现场说法（未经独立核实）</td>
+<td>“最近十场平均 2.1”“24 小时不间断”“四个赛季最快 81
+场上王者”（账号资料页可见“4 次”但“81
+场”是主播转述）、“每波都精准对位”“AI 有透视”</td>
+</tr>
+<tr>
+<td>推测/传闻</td>
+<td>“是 AI / 是强化学习 / 是某个大模型”“知道下一波打谁靠读内存”“Q
+区两千多分神秘挑战者全被封了”“微区含金量更高”“作者是某某/与‘金铲铲羁绊树’的关系”</td>
+</tr>
+<tr>
+<td>查无实据</td>
+<td>作者身份、模型类型、训练方法、是否开源、腾讯对封号的解释、官方公告</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-关键争议它到底是不是ai">2. 关键争议：它到底是不是“AI”？</h2>
+<p>三种说法并存，且证据都不足以定论：</p>
+<ol type="1">
+<li><strong>纯 AI（视觉 +
+计算）</strong>——代表：手残的年级第一、沈小夏、牛A、金铲铲700。理由：行为像“阶段性学出来的策略”（只学站位、出装没学会），0.1
+秒级整盘换位、对任意对手都能找到角度，不像人手。手残的视频特意说“跟之前的内存挂不同，这个
+AI
+只是手速绝对快、计算量超越人类，递不到牌时一样吃不到分；出装差推测是训练时发现反正能切到后排，前期有什么做什么”。</li>
+<li><strong>外挂/脚本 +
+透视</strong>——代表：棋王小戴短评。理由：封号邮件 +
+“他提前知道打谁、怎么站位” + Q
+区外挂多。但“提前知道下轮打谁”并不一定是透视，见 5.3
+的匹配提示机制。</li>
+<li><strong>不一定是
+AI</strong>——代表：棋王小戴长视频（同一个人前后矛盾）、2-_-22。理由：回放里海克斯和抽牌决策像正常玩家，有失误；网传内容源自账号自称和围观者转述，没有操作者出镜或代码证据。</li>
+</ol>
+<p><strong>我的判断</strong>：</p>
+<ul>
+<li><strong>“作弊”已被游戏内处罚确认；“AI”没有。</strong> 腾讯的 10
+年封禁只说明系统判定其存在作弊行为，不能反推技术路线（自动点击脚本、读内存、外挂都触发同一封禁）。</li>
+<li>从行为看，它<strong>更像一个专攻站位的自动化程序</strong>，而不是通用大模型（延迟不够、行为过于专一）或完整自博弈
+AI（宏观太粗糙）。但“是模拟器搜索、RL 策略还是写死规则 +
+人工摆位库”，现有材料无法区分。</li>
+<li>12-30 当天的传播里，“X 端游视频 + 金铲铲国一截图 +
+封号”被压成一件事，造成大量张冠李戴。</li>
+</ul>
+<hr />
+<h2 id="3-同日容易混淆的-tft-端游事件neilo_24">3. 同日容易混淆的 TFT
+端游事件（Neilo_24）</h2>
+<ul>
+<li>时间：12-30 07:05 UTC（金铲铲视频早 1.5 小时已经在 B 站传开）。</li>
+<li>内容：“Is AI taking over in high elo tft? I played against this guy
+multiple times today and he always last second swaps all 9 units in a
+way that no human would do without perfect info”；11 秒竖屏视频，画面是
+<strong>TFT 端游</strong>（“Combat”横幅、PC 键鼠
+UI），对手是谁、哪个服务器没有说明。</li>
+<li>数据：6,217 赞、791,799 播放、105 回复（12-31 凌晨拉取）。</li>
+<li>PTT
+的《這已經算外掛了吧?》引用的就是这条，并把“最后一秒全部变阵”“装备乱给、纯靠读站位”联系起来；B
+站/微博的很多说法又把 PTT 内容算到金铲铲头上。</li>
+<li>结论：<strong>它是独立事件</strong>，能证明“高分段确实有疑似 AI
+的压秒换位行为在发生”，不能证明 AlphaJCC 的细节。</li>
+</ul>
+<hr />
+<h2 id="4-背景2026-年-12-月这波ai-上分潮">4. 背景：2026 年 12 月这波“AI
+上分潮”</h2>
+<p>AlphaJCC 不是孤例，放在 12 月的时间线里看更清楚：</p>
+<ul>
+<li><strong>OpenAI SkyDive（ChatGPT 桌面端的电脑使用 Agent，2026-12-14
+起陆续上线，GPT-6.3
+Astra）</strong>：能看屏幕、动鼠标键盘。中文社区有人拿它打 TFT
+美服定位赛（2
+胜，评价“策略强、会看邻居、会按海克斯变阵，但鼠标移动卡顿、商店/选秀操作差、要人提示解锁”），也有人拿去打
+LoL 被 Riot 封号；Riot 反作弊明确表示“匹配对局里非人类输入 =
+botting，TFT 同理”（据 draftcoach 等报道）。</li>
+<li><strong>《影之诗：超凡世界》</strong>：台湾玩家“茄子”用自研 AI 在
+12-02 至 12-04
+先后登顶四个职业天梯，被网友从“鼠标指针在同一位置”识破后承认，称参考
+AlphaGo、用 RTX 5060 Ti + RTX
+3090、由多个组件构成而非单一模型；随后道歉并停止，官方调查后电竞赛事要求选手加拍手部操作（gamelook/网易
+12-07）。</li>
+<li><strong>《杀戮尖塔》AI 爬塔</strong>：12 月 B 站/贴吧刷屏的 AI
+爬塔帖，使“AI 打游戏”话题整体升温。</li>
+<li><strong>金铲铲自身的外挂前史</strong>：12-05 有人曝光“全自动 D
+三星四五费 + 指定海克斯”的改数据外挂（BV1daCAzFEEu 补档）；10
+月起官方多期《违规弈士处罚公告》以“恶意操纵对局”封 3650
+天、移出排行榜，媒体称首批上千账号（这些是改数据/脚本抓牌类，不是本次的站位
+AI）。</li>
+<li><strong>开源侧的铺垫</strong>：金铲铲相关开源助手（jcc-brain、jcc_agent、Wake-7/jcc
+等）在 11–12 月集中出现；B 站 UP“大肥鱼”训练 AI 打金铲铲 11
+月打到铂金；TFT 侧有 TFT_GOAT 等自博弈项目。</li>
+<li><strong>为什么会集中在 2026 年底</strong>：通用电脑操作 Agent
+让“看到画面就能操作”门槛骤降（SkyDive
+类）；YOLO/OCR/小模型推理成本足够低；消费级显卡能训中等规模
+RL；游戏天梯又天然是最好的排行榜式评测场。</li>
+</ul>
+<hr />
+<h2 id="5-技术复盘从行为反推它可能是什么">5.
+技术复盘：从行为反推它可能是什么</h2>
+<h3 id="51-先把金铲铲拆成两类决策">5.1 先把金铲铲拆成两类决策</h3>
+<table>
+<thead>
+<tr>
+<th>层面</th>
+<th>内容</th>
+<th>信息结构</th>
+<th>被 AI 碾压的难度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>宏观（局内运营）</td>
+<td>选阵容、吃利息/连胜连败、升级/抽牌节奏、海克斯三选一、装备合成与分配、卡池博弈（8
+人共享牌库）</td>
+<td>不完全信息、多目标权衡、版本知识重</td>
+<td>高（要预判 7 家、版本每两周变）</td>
+</tr>
+<tr>
+<td>微观（战斗）</td>
+<td>站位（双方棋盘 4 行 × 7
+格六角格）、对位、切入路线、技能/装备触发顺序、索敌与寻路</td>
+<td>棋盘公开可见（可侦查），规则在版本内固定，但结算随机、细节不公开</td>
+<td>只要模拟器够准，<strong>可被搜索/计算碾压</strong></td>
+</tr>
+</tbody>
+</table>
+<p>AlphaJCC
+的表现正好卡在第二行：<strong>宏观粗糙、微观极强</strong>。</p>
+<h3 id="52-为什么站位在-s19-这套阵容上杠杆这么大">5.2 为什么“站位”在 S19
+这套阵容上杠杆这么大</h3>
+<ul>
+<li>亚索、永恩是近战突进型主
+C：亚索技能是直线突刺/位移并打最近目标，永恩技能同样会追着目标跑（视频里“亚索跟着洛克的技能跑”）；两人的伤害能否沾到后排，几乎完全由开局那一刻双方棋子的格位、索敌顺序、前排站位决定。</li>
+<li>所以存在大量<strong>人类直觉之外的局部最优</strong>：让一个“看起来该沉底”的低费卡（卡牌）单顶，把对方前排的索敌吸过去并拉成一团，亚索从边路/外圈绕进后场；或反过来让亚索/永恩单顶吃第一波伤害再位移。这些摆法人需要靠经验试，AI
+可以枚举。</li>
+<li>反过来，装备/海克斯的收益是线性的，差的装备只让战力少
+10–20%，而站位的收益是“能不能碰到主 C”的 0/1
+差距——这就解释了“乱给装备照样赢”。</li>
+<li>因此不要神化：<strong>它不是一个“会下棋的通用
+AI”，而是一个把“永恩亚索阵型 + 对手阵型 →
+最优摆位”这一窄映射学到接近最优的求解器</strong>。离开这套阵容（没有这种切后排机制）或遇到天胡/卡牌局，它的优势会小很多——评论区也观察到“递不到牌时一样吃不到分”。</li>
+</ul>
+<h3 id="53-压秒换位和知道打谁的机制">5.3
+“压秒换位”和“知道打谁”的机制</h3>
+<p>这是外行最容易误解成“透视”的部分，实际上游戏本身就给了一部分信息：</p>
+<ul>
+<li><strong>对手候选标记</strong>：TFT/金铲铲从 Set 6.5
+起在右侧玩家列表用“交叉剑”图标标出下一轮<strong>可能的</strong>对手（2–3
+个候选；只剩 1 个图标时就是必打），点开头像可切过去侦查。匹配有“最近 N
+个对手不重复、有人淘汰即重置”的轮换规则，高手据此可把候选收窄到 1–2
+家。海克斯“未来视野”/“了解你的敌人”能直接显示下轮对手。</li>
+<li>也就是说，AI 在准备阶段<strong>只需要针对 1–3
+个候选对手</strong>算站位；到了准备最后几秒，即使不知道确切是哪一家，也可以按“候选集合
++ 对手也可能换位”做稳健解，或者在开局锁定前的最后瞬间做最终微调。</li>
+<li><strong>压秒换位的价值在先后手</strong>：人类手动拖 9 个棋子要 3–5
+秒；程序可以用一次批量点击/拖拽在 0.5–1
+秒内完成整盘重排，所以永远是“后动”的一方——对手看到它换完了，但已经没时间反制（手残、苦瓜汁、沈小夏都观察到这一点；苦瓜汁那局对手在
+6–7 秒先换，AI 随后整体跟换）。</li>
+<li>**“每波都精准对位”**可能是候选本身就少（后期 3–4
+家存活时），也可能是更强的信息获取。<strong>封号邮件不能证明是哪一种</strong>。这一点建议列为“待核实”。</li>
+</ul>
+<h3 id="54-最可能的三种技术形态按可能性排序">5.4
+最可能的三种技术形态（按可能性排序）</h3>
+<p><strong>H1：状态读取 + 战斗模拟/胜率模型 + 站位搜索 +
+自动执行（“窄站位求解器”）</strong>——最可能</p>
+<ul>
+<li>状态：截屏识别（YOLO/OCR，棋子、星级、装备、羁绊、海克斯、双方棋盘）或读内存（毫秒级，但易被
+ACE 检测）。</li>
+<li>评估：对“己方棋盘 × 对手棋盘”快速模拟战斗（N 次 rollout
+取胜率），或训练一个“棋盘对 → 胜率”的预测模型（神经代理模型，类似 Riot
+在 GDC 2024 讲的思路）。</li>
+<li>搜索：在站位空间里做候选模板 + 局部搜索（爬山/模拟退火/遗传算法/beam
+search），目标函数 = 对候选对手的平均胜率（或最差情况胜率）。</li>
+<li>执行：ADB/模拟器或 PC 端自动拖拽，准备期最后几秒一次性重排。</li>
+<li>解释力：能解释“只学站位、装备乱给、24
+小时连续打、压秒换位、每波不同摆法”；也能解释为什么它状态起伏、遇到质量碾压会输。</li>
+</ul>
+<p><strong>H2：在模拟器里做 RL
+自博弈，只学出了站位策略</strong>——可能但工程量更大</p>
+<ul>
+<li>用 PPO/自我博弈训练“棋盘 → 摆位”策略；现有公开项目（TFT_GOAT、LUT 的
+MuZero 论文）都还远没到碾压人类，Riot 自己也只在研究/训练自家
+AI，需要轻量模拟器 + 神经预测模型 + 大量算力。</li>
+<li>若作者是个人，H1（搜索）比
+H2（训练）快得多、可解释、易调；除非作者本来就有强化学习/模拟器底子。</li>
+</ul>
+<p><strong>H3：通用 LLM/VLM Agent（SkyDive
+类）</strong>——基本可以排除</p>
+<ul>
+<li>延迟（秒级思考 +
+鼠标抖动）、成本、稳定性都不支持压秒整盘换位；且它的宏观决策太差太单一，不像通用模型的零样本表现。更可能是“自己写的特化程序”，与
+SkyDive 无关（评论区把两者联系起来是时间上的巧合）。</li>
+</ul>
+<p><strong>附加风险层</strong>：无论
+H1/H2，如果状态来自读内存/读匹配结果而不是截屏，就出现“透视”争议；如果执行靠注入/模拟器多开，触发
+ACE 的概率更高。封号说明腾讯至少抓到了它。</p>
+<h3 id="55-如果继续追怎么用录像区分-h1h2脚本">5.5
+如果继续追，怎么用录像区分 H1/H2/脚本</h3>
+<ul>
+<li>摆位是否“可解释”：同一个对手摆位下，它对同一局面是否每次给出同一解（确定性搜索）还是略有变化（策略网络/随机化）？</li>
+<li>延迟特征：它开始调整的秒数是否稳定在倒计时某段（预计算 vs
+实时搜索）；</li>
+<li>泛化性：遇到没见过的新阵容、新海克斯是否立刻退化（规则/搜索 vs
+学习）；</li>
+<li>操作轨迹：是整盘瞬移（脚本批量）还是逐个拖拽；</li>
+<li>回放里的失误模式：是否只在对局质量极差时输、以及海克斯/出装是否像固定脚本。</li>
+</ul>
+<hr />
+<h2 id="6-实现方案全景复习">6. 实现方案全景（复习）</h2>
+<p>把“让程序下金铲铲/云顶”的已知路线摆齐，对照各自的证据、成本与天花板：</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>代表项目/事件</th>
+<th>做法</th>
+<th>优势</th>
+<th>短板</th>
+<th>与本次事件的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 规则/脚本自动运营</td>
+<td>TFT-OCR-BOT、TFT-Hextech-Helper、jcc-brain/jcc-local-assistant、bode135/jcc_agent</td>
+<td>截屏 → OCR/YOLO → 规则状态机 → 自动买牌/上阵/站位（模板）</td>
+<td>便宜、稳定、可解释，能打上大师/王者分段</td>
+<td>天花板是“抄攻略”，不会真正对位；识别有盲区（5 费、背面单位）</td>
+<td>只能解释“自动打”，解释不了超人类站位</td>
+</tr>
+<tr>
+<td>B. 通用 LLM/VLM 电脑 Agent</td>
+<td>OpenAI SkyDive；各类 coze 云顶助手</td>
+<td>看屏 → 推理 → 鼠标键盘</td>
+<td>零样本懂阵容/经济/海克斯，开发量小</td>
+<td>慢（秒级）、手抖、贵、额度有限、压秒操作不行；Riot 明确按 botting
+封</td>
+<td>社区猜测之一，但行为特征不符</td>
+</tr>
+<tr>
+<td>C. 专用决策模型（小模型/分类器）</td>
+<td>hongjunqiu/jkchess-decision-model-showcase 的 “Decision Model”</td>
+<td>在封闭动作集里输出 choice/score（如“要不要
+D、拿哪个海克斯”），关键节点调用云端，约 2.6s/次；宏观导演 +
+本地原生行为树执行</td>
+<td>无幻觉、可审计、延迟可控；实机 23 局从 6.33 名到 2.80 名</td>
+<td>仍是“决策辅助”，不做组合搜索；项目为离线单机 APK 改机 + 内置
+AI，不是在线 AI</td>
+<td>另一个独立案例，说明“宏观决策模型”可行但不是这次的主角</td>
+</tr>
+<tr>
+<td>D. 端到端 RL 自博弈</td>
+<td>Riot GDC 2024（Ran Cao）；TFT_GOAT；utilForever/AlphaTFT；LUT MuZero
+论文</td>
+<td>自建轻量模拟器 + 神经战斗结果预测 → PPO/MuZero 自我博弈</td>
+<td>上限最高，是 Riot 官方研究路线</td>
+<td>工程量大、模拟器/奖励/多智能体不完全信息难；开源复现目前打不过脚本
+bot；版本每两周变</td>
+<td>可能是 H2，但个人短期做不出</td>
+</tr>
+<tr>
+<td>E. 战斗模拟器 + 站位搜索/优化</td>
+<td>公开的先例：Princeton 2022 论文《Computer Knows
+Best》（输入一套棋子，输出对多对手摆位期望胜率最高的唯一摆位）；社区工具“弈位
+yiwei-tft.deed.page”（S19 索敌/普攻/技能逐帧复盘）；开源 tft-sim（Rust
+30Hz 确定性战斗引擎）、tft-simulator（Go +
+YAML）、simulate_fight（C++，未完成）；TFT_GOAT 的 tick 引擎</td>
+<td>对给定双方棋盘模拟战斗 N 次 → 胜率；在摆位空间里爬山/退火/遗传/beam
+搜索</td>
+<td>最贴合“超人类站位”的行为，单人可做；不需要训练大模型；可解释</td>
+<td>需要较准的版本模拟器（技能/装备/羁绊/寻路）；RNG
+导致要多次采样；搜索空间大</td>
+<td><strong>H1 的核心</strong></td>
+</tr>
+<tr>
+<td>F. 监督学习/模仿学习 + 胜率预测</td>
+<td>小红书技术讨论；TFT_GOAT 的 `P(win</td>
+<td>board A,board B)` 神经代理；各类“阵容/海克斯统计”助手</td>
+<td>用大量对局/回放/攻略训练“局面 → 胜率/选点”模型，再配合搜索</td>
+<td>不需要逐条实现技能公式；能吸收人类/高分段数据</td>
+<td>需要海量带双方棋盘数据的回放（金铲铲 CN 无公开
+API，需观战/录屏采集+标注）；分布外泛化差</td>
+</tr>
+<tr>
+<td>G. 内存读取/注入/私改客户端</td>
+<td>jkchess showcase 的离线单机改机（12B hook + 112B ARM64 段，8 席内存
+5–8ms 直读，12 字节热切内置 AI）；外挂“改商店概率/指定海克斯/自动 D
+牌”</td>
+<td>读内存、hook 函数、改数据</td>
+<td>状态精确、零识别错误、速度快</td>
+<td>违反用户协议；ACE 重点打击；本次已被封 3650 天</td>
+<td>“作弊”封号可能包含这一层，但没有证据</td>
+</tr>
+<tr>
+<td>H. 数据/攻略统计工具</td>
+<td>OP.GG、datatft、MetaTFT、Wake-7/jcc、TFTGOLDENCHANCHAN</td>
+<td>抓统计、算卡池概率、推荐阵容/装备/海克斯</td>
+<td>完全合规、只读，做宏观辅助很强</td>
+<td>不碰操作与站位，只是“知识”</td>
+<td>背景生态</td>
+</tr>
+</tbody>
+</table>
+<p><strong>几项值得记住的公开事实/数字</strong>（做方案评估时引用）：</p>
+<ul>
+<li>Riot 在 GDC 2024 的分享（Ran Cao，Staff Data Scientist）：因为 TFT
+上线急、团队没资源做完整游戏内
+AI，他们在游戏引擎外<strong>自己写了一个轻量版
+TFT</strong>，用<strong>神经网络预测战斗结果</strong>而不是逐 tick
+模拟，用这个环境训练强化学习智能体到“高水平”，还能在模拟器里做平衡性实验。→
+说明官方都认为“逐 tick 精确模拟”太贵，<strong>代理模型 +
+轻量环境</strong>是主流答案。</li>
+<li>Riot 反作弊 2020 年 dev blog 对 TFT
+第三方工具划的红线：不得提供只能靠第三方工具获得的信息（预测未来抽卡/掉落、对位胜率、追踪对手金币/历史）；不得动态渲染当前对局信息（聚合对手棋盘/备战席/羁绊）；不得替玩家推荐决策。→
+连“只读实时推荐”都算违规；只有离线/静态数据工具是灰色偏白。</li>
+<li>Riot 2026 年对 SkyDive 打 LoL 的处理：匹配对局中的非人类输入按
+botting 封号，并明确 TFT 同理（据 DraftCoach/B92 等报道）。</li>
+<li>开源项目里能直接量化的工程数字：jcc-local-assistant 的 ADB
+<code>screencap</code> 取帧 250–380ms、WGC
+内存截帧近实时；bode135/jcc_agent 的 YOLO 棋子框 0.11s/帧、血条
+0.16s/帧、顶栏数字 3.8ms（字模）到 146ms（OCR）；jkchess 的内存直读
+5–8ms/局、C++ 引擎动作落地 0.22s、云端决策均耗 ~2.59s；Wake-7/jcc 的 S19
+数据为 94 棋子、50 羁绊、175 装备、345 海克斯；TFT 战斗服务器 30
+帧（腾讯《云顶计算器》文章），攻速取整存在随机摆动，同一摆位多次战斗结果会不同。</li>
+<li>学术侧：LUT 本科论文（Wenyue Zhang）用 MuZero 在自建 TFT
+类模拟器上做自博弈，结论是零知识自博弈在合理时间内学不出来，需要模仿学习/脚本对手/对手行为预测；Princeton
+2022 论文直接做“摆位求解器”（模拟 +
+搜索，对多个对手摆位求期望胜率）。</li>
+</ul>
+<hr />
+<h2 id="7-如果自己做一个alphajcc-式系统参考架构与阶段计划">7.
+如果自己做一个“AlphaJCC 式”系统：参考架构与阶段计划</h2>
+<p>下面以
+H1（搜索型站位求解器）为主线，因为它是投入产出比最高、也最符合现有证据的路线。仅作技术复盘/离线研究用；上线排位部分见第
+9 节风险。</p>
+<h3 id="71-模块图">7.1 模块图</h3>
+<pre><code>[游戏画面/回放] ──► ① 状态采集与识别 ──► 结构化棋盘状态（双方 4×7 六角格、棋子ID/星级/装备/羁绊、海克斯、血量、金币、阶段、倒计时、候选对手标记）
+                                              │
+                                              ▼
+                    ② 版本数据层（棋子/技能/装备/羁绊/海克斯/数值/规则；每 patch 更新）
+                                              │
+                         ┌────────────────────┴────────────────────┐
+                         ▼                                         ▼
+              ③ 战斗评估器                              ③&#39; 学习型胜率模型（可选）
+              tick 模拟器 × N 次 rollout                f(双方棋盘) → P(win)
+                         └────────────────────┬────────────────────┘
+                                              ▼
+                    ④ 站位求解器：候选生成 + 局部搜索/遗传/beam + 稳健化（对候选对手集合）
+                                              │
+                                              ▼
+                    ⑤ 执行计划：按对手/候选生成“最终摆位”；最后几秒批量拖拽
+                                              │
+                                              ▼
+                    ⑥ 执行器（仅离线/自测）：ADB / 模拟器 / PC 客户端自动化</code></pre>
+<h3 id="72-各模块要点">7.2 各模块要点</h3>
+<ol type="1">
+<li><strong>状态采集</strong>
+<ul>
+<li>纯视觉：1920×1080 截屏 → YOLO 检测棋子 + 血条兜底 +
+模板/嵌入匹配棋子身份；OCR
+读阶段、倒计时、金币、等级、商店；点击/滑到对手棋盘抓 1–3
+个候选对手；识别候选对手标记（交叉剑）。</li>
+<li>读内存（仅自用离线设备，风险高）：IL2CPP 元数据 + 字典直读，5–8ms
+可得 8 席血量/金币/棋盘。</li>
+<li>离线训练/回放分析可以只做“录像/回放标注”，不碰实时客户端。</li>
+</ul></li>
+<li><strong>版本数据层</strong>：一个赛季 90+ 棋子、50 羁绊、175
+装备、345 海克斯，但针对“永恩亚索 vs 常见对手”的窄场景只需覆盖高频的
+20–40 个棋子与 20–30 件装备。数据来源：社区 Wiki、datatft/OP.GG
+统计、观战回放反推。<strong>每两周一个
+patch，必须有快速更新流程。</strong></li>
+<li><strong>战斗评估器</strong>
+<ul>
+<li>方案 A：自写 tick
+模拟器（30Hz，六角格寻路/索敌/攻速/蓝量/技能/装备触发/羁绊）。优点是精确、可解释；缺点是工作量大、对未公开细节（索敌
+tie-break、攻速摆动、技能判定帧）只能近似。</li>
+<li>方案 B：学习型代理模型。从真实对局/回放里截取“战斗开始瞬间双方棋盘 →
+战斗结果”，训练一个分类器/小 Transformer
+预测胜率。几千到几万条样本即可起步；这正是 Riot GDC 2024 的思路，也是
+TFT_GOAT 在做的
+<code>NeuralResolver</code>。它天然把“版本细节”交给数据，但需要持续的数据回流。</li>
+<li>方案 C：A + B 混合（用模拟器生成大量数据训
+B，再用真实对局校准）。</li>
+</ul></li>
+<li><strong>站位求解器</strong>
+<ul>
+<li>候选生成：按角色模板限制——主坦位、主 C
+位、诱饵位（卡牌/永恩单顶等）、沉底位；左右镜像；只对 4–6
+个关键棋子的位置做组合。</li>
+<li>搜索：先粗筛（启发式/代理模型一次前向），再对 Top-K 用 N 次 rollout
+精评；局部搜索（相邻格移动、交换、行翻转）或遗传/退火/beam。</li>
+<li>目标函数：对候选对手集合的加权胜率（例如 0.5×最可能对手 +
+0.5×其余候选平均，或 maximin）；加入对手“最后 1
+秒也换位”的扰动（对对手摆位采样若干变体）。</li>
+<li>时间预算：一个准备期约 30 秒，需在 15–20 秒内出解，留 3–5
+秒执行与兜底；最后 1 秒的微调应是一个预计算好的“切换表”（对手换到 A 摆法
+→ 我切到 A&#39; 摆法）。</li>
+<li>评估代理指标：离线回放上“预测的前二/胜率”与真实结果的相关性；对同一局面，优化后摆位
+vs 人类摆位的模拟胜率差。</li>
+</ul></li>
+<li><strong>宏观层</strong>：如果目标只是复刻 AlphaJCC，固定阵容 +
+规则剧本（什么时候升级、D
+牌、拿哪些海克斯/装备）足够——它本来就没做对宏观。想更稳可以加
+LLM/决策模型做海克斯和装备选择，但别指望它带来站位级的收益。</li>
+<li><strong>执行层</strong>（仅限自测/离线）：ADB
+<code>input swipe</code> 拖拽、模拟器宏、或 PC 客户端
+SendInput；需要坐标标定、失败重试和“随时可以停”的开关。整盘 9
+子重排建议用“预计算目标坐标 + 批量拖拽”，并做失败不重试超过 1 次。</li>
+<li><strong>评估闭环</strong>：离线回放回测 → 自建模拟器 vs
+真实结果混淆矩阵 → 记录每个决策的输入/输出/耗时（像 jkchess
+那样全量留痕）。</li>
+</ol>
+<h3 id="73-阶段计划与止损点供参考">7.3 阶段计划与止损点（供参考）</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>做什么</th>
+<th>预计</th>
+<th>验收</th>
+<th>停止/回退条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. 数据与信号验证</td>
+<td>收集 50–100
+局高分段“永恩亚索”对局录像，标注双方棋盘；统计不同摆位（单顶卡牌/亚索/永恩/沉底盖伦）的实际胜率差异</td>
+<td>2–3 天</td>
+<td>发现至少 1 个摆位因素对胜率有显著（&gt;10 个百分点）影响</td>
+<td>若摆位与胜负几乎无关 → 这套思路不成立，停</td>
+</tr>
+<tr>
+<td>1. 评估器</td>
+<td>先用纯统计/GBDT 或简化模拟器预测“该战斗能否赢”；再决定是否写完整
+tick 引擎</td>
+<td>1–2 周</td>
+<td>回放上对 1000 场战斗的胜率预测 AUC ≥ 0.75；Top-1 胜负命中 ≥ 70%</td>
+<td>达不到 → 退到只做复盘教学，不做求解器</td>
+</tr>
+<tr>
+<td>2. 站位求解器</td>
+<td>模板候选 + 局部搜索 + N 次 rollout；离线对 30
+个残局与人类摆位对比</td>
+<td>1–2 周</td>
+<td>模拟胜率平均提升 ≥ 5–10 个百分点；单次求解 ≤ 10 秒</td>
+<td>提升 &lt; 3% → 止步于离线报告</td>
+</tr>
+<tr>
+<td>3. 执行/感知（只做自测）</td>
+<td>截屏识别 + ADB 演示（不进入排位）</td>
+<td>1 周</td>
+<td>识别正确率：己方棋子 ≥ 98%，对手常见阵容 ≥ 90%；换位耗时 ≤ 2 秒</td>
+<td>识别/延迟不达标 → 不做实时</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：按全局规则，动工前要写下“必须保住的一项、可以往后放的、出现什么就停”；上表即这份取舍的草案——<strong>必须保住的是“离线回放可验证的摆位胜率增量”</strong>，可以往后放的是“实时识别与自动执行”，出现“模拟器预测与真实对局相关性不足”就停。</p>
+</blockquote>
+<hr />
+<h2 id="8-工程难点与硬约束">8. 工程难点与硬约束</h2>
+<ol type="1">
+<li><strong>模拟器忠实度是天花板</strong>：TFT
+技能描述不写全、机制藏在代码和 bug 里（社区常说“未公开伤害公式、bug
+多”）；Riot 选择用神经网络代理而不是全模拟。自写引擎要不停追
+patch。</li>
+<li><strong>随机性</strong>：30Hz
+tick、攻速取整随机、索敌平局随机、暴击随机、海克斯随机。同一摆位多次打结果不同（社区实测），所以评估必须是期望值（N
+次 rollout 或概率模型），不能用单次模拟。</li>
+<li><strong>不完全信息</strong>：对手的海克斯/部分装备看不到，对手下回合的摆位未知且会反制；稳健解要按候选对手集合
++ 对手摆位扰动做。</li>
+<li><strong>搜索空间</strong>：7×4 双方六角格 × 9–10 单位 ×
+位置/镜像，朴素枚举不可行；必须靠模板、关键棋子、局部搜索剪枝。</li>
+<li><strong>延迟预算</strong>：准备期约 30 秒，人类拖 9 子 3–5
+秒；视觉方案单帧识别 0.1–0.4 秒（ADB 更慢 250–380ms），因此“最后 1
+秒换位”需要预计算 + 极快的执行通道；纯视觉在低端机上可能不够。</li>
+<li><strong>版本更迭</strong>：每两周一个
+patch、每半年换赛季，阵容、技能、装备、海克斯全变——任何“写死的摆位答案”很快过期，必须保留数据更新/重新训练/重新标定的流程。</li>
+<li><strong>反作弊与封号</strong>：这是最大的非技术风险（见下节）。ACE
+对注入/读内存/模拟器环境/异常输入模式都有检测；已有 10 年封禁先例。</li>
+<li><strong>数据获取</strong>：金铲铲 CN 没有 Riot 那样的公开 match
+API；训练/回测数据要靠观战、录屏、第三方数据站（datatft、OP.GG
+等），成本和合规边界都要先想清楚。</li>
+</ol>
+<hr />
+<h2 id="9-合规与风险要摆在明面上">9. 合规与风险（要摆在明面上）</h2>
+<ul>
+<li><strong>腾讯用户协议</strong>：使用外挂/脚本/自动化工具属于禁止行为；本次
+AlphaJCC 已被封 3650
+天。脚本连点、读内存、注入、模拟器多开都属于可处罚范围。</li>
+<li><strong>Riot
+的公开口径</strong>（TFT/云顶）：第三方工具不得做实时对局信息聚合、胜率预测、决策建议；匹配对局中的非人类输入按
+botting 处罚（2026 年 SkyDive 打 LoL 被封一事）。</li>
+<li><strong>赛事/直播</strong>：影之诗赛事已要求拍手部操作；未来
+TFT/金铲铲赛事若出现 AI 辅助，规则收紧迫在眉睫。</li>
+<li><strong>对个人</strong>：账号资产（10
+年封禁基本等于弃号）、设备封禁、代练/交易牵连；若以“技术展示”为目的，建议只做离线模拟器/复盘/教学工具（类似“弈位”），不接真实客户端。</li>
+<li><strong>对社区</strong>：即便只是“辅助/教练”，在有排位的游戏里也会影响公平性；公开分享时最好明确“不用于在线对局”。</li>
+</ul>
+<hr />
+<h2 id="10-尚未证实值得继续追踪的点">10. 尚未证实、值得继续追踪的点</h2>
+<ol type="1">
+<li>AlphaJCC
+的作者是谁、是否就是“金铲铲羁绊树”账号（沈小夏视频的素材署名为“金铲铲羁绊树”，但该账号在
+B
+站无搜索结果，可能是抖音/微信侧账号）；有没有作者自述、招聘/开源/课程。</li>
+<li>封号的具体依据：是自动输入/脚本，还是读内存/透视，还是“第三方程式”。</li>
+<li>腾讯官方是否会发公告或处罚名单（官网 jcc.qq.com
+的《违规弈士处罚公告》是否新增本期）。</li>
+<li>“每波精准对位”到底是利用候选标记 +
+轮换规则，还是更强的信息读取。</li>
+<li>后续：微区/巅峰赛是否出现同款
+AI；金铲铲是否加“准备结束前锁定站位”或“匹配即公开对手”的机制；Riot
+是否对 TFT PC 上的 Neilo_24 对手做出处理。</li>
+<li>如果要做技术验证：用公开回放统计“单顶卡牌/亚索/永恩”的真实胜率增量，以及“弈位”这类
+S19
+模拟器对实战的预测准确率（可作为“模拟器能否支撑站位搜索”的先导指标）。</li>
+</ol>
+<hr />
+<h2 id="附录-c补充实测tft-rust-sim-192-与-tft-fight-model-1922026-12-31-追加">附录
+C：补充实测——TFT-RUST-SIM-19.2 与 TFT-FIGHT-MODEL-19.2（2026-12-31
+追加）</h2>
+<p>用户提供了 <code>luiisfindme-art/TFT-RUST-SIM-19.2</code>。其 GitHub
+账号（显示名 Edi）下只有两个仓库，提交者署名 Filth，均为 MIT、无
+README、单次提交：</p>
+<ul>
+<li><code>TFT-RUST-SIM-19.2</code>（提交 2026-12-28 18:04 +0100，约 9
+万行 Rust）</li>
+<li><code>TFT-FIGHT-MODEL-19.2</code>（提交 2026-12-29 22:55 +0100，带
+58MB 权重 <code>model/weights.safetensors</code>）</li>
+</ul>
+<p>两者提交时间正好落在 AlphaJCC 事件（12-28 凌晨对局、12-30
+爆发）期间，但没有证据表明与 AlphaJCC 有关；项目名是 TFT（全球版 19.2
+数据，英文资产名如
+<code>DA_Yasuo19</code>、<code>DA_Yone19</code>），不是金铲铲中文客户端。</p>
+<h3 id="c1-它是什么">C.1 它是什么</h3>
+<p><strong>不是手写公式的模拟器，而是“游戏自带脚本 + Rust
+重写原生层”的仿真器。</strong></p>
+<ul>
+<li><code>tft-engine</code>：一个 Unreal Blueprint（Kismet
+字节码）解释器（<code>vm.rs</code>），加上 Rust
+重写的原生函数层（<code>natives_tft.rs</code> 7760
+行、<code>natives_board.rs</code> 4342 行、<code>natives_gas.rs</code>
+3287 行等）、技能/效果/伤害系统（<code>asc.rs</code> 7483
+行）、棋盘几何与寻路（<code>board.rs</code>）、单位/羁绊/装备/海克斯/符文/战利品/选秀/商店等模块。</li>
+<li><code>tft-match</code>：对局框架——商店与牌池、经济、经验、回合、匹配、扣血（<code>frame.rs</code>、<code>shop.rs</code>、<code>encounters.rs</code>
+等，约 1 万行）。</li>
+<li><code>tft-rng</code>：随机数。默认 <code>PyRandom</code>（CPython
+<code>random.Random</code> 同款 MT19937），另有 draw tape
+记录/回放每个随机点。</li>
+<li><code>data/image/</code>：从游戏数据镜像导出的
+<code>objects.json.gz</code>（4.6MB）、<code>scripts.json.gz</code>（5.6MB）、<code>curves.json.gz</code>；<code>data/</code>
+下是 Set 19 的 JSON
+表（棋子、商店、规则、海克斯、遭遇、棋盘坐标、操作耗时等）。</li>
+<li>关键点：<strong>战斗里的每个技能、装备、羁绊触发都由游戏自己的
+Blueprint 脚本在解释器里跑</strong>，不是作者凭 Wiki
+抄的近似公式。代码注释反复说明“19.2
+的哪个脚本/对象用到了它”，并支持“按录像回放”的可选字段（draws/crits/tick_order/spawns/move_order/clock/first_update_in_start_frame
+等），显然是为复现真实对局设计的。</li>
+</ul>
+<h3 id="c2-已实现的能力读代码--实跑确认">C.2 已实现的能力（读代码 +
+实跑确认）</h3>
+<ol type="1">
+<li><strong>整局对局</strong>：<code>match-runner</code> /
+<code>driver.rs</code>
+自带一个随机机器人（随机买牌、刷新、升级、买卖、拿海克斯/神兵/符咒、上阵），跑完整
+8
+人对局。<code>Env</code>（<code>env.rs</code>）是面向智能体的环境：动作空间（END_TURN/ROLL/LEVEL/BUY/SELL/PLACE/BENCH/EQUIP/PICK_AUGMENT/OPEN_ANVIL/PICK_ARMORY/CAROUSEL/WAIT
+等）、合法动作掩码、按“可看到的”信息生成的观测、操作耗时时钟（<code>action_times_set19.json</code>
+标定：PLACE/SELL/EQUIP 拖拽 0.365s，BUY 0.18s、ROLL 0.201s，开局第一次
+tap 0.925s/拖拽 1.36s，FINAL_SCOUT 在准备结束前 6 秒）、快照与恢复（seed
++ 动作序列）、对局磁带记录（<code>env/tape.rs</code>）、对手棋盘覆盖
+<code>BoardOverride</code>（用外部给定棋盘替换某家参战）。</li>
+<li><strong>单场战斗</strong>：<code>fight_play::play(image, case_json, seed)</code>，按
+case 构建双方棋盘并逐帧（1/30 秒）跑完，返回
+<code>[胜方, 双方剩余单位数, 双方剩余总血量, 时长]</code>；<code>setup_own_draws</code>
+用给定 seed 自己抽随机数。</li>
+<li><strong>实测（本机 Apple Silicon，release 构建）</strong>：
+<ul>
+<li>构建约 2–3 分钟（首次编译 <code>tft-engine</code>
+较慢）；<code>cargo test --release --workspace</code>：<strong>77
+个测试全部通过</strong>（tft-engine 46、tft-match 26、tft-rng 5）。</li>
+<li>镜像/数据加载约 0.9–1.1 秒；1 个 8 人整局（随机 bot）：<strong>30
+回合、114 场战斗、19,934 帧、13.7
+秒单核</strong>；<code>errors {}</code>、<code>no_data {}</code>、<code>timeouts 0</code>，仅缺
+1 个原生函数
+<code>TFTAbilityTask_WaitForCarouselRewardAssigned::WaitForCarouselRewardAssigned</code>（200
+次调用，与选秀奖励相关，影响应较小但未核）。</li>
+<li><code>match-runner 2 1 8 1</code>：2 局 24.2 秒（约 5.2 局/分钟、9.7
+场战斗/秒，单线程）。</li>
+<li>单场战斗（<code>fight_play::play</code>，单核）：1v1 约 16–25ms；5v6
+约 105ms；含 4 费/装备的 7v7 约 110–150ms（约 <strong>7–10
+场/秒</strong>）。</li>
+</ul></li>
+<li><strong>case JSON
+的约定（踩坑记录）</strong>：<code>{&quot;stage&quot;:4,&quot;round&quot;:2,&quot;id&quot;:&quot;TFTPlayerState_1@x&quot;,&quot;units&quot;:[{&quot;key&quot;:&quot;...&quot;,&quot;data&quot;:&quot;DA_Yasuo19&quot;,&quot;team&quot;:0,&quot;hex&quot;:[row,col],&quot;star&quot;:2,&quot;items&quot;:[&quot;DA_...&quot;]}]}</code>。<code>hex</code>
+是 8×7 战场世界坐标：team 0 用己方 0–3 行，<strong>team 1
+要自己写成镜像坐标 <code>(7-row, 6-col)</code></strong>（用真实 arena 的
+<code>board_slots</code> 验证过 <code>(7-r,6-c)</code>
+恰好是几何镜像）；带 <code>&quot;id&quot;: &quot;TFTPlayerState_N@...&quot;</code> 才会用
+<code>board_set19.json</code> 里真实 arena
+坐标，否则用合成坐标。缺省不写 traits 时引擎会按棋子自动数羁绊。</li>
+<li><strong>发现的问题（需在用作评估器前解决）</strong>：<strong>“现造”的战斗存在明显先后手/阵营偏差</strong>。例如两边完全相同的
+1v1：亚索镜像战 20 局客队（team 1）赢 19 局；艾希镜像战 20 局主队赢 20
+局；5 单位镜像在 arena 1 是 22:8、arena 2 是 15:15。改动
+actor_id/home_slot/yaw/first_update_in_start_frame/clock、交换 units
+数组顺序均不改变结果。真实回放 case 会带
+<code>tick_order</code>、<code>draws</code>
+等记录字段，引擎的主要设计目标是复现真实对局；<strong>现造棋盘的默认时序是否与真实游戏一致，需要拿真实对局回放做校准</strong>，否则用作站位搜索的“裁判”会有系统偏差。</li>
+</ol>
+<h3 id="c3-配套的-tft-fight-model-192战斗结果预测模型">C.3 配套的
+TFT-FIGHT-MODEL-19.2（战斗结果预测模型）</h3>
+<ul>
+<li><strong>结构</strong>：5 层 Transformer（d=512、8 头、FFN 1536，约
+<strong>1456 万参数</strong>，58MB fp32
+safetensors），带按“棋格相对关系”加的注意力偏置（<code>near</code>
+嵌入）；输入包括双方最多 28 个单位（棋子、星级、费用、格位、最多 3
+件装备、单位属性面板 20 项、标记位）、最多 20
+条羁绊（数量/等级/差多少升级/任务）、最多 6 个海克斯、10
+个符咒、遭遇、阶段/回合、等级/商店/真实伤害/幽灵标记，以及 6
+个“未告知”开关（quests/favourite/star/collab/charms/stack，用来模拟对手隐藏信息）；输出
+胜/平 概率与 ±30 的伤害分布。<strong>输入 JSON
+格式：<code>{&quot;stage&quot;:4,&quot;round&quot;:2,&quot;home&quot;:[[棋子名,星级,行,列,[装备...],标记]],&quot;away&quot;:[...],&quot;home_level&quot;:7,&quot;away_level&quot;:7}</code>，行
+0 为后排、3 为前排，双方各用己方视角。</strong></li>
+<li><strong>实测</strong>：<code>tch 0.24</code> 要求 libtorch
+<strong>2.11.0</strong>；<code>--features download</code> 在 macOS arm64
+上找不到 wheel，改为 pip 装 <code>torch==2.11.0</code> 并设
+<code>LIBTORCH</code> 后编译成功。CPU 推理：1024 场 <strong>batch=1 用时
+10.9 秒（约 94 场/秒）</strong>，batch=256 用时 3.27 秒（约 313
+场/秒，3.2ms/场）——比逐帧模拟（7–10 场/秒）快约 10–30 倍。</li>
+<li><strong>行为抽查</strong>：示例局（Leona/Alistar/Braum/Lux/Jinx/Alune/Yuumi
+对 KSante/Vi/Galio/Draven/Ezreal/Annie/Mel）主队胜率 36.5%、伤害
+-4.7；把 Lux 从后排挪到前排 → 10.2%；把对方 Draven 挪到前排 →
+76.0%；主客对调 → 69.4%（存在约 6
+个百分点的侧别偏差）。说明模型对站位敏感、方向合理。</li>
+<li><strong>与模拟器的一致性存疑</strong>：同一示例局，现造模拟器（我方视角坐标）跑
+60 个 seed 为主队 41 胜 19 负（约 68%），模型给 36.5%；主客对调后模拟器
+0:60 而模型给
+69.4%。两者对不上，可能是模型训练数据不是来自“现造棋盘”这条路径（而是真实对局记录/另一套状态，例如含面板与隐藏信息开关），也可能是模型质量或我方构造
+case
+缺失字段。仓库里<strong>没有训练代码、数据来源说明和任何评估数字</strong>，无法判断校准程度。</li>
+</ul>
+<h3 id="c4-模拟器与预测模型为什么不一致后续排查与结论修正2026-12-31-追加">C.4
+模拟器与预测模型为什么不一致？（后续排查与结论修正，2026-12-31
+追加）</h3>
+<p><strong>先更正上一轮的两处结论</strong>：</p>
+<ol type="1">
+<li>上一轮说“24 个候选摆位里，模型第一名在模拟器 30 局全输、Spearman
+只有 0.04”——这是用错了模拟器路径的结果。换用整局对局的真实战斗路径
+<code>EngineFight::fight_full</code>（带
+<code>BoardOverride</code>）后，<strong>模型第一名
+<code>lux_row0_col6</code> 在模拟器里同样是第一名（50 局 50
+胜）</strong>，24 个摆位变体的 Spearman 升到
+<strong>0.438</strong>（置换检验 p ≈ 0.033）。</li>
+<li>上一轮说“模型不能当裁判”过于绝对。更准确的结论是：<strong>模型适合做粗筛（强弱区分有明显信号），但不适合单独决定细粒度摆位微调的最后一名</strong>；而之前看到的严重不一致，根因主要在
+<code>fight_play</code> 这条路径的用法上。</li>
+</ol>
+<h4 id="c41-引擎里有两条不同的打一场路径默认值不同">C.4.1
+引擎里有两条不同的“打一场”路径，默认值不同</h4>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th><code>fight_play::play</code>（case JSON 回放器）</th>
+<th><code>EngineFight::fight_full</code>（整局对局真实路径，配
+<code>BoardOverride</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设计目标</td>
+<td>把录像里记录的一场战斗按记录重放（吃
+<code>draws/crits/tick_order/clock/first_update_in_start_frame</code>
+等字段）</td>
+<td>在一场 8
+人对局里打一场真实战斗（<code>driver</code>/<code>Env</code>/<code>match-runner</code>
+用的都是它）</td>
+</tr>
+<tr>
+<td><code>first_update_in_start_frame</code></td>
+<td><strong>默认 false</strong>（case 不写就是 false；第 0 帧 tick
+后才做战斗开局更新）</td>
+<td><strong>默认 true</strong>（开局帧先跑战斗开局更新）</td>
+</tr>
+<tr>
+<td>阶段流转</td>
+<td>只进 <code>PHASE_COMBAT</code>；<code>others fight</code> 默认
+true</td>
+<td>完整相位流转，<code>round_tick_first = true</code></td>
+</tr>
+<tr>
+<td>军队 <code>Level</code> 属性</td>
+<td>不写 <code>army_level</code> 时退化为场上单位数</td>
+<td>由 <code>BoardOverride.level</code> 明确给定</td>
+</tr>
+<tr>
+<td>初始化标志</td>
+<td><code>replay_setup=true</code>、<code>FromRecord=true</code>：重建全部羁绊
+actor；team 1 的“全体友军”目标列表按 <code>home_slot</code> 排序（case
+不写 <code>home_slot</code> 时全员默认 0）</td>
+<td><code>replay_setup=false</code>，正常对局规则；每个单位的
+<code>home_slot</code> 为 <code>行*7+列</code></td>
+</tr>
+</tbody>
+</table>
+<p>A/B 实验：示例局在 <code>fight_play</code> 里只加
+<code>first_update_in_start_frame: true</code>，结果从“30/0”变成“29/1”，与
+<code>EngineFight</code> 的 29/1 一致；但换到其他候选（如 Lux 在
+col6），即使补上该标志和正确的
+<code>home_slot</code>，<code>fight_play</code> 仍给出 4% 而
+<code>EngineFight</code> 给出 100%。<strong>所以结论很明确：不要用
+<code>fight_play</code> 现造棋盘做模拟，它是给带完整记录字段的回放 case
+用的。</strong></p>
+<h4 id="c42-换用-enginefight-后模型和模拟器整体是吻合的">C.4.2 换用
+<code>EngineFight</code> 后，模型和模拟器整体是吻合的</h4>
+<ul>
+<li><strong>示例局</strong>：模型给主队 36.5%
+胜率；<code>EngineFight</code> 跑 30 个 seed 为 <strong>主队 29 胜 1
+负（96.7%）</strong>。绝对数值仍有差距（可能是简化输入缺海克斯/符咒/面板属性，或模型本身对这类质量的盘口估计偏保守），但双方谁强是一致的。</li>
+<li><strong>40 个随机棋盘</strong>（随机 120 个英雄池、5–8
+人口、随机星级 1–3 星、0–3 件装备、随机前后排站位），每个棋盘模型 1
+次前向 vs <code>EngineFight</code> 40 个 seed：
+<ul>
+<li><strong>Spearman 排序相关 = 0.472</strong>；</li>
+<li>校准情况：模型给 P(win)∈[0, 0.2) 的 18 场，模拟器实际胜率均值
+<strong>25.8%</strong>；模型给 [0.8, 1.0) 的 16 场，模拟器实际胜率均值
+<strong>76.2%</strong>；40 场平均：模型 46.2%、模拟器
+49.6%——<strong>粗粒度的概率校准相当不错</strong>；</li>
+<li>模型给出差距 &gt;0.25 的 446 个棋盘对中，胜负方向一致 <strong>339
+对（76.0%）</strong>。</li>
+</ul></li>
+</ul>
+<h4 id="c43-但在同阵容只微调站位上模型只能做粗筛">C.4.3
+但在“同阵容、只微调站位”上，模型只能做粗筛</h4>
+<ul>
+<li><strong>24 个摆位变体</strong>（固定对手，基准摆位本身在模拟器里就有
+98% 胜率，存在天花板效应）：模型和模拟器都选了
+<code>lux_row0_col6</code> 为第一（模型 0.600，模拟 50/50 全胜）；整体
+Spearman 0.438。</li>
+<li><strong>势均力敌的对手下</strong>（给对手加强 1–2
+个单位星级，使基准胜率接近 0–50%）：24 个变体里模型和模拟器的 Spearman
+降到 0.00–0.19，模型挑出的第一名常不是模拟器最优（例如某组模型选
+<code>tanks_row3_col012</code> 模拟 0%，模拟器最高的是
+<code>jinx_row0_col2</code> 约 23%）。</li>
+<li>原因：这些微调之间真实胜率只差几个百分点，而模型输出头按胜负概率校准，3–8
+个百分点的差异落在它的噪声范围内；加上输入是简化字段，精度不足以分辨“隔一格”的最优解。</li>
+</ul>
+<h4 id="c44-一个双方共有的现象镜像自对战不完全对称">C.4.4
+一个双方共有的现象：镜像自对战不完全对称</h4>
+<p>在 <code>EngineFight</code>
+下做“两边完全相同的站位、完全相同的棋子”镜像自对战（60 个 seed）：</p>
+<ul>
+<li>艾希 1v1（己方后排 0,3）：主队 <strong>60 : 0</strong>；</li>
+<li>亚索 1v1（己方前排 3,3）：主队 <strong>0 :
+60</strong>（客队全胜）；</li>
+<li>盖伦 1v1（己方前排 3,4）：主队 <strong>54 : 6</strong>；</li>
+<li>5 单位完整阵容镜像：主队 <strong>28 : 32</strong>（接近均衡）。</li>
+</ul>
+<p>1v1 的对称性破缺来自初始朝向（45° /
+-135°）下的目标选择与走位平局规则，导致一方固定先手命中或先接战；多单位时这些效应部分抵消。<strong>做站位比较时应看“同一对手下各候选摆位的相对胜率”（用同一批随机
+seed），固定偏差会相互抵消；不要把单次模拟的绝对胜率当作真值。</strong></p>
+<h3 id="c5-想要最佳站位的三条路线">C.5 想要“最佳站位”的三条路线</h3>
+<ol type="1">
+<li><strong>搜索 +
+可靠裁判</strong>：用逐帧模拟器（或经排序校准的代理模型）当裁判，枚举/局部搜索候选摆位。模拟器更贴近游戏规则，但
+7–10 场/秒，2000 候选 × 20 seed 单核要 1–2
+小时/对局（可并行、可离线做）；在线压秒用不了，除非离线蒸馏成查表/策略模型。</li>
+<li><strong>直接学一个“摆位策略”</strong>：AlphaZero
+式，策略头直接输出单位→格位分布（或“摆哪几个位置”的先验），价值头给胜率，用搜索/自博弈训练（如
+Env 环境 +
+模拟器生成数据）。这是能直接“给出站位”的形态，但要大量算力和数据，且需先解决模拟器校准。</li>
+<li><strong>只做离线教学/分析</strong>：用模拟器枚举出反直觉站位并人工解读（类似“弈位”），不做在线自动对局，合规风险最低。</li>
+</ol>
+<h3 id="c6-对我们方案的意义">C.6 对我们方案的意义</h3>
+<ul>
+<li>它正好补上 H1
+路线里最贵的两个零件：<strong>精确战斗语义</strong>（跑游戏自己的脚本，不用手抄技能公式）和
+<strong>廉价胜率代理</strong>（14M 参数模型，3–10ms/场）。但按 C.4
+排查后的结论：现造棋盘必须用 <code>EngineFight</code>（不要用
+<code>fight_play</code>）；代理对强弱粗排有效（Spearman≈0.47），对细粒度摆位排序仍需模拟器复核。</li>
+<li>算力账：batch=256 时，代理评估 2000 个候选摆位只需 6–7 秒；逐帧模拟
+2000 个候选 × 30 seed 单核要 100–140 分钟（可多核并行，7–10
+场/秒/核）。<code>action_times_set19.json</code> 的操作耗时（每次拖拽
+0.365s，开局首拖 1.36s）可以直接模拟“最后几秒内能否完成 9 子重排”。</li>
+<li>现在还缺：可靠的裁判（模拟器校准或排序训练过的代理）、摆位搜索/策略模块、状态采集（画面
+→
+模型输入）、训练脚本、评估集。顺序上<strong>先解决裁判，再谈搜索</strong>。</li>
+<li>风险：数据镜像来自游戏客户端（Blueprint 字节码与数据表），代码 MIT
+不覆盖游戏资产版权；版本是 TFT 19.2 全球版（金铲铲 S19 棋子对得上，如
+Yasuo19/Yone19/Garen19/Leona19/TwistedFate19/Ashe19/Briar19/Nidalee19/Rakan19/Kayle19，但平衡与热更新节奏可能不同）；作者身份与用途不明；现造战斗有侧别偏差。</li>
+<li>建议下一步（按优先级）：
+<ol type="1">
+<li><strong>校准模拟器</strong>：从真实 19.2 对局/录像构造 3–5
+个完整回放 case（带 draws/tick_order 等记录字段），对比
+<code>fight_play::play</code>
+的胜者与真实结果；再用随机现造棋盘统计“先手/后手偏差”，确认是否需要用两队各打一次取平均等修正。</li>
+<li><strong>解决裁判的排序保真</strong>：用与最终用途一致的分布（最好是从模拟器生成的“同对手、多候选摆位”数据）训练/微调一个排序模型或价值模型，以“同一对手下候选摆位的
+Spearman/Kendall 排序相关”和“Top-1
+是否一致”为验收；达不到门槛就不用它做在线搜索。</li>
+<li><strong>最小站位搜索原型（用逐帧模拟器当裁判，离线）</strong>：固定一套阵营（如永恩亚索
+vs 对方常见阵），枚举 500–2000 个摆位，每组跑 20–30 个
+seed，测“最优摆位相对默认摆位”的胜率提升、耗时和结果稳定性；这一步跑通，才谈得上复刻
+AlphaJCC 的核心能力（且只在离线/自测环境做）。</li>
+</ol></li>
+</ul>
+<hr />
+<h3 id="c7-端到端实测模型粗筛--模拟器精算对手用-opgg-热门阵容2026-12-31-追加">C.7
+端到端实测：模型粗筛 + 模拟器精算（对手用 OP.GG 热门阵容，2026-12-31
+追加）</h3>
+<p>按“2000 个候选摆位 → 预测模型粗筛 →
+模拟器精算”的流程完整跑了两组真实热门阵容对局，另附交叉矩阵验证。</p>
+<h4 id="数据与设置">数据与设置</h4>
+<ul>
+<li><strong>热门阵容来源</strong>：<code>Wake-7/jcc</code> 仓库内抓自
+OP.GG（2026-12-05，patch 19.1b，全球服 171 万局）的 S19 阵容卡
+<code>comps.json</code>，含推荐星级与推荐装备。
+<ul>
+<li>对手：选用率最高的无特殊条件热门阵容——「古典乐 烬」（S 级，选用率
+0.755，平均 4.16 名，9 人口）、「爵士乐 金克丝」（选用率 0.561，平均
+4.38 名，9 人口）。</li>
+<li>我方阵容 1：<strong>「舞者 亚索」</strong>（B 级，8 人口 2 星亚索+2
+星永恩主 C，平均 4.58 名——对应 AlphaJCC 玩的体系，但与它的神装不同，按
+OP.GG 官方推荐出装）。</li>
+<li>我方阵容 2：<strong>「编舞师 阿狸」</strong>（选用率第一 0.897，9
+人口 2 星阿狸）。</li>
+</ul></li>
+<li><strong>对手摆位</strong>：按角色常规公式站位（主坦前排居中、主 C
+后排安全位、近战副 C 第二排侧翼、远程后排）；每个阵容有固定的候选池共
+<strong>2000 个去重摆位</strong>（含 1
+组常规公式摆位作为基线，其余为半结构化与随机站位）。</li>
+<li><strong>模型粗筛</strong>：<code>tft-fight-model</code>（batch=256）对
+2000 个候选打分。</li>
+<li><strong>模拟器精算</strong>：<code>EngineFight::fight_full</code>（<code>eval_cands</code>，每线程加载一次镜像，多线程批跑），每组固定
+30 个随机种子（不同候选共用同一批种子以减少方差）。</li>
+<li><strong>精算样本</strong>（共 151 组 = 4530 场）：基线 1 组 + 模型
+Top-50 + 模型 Bottom-50 + 随机 50 组（从模型 Top-50
+之外抽取，作对照）。</li>
+</ul>
+<h4 id="结果">结果</h4>
+<p><strong>第 1 组：我方「舞者 亚索」（B 级，4.58 均名） 对 热门「古典乐
+烬」（S 级）</strong></p>
+<ul>
+<li>耗时：模型粗筛 2000 组 <strong>10.2 秒</strong>；模拟器精算 151 组 ×
+30 = 4530 场，8 线程 <strong>223 秒</strong>（约 20.3 场/秒；注：8
+线程扩展性约 2.5 倍，非线性）。</li>
+<li>基线（常规公式摆位）：<strong>0/30 胜（胜率 0%）</strong>，模型给
+0.0019。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>精算分组</th>
+<th style="text-align: right;">非零胜率候选数</th>
+<th style="text-align: right;">平均模拟胜率</th>
+<th style="text-align: right;">最高模拟胜率</th>
+<th style="text-align: right;">组内平均模型分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基线（1 组）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.0019</td>
+</tr>
+<tr>
+<td>模型 Top-50</td>
+<td style="text-align: right;">3 / 50</td>
+<td style="text-align: right;"><strong>2.93%</strong></td>
+<td style="text-align: right;"><strong>76.7%</strong>（23/30）</td>
+<td style="text-align: right;">0.0047</td>
+</tr>
+<tr>
+<td>模型 Bottom-50</td>
+<td style="text-align: right;">1 / 50</td>
+<td style="text-align: right;">0.20%</td>
+<td style="text-align: right;">10.0%</td>
+<td style="text-align: right;">0.0013</td>
+</tr>
+<tr>
+<td>随机 50（模型 Top-50 之外）</td>
+<td style="text-align: right;">5 / 50</td>
+<td style="text-align: right;"><strong>2.73%</strong></td>
+<td style="text-align: right;"><strong>83.3%</strong>（25/30）</td>
+<td style="text-align: right;">0.0024</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键发现
+1</strong>：模拟器真的找到了“反直觉但能赢热门阵容”的摆位。常规摆位被烬
+30/0 吊打，而候选中“亚索沉底到己方后排最右
+<code>(0,6)</code>、永恩放第二排左侧
+<code>(1,1)</code>”这类摆法能反打赢烬。<strong>对这个最优候选加跑到 300
+个种子复核：胜率 75.0%（225/300，0 平局）；模型 Top-50 里最佳的那组加跑
+300 种子胜率 79.3%（238/300）。</strong> 这就是 AlphaJCC
+现象的可复现缩影——一套平均 4.58 名的常规阵容，仅靠站位就能把 S
+级大成热门打穿。</p>
+<p><strong>关键发现
+2</strong>：但在这个对局里，<strong>模型粗筛基本失效</strong>。模型认为我方阵容被烬天克，把所有
+2000 个摆位的分数都压死在 <strong>0.0019–0.005</strong>
+的极窄区间（相对差距极小）。结果模型 Top-50 与随机 50
+组表现几乎一样（2.93% vs 2.73%，非零候选 3 个 vs 5
+个），全场最强的那组（复核 75% 胜率）模型只给了
+<strong>0.00213</strong>（排在模型视角的尾部），是从<strong>随机组</strong>里捞出来的。模型能挑出几个
+Top-50 的解（76.7%），但并无显著优于盲抽。</p>
+<p><strong>第 2 组：我方「编舞师 阿狸」（选用率第一） 对 热门「爵士乐
+金克丝」</strong></p>
+<ul>
+<li>耗时：模型粗筛 <strong>5.95 秒</strong>；模拟器精算 4530 场
+<strong>205.6 秒</strong>（约 22 场/秒）。</li>
+<li>基线：0/30（胜率 0%），模型分给基线 0.0111。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>精算分组</th>
+<th style="text-align: right;">非零胜率候选数</th>
+<th style="text-align: right;">平均模拟胜率</th>
+<th style="text-align: right;">最高模拟胜率</th>
+<th style="text-align: right;">组内平均模型分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基线</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0.0111</td>
+</tr>
+<tr>
+<td>模型 Top-50</td>
+<td style="text-align: right;"><strong>2 / 50</strong></td>
+<td style="text-align: right;"><strong>0.53%</strong></td>
+<td style="text-align: right;"><strong>23.3%</strong>（7/30）</td>
+<td style="text-align: right;">0.0222</td>
+</tr>
+<tr>
+<td>模型 Bottom-50</td>
+<td style="text-align: right;">0 / 50</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0.0012</td>
+</tr>
+<tr>
+<td>随机 50</td>
+<td style="text-align: right;"><strong>0 / 50</strong></td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0.0053</td>
+</tr>
+</tbody>
+</table>
+<p>这组里模型粗筛<strong>有正向作用</strong>：虽然绝对分数同样低（0.011–0.028），但模型
+Top-50 的平均分是随机组的 4 倍（0.0222 vs
+0.0053），把能找到的能赢摆位从随机组“0 个能赢”变成了 Top-50 里“有 23.3%
+胜率解（7/30）”的解，Bottom-50 则全军覆没。只是对阿狸这套阵容来说，2000
+个随机/半结构化候选里绝大多数都赢不了金克丝。</p>
+<h4 id="附四套热门阵容交叉对战矩阵每格-30-场0-平局">附：四套热门阵容交叉对战矩阵（每格
+30 场，0 平局）</h4>
+<table>
+<thead>
+<tr>
+<th>行（home）\ 列（away）</th>
+<th>编舞师 阿狸</th>
+<th>爵士乐 金克丝</th>
+<th>古典乐 烬</th>
+<th>花式射手 薇恩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编舞师 阿狸</td>
+<td>—</td>
+<td>0/30</td>
+<td>0/30</td>
+<td><strong>30/0</strong></td>
+</tr>
+<tr>
+<td>爵士乐 金克丝</td>
+<td><strong>30/0</strong></td>
+<td>—</td>
+<td><strong>30/0</strong></td>
+<td><strong>30/0</strong></td>
+</tr>
+<tr>
+<td>古典乐 烬</td>
+<td><strong>30/0</strong></td>
+<td>0/30</td>
+<td>—</td>
+<td><strong>30/0</strong></td>
+</tr>
+<tr>
+<td>花式射手 薇恩</td>
+<td>0/30</td>
+<td>0/30</td>
+<td>0/30</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>正打反打结果完全一致（金克丝 &gt; 烬 &gt; 阿狸 &gt; 薇恩），说明
+<strong>8–9 人完整阵容下 <code>EngineFight</code>
+没有镜像/主场偏差，模拟器结果稳定可复现</strong>。这也解释了上面两组基线为什么都是
+0%：我们直接让弱势阵容按公式站位的“默认摆法”去打克制它的 S
+级热门大成，本来就是碾压局，而站位搜索的价值恰恰是在这种局里找出那
+&lt;1% 的解。</p>
+<h4 id="实践结论对做摆位搜索的直接启示">实践结论（对做“摆位搜索”的直接启示）</h4>
+<ol type="1">
+<li><strong>模型粗筛不能当唯一入口</strong>：当模型认定阵容劣势过大时，所有候选分挤在地板上，Top-50
+与随机抽 50 没差别（第 1
+组），真正的最优解反而在随机组里。要用模型粗筛，至少要看“模型分数的方差/跨度”，分数挤成一团时直接跳过模型筛选。</li>
+<li><strong>模拟器本身就能搜到超强站位，甚至不需要模型粗筛</strong>：第
+1 组随机抽 50 个就有 5 个非零解（最高复核 75%），第 2 组模型 Top-50 也就
+2
+个非零解。更划算的做法是<strong>直接用模拟器做多代进化/爬山搜索</strong>（把已验证的非零解的主
+C 位置做邻域扰动迭代），或者<strong>模型 +
+随机分层抽样混合送精算</strong>（例如 Top-50 里拿 30 个，再随机补 20
+个，不把所有名额押给模型）。</li>
+<li><strong>模拟器速度是瓶颈，且多线程扩展一般</strong>：8 线程实测约
+20–22 场/秒（单核约 8 场/秒，扩展约 2.5
+倍，推测有内部锁或内存分配竞争；如要继续压榨需要改引擎或排查
+profile）。精算一组（30 seeds）约 1.4 秒墙钟（8
+线程），因此搜索预算建议控制在每回合 100–300 次模拟调用（约 3–10
+分钟离线），或者用更少 seeds（如 10 seeds）粗评 + 对头部候选加跑 100–300
+seeds 复核的两段式评估。</li>
+<li><strong>开局那 45
+秒平局的教训</strong>：纯靠手拼“看起来很强”的阵容可能触发双方互相奶满打满
+45 秒平局；用真实热门阵容+常规摆位后未再出现（热门互打矩阵 720 场 0
+平局）。选评估对手和判胜指标时要用 <code>win + 0.5*draw</code>
+或检查平局率。</li>
+</ol>
+<hr />
+<h3 id="c8-纯模拟器爬山搜索实测无预测模型参与2026-12-31-追加">C.8
+纯模拟器爬山搜索实测（无预测模型参与，2026-12-31 追加）</h3>
+<p>上一节证明模型粗筛在“阵容劣势大”时会失效，这一节彻底去掉预测模型，直接用模拟器反馈做<strong>爬山/进化搜索</strong>，并与<strong>等预算随机搜索</strong>做受控对照。</p>
+<h4 id="设置">设置</h4>
+<ul>
+<li>对局与 C.7 第 1 组完全一致：我方「舞者 亚索」（8 人口，常规公式摆位
+0/30 输给对手）对热门「古典乐 烬」（常规摆位 0/30）。</li>
+<li><strong>两组共享完全相同的提议分布</strong>（初始 40 个都是“常规基线
++ 39 个半结构化先验随机”，后续补充候选也用同一套先验分布）：
+<ul>
+<li><strong>爬山组（HC）</strong>：维护精英档案库，每代取头部精英（按
+<code>胜率+平局折算 + 0.04×存活单位差</code> 排序，平局折算作 tiebreak
+保证 0 胜率平原有坡可爬）做变异（移 1 子 / 换 2 子 / 移 2 子 / 大跳跃 /
+主 C 专项换位）和交叉，少量保留新随机候选探索。</li>
+<li><strong>随机对照组（RND）</strong>：每代纯粹从同一先验分布抽新摆位，不看历史反馈。</li>
+</ul></li>
+<li><strong>预算</strong>：初始 40 个 + 28 代 × 每代约 20 个 = 实际评估
+<strong>HC 574 个候选</strong>（约 6888 场战斗，12
+seed/个）、<strong>RND 600 个候选</strong>（7200
+场战斗）。两组同时并发跑（各 4 线程），耗时分别为 <strong>1033 秒（17.2
+分钟）与 961 秒（16 分钟）</strong>。</li>
+<li><strong>独立验收</strong>：搜索只用种子集 A（<code>1,000,003</code>
+起），验收换用<strong>从未见过的种子集
+B</strong>（<code>999,999,937</code> 起），各跑 <strong>200 个
+seed</strong>，另加测基线在新种子上的胜率。</li>
+</ul>
+<h4 id="收敛对比头部-16-个摆位的平均胜率--累计非零胜率候选数">收敛对比（头部
+16 个摆位的平均胜率 / 累计非零胜率候选数）</h4>
+<table>
+<thead>
+<tr>
+<th>代数</th>
+<th style="text-align: right;">HC 已评候选</th>
+<th style="text-align: right;">HC 头部 16 平均胜率</th>
+<th style="text-align: right;">HC 非零解个数</th>
+<th style="text-align: right;">RND 已评候选</th>
+<th style="text-align: right;">RND 头部 16 平均胜率</th>
+<th style="text-align: right;">RND 非零解个数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>第 3 代</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">22.9%</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">16.1%</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>第 5 代</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">45.3%</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">16.1%</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>第 8 代</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;"><strong>96.9%</strong></td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">22.9%</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td><strong>第 10 代</strong></td>
+<td style="text-align: right;"><strong>232</strong></td>
+<td style="text-align: right;"><strong>100.0%</strong></td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">30.2%</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>第 15 代</td>
+<td style="text-align: right;">327</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">340</td>
+<td style="text-align: right;">53.6%</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>第 20 代</td>
+<td style="text-align: right;">421</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: right;">440</td>
+<td style="text-align: right;">58.9%</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td>第 28 代（结束）</td>
+<td style="text-align: right;">574</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;"><strong>160</strong></td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;"><strong>68.8%</strong></td>
+<td style="text-align: right;"><strong>24</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>爬山只用约 232 个候选（约 1/4 预算，第 10 代）就把头部 16
+个摆位的平均胜率推到 100%</strong>；随机对照到第 28 代用完预算也只爬到
+68.8%。</li>
+<li>结束时爬山的“非零胜率候选”有 <strong>160 个</strong>，随机组只有
+<strong>24 个</strong>（6.7 倍）。</li>
+</ul>
+<h4 id="独立验收全新-200-个种子搜过的种子全部不用">独立验收（全新 200
+个种子，搜过的种子全部不用）</h4>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>5 个最优摆位各自在全新 200 种子上的胜率</th>
+<th style="text-align: right;">平均胜率</th>
+<th style="text-align: right;">平均净存活优势（margin）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基线（常规摆位）</td>
+<td>0/200</td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>爬山 Top-5</strong></td>
+<td>95.5%, <strong>100%, 100%, 100%, 100%</strong></td>
+<td style="text-align: right;"><strong>99.1%</strong></td>
+<td style="text-align: right;"><strong>0.66</strong>（每局平均多活约 6.6
+人当量）</td>
+</tr>
+<tr>
+<td>随机 Top-5</td>
+<td>100%, 99.5%, 99.5%, 95.5%, 83.0%</td>
+<td style="text-align: right;"><strong>95.5%</strong></td>
+<td style="text-align: right;"><strong>0.32</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>零过拟合</strong>：爬山找到的不是“凑种子赢一次”的假象，换新种子后依然几乎把把赢，且
+5 个最优摆位彼此非常相似（趋同到同一个家族：亚索放前排右侧
+<code>col 6</code> 或第二排右侧、永恩放左侧 <code>col 0</code>
+前后排、奎桑提沉底到中后段 <code>row 2</code>
+接战），这是极强的信号——<strong>这个阵容打烬确实存在一个稳定强力的站位模式</strong>。</li>
+<li><strong>预测模型对这些答案完全视而不见</strong>：爬山 Top-5
+的模型胜率分数分别是 <strong>0.0031–0.0036（0.3%）</strong>，随机 Top-5
+是 <strong>0.0016–0.0029</strong>。模型觉得它们只有 0.3%
+胜率，模拟器实测是
+<strong>100%</strong>。这再次印证：在这类“站位决定一切”的局部精细搜索里，直接信模拟器远比信这个未针对站位排序校准的模型可靠。</li>
+<li><strong>代价</strong>：找到这一族解花了约 230–580 个候选 × 12 场 ≈
+2800–7000 次战斗，离线 4 线程约 4–17 分钟。如果换成离线把“某阵容 vs
+常见热门阵容”的站位库提前算好（或把模拟器并行化再提速一个数量级），实战中就能直接查表。</li>
+</ul>
+<hr />
+<h2 id="附录-a资料索引">附录 A：资料索引</h2>
+<p><strong>视频（B 站，标题后为 BV 号，播放量为 12-31 03:00
+前后）</strong></p>
+<ul>
+<li>余弦mine《AI 居然打上了金铲铲国一！》BV13t2BzhECk（12-30 07:13，2.9
+万）</li>
+<li>牛A的酱油哥《【金铲铲 S19】只玩永恩亚索打上国服第一？金铲铲 ai
+时代来了！》BV18F2kzKEPt（12-30 14:10，8.2 万）</li>
+<li>沈小夏-海克斯评价《AI
+上国一、亚索波波进后排！瞎出装备也能把把上分？》BV19Q2rzrEmN（12-30
+14:37，16.5 万）</li>
+<li>金铲铲700《【AI 登顶国一】只用一套！神级站位，把把切
+C…》BV1hf2CzyEbi（12-30 18:10，3.8 万）</li>
+<li>棋王小戴《金铲铲被 ai
+统治？是李逵还是李鬼？说不定是外挂来了！》BV16z2CztEmQ（12-30 19:00，1.3
+万）</li>
+<li>棋王小戴《金铲铲 ai 外挂被制裁，别被 ai
+两个字唬住！》BV1vQ2CzJE8V（12-30 19:30，含封号邮件画面）</li>
+<li>超大杯苦瓜汁《【金铲铲之战】AI
+硬玩永恩亚索上国一，卡牌单顶满血鸡已成艺术》BV1952CzyEnc（12-30
+20:04）</li>
+<li>手残的年级第一《震惊瘫坐！AI
+登顶金铲铲？超越人类的站位理解！》BV1Sn2Cz6EXU（12-30 20:57）</li>
+<li>云顶好导师《国一理解：法师单顶！！（已邀请柯洁共创）》BV1iQ2CzJEhp（12-30
+19:32，3.5 万，玩梗）</li>
+<li>2-<em>-22-</em>-2《我用 AI 分析金铲铲 QQ 区第一的站位，能用 AI 打败
+AI 吗？》BV1QW21zjEu5（12-31 00:19）</li>
+<li>牛A的酱油哥《【补档】S19
+金铲铲新赛季又来把把三星四五费的神仙》BV1daCAzFEEu（12-05，前情：改数据外挂）</li>
+</ul>
+<p><strong>X / 媒体 / 论坛</strong></p>
+<ul>
+<li>Neilo_24（TFT
+端游）：https://x.com/Neilo_24/status/2138169536344129657</li>
+<li>Franky7（金铲铲，59
+秒录屏）：https://x.com/Franky7/status/2138174584113549312</li>
+<li>小邓同学（二次传播）：https://x.com/heydengai/status/2138263204363202594</li>
+<li>xemgame（越南，12-30）：https://www.xemgame.com/dtcl-mobile-co-game-thu-dung-ai-leo-thang-len-top-1-rank-tq-chi-spam-yone-yasuo-post579207.html</li>
+<li>PTT《[戰棋]
+這已經算外掛了吧?》：https://ptt.lol/LoL/M.1798622362.A.BD4</li>
+<li>NGA
+讨论（搜索可见，站内直连不稳定）：tid=48200622、48198856、48199939、48062755</li>
+<li>V2EX：https://www.v2ex.com/t/1268900</li>
+<li>影之诗 AI
+事件：https://m.163.com/dy/article/LDHSM84T0526D8LR.html</li>
+</ul>
+<p><strong>开源项目 / 工具</strong></p>
+<ul>
+<li>hongjunqiu/jkchess-decision-model-showcase（Decision Model + 离线
+C++ 执行引擎的案例展示）</li>
+<li>Wake-7/jcc（金铲铲 S19 规则/经济/D 牌精确 DP/阵容与海克斯决策）</li>
+<li>bode135/jcc_agent（纯图色视觉 → Markdown 状态 →
+Agent；YOLO+血条+OCR）</li>
+<li>JonePoon/jcc-local-assistant（基于 lipanlp/jcc-brain；Windows
+电脑版视觉 + 策略推演 + 180° 镜像对位站位 + ADB 后端）</li>
+<li>galapagospinch/TFT_GOAT（PPO 自博弈 + tick 引擎 + 神经战斗代理，对齐
+Riot GDC 思路）</li>
+<li>jfd02/TFT-OCR-BOT、Xuan-1998/intelligent-tft、WJZ-P/TFT-Hextech-Helper（OCR
+规则机器人）</li>
+<li>Luffy180910/tft-sim（Rust 30Hz
+确定性战斗引擎）、MetaphysicCoding/tft-simulator（Go，Set16）、freshman1997/simulate_fight</li>
+<li>弈位（S19 站位教学/模拟）：https://yiwei-tft.deed.page/</li>
+<li>luiisfindme-art/TFT-RUST-SIM-19.2（Rust：Kismet 解释器 +
+游戏脚本战斗引擎 + 对局环境，见附录 C）</li>
+<li>luiisfindme-art/TFT-FIGHT-MODEL-19.2（1456 万参数战斗结果预测
+Transformer，见附录 C）</li>
+</ul>
+<p><strong>演讲/论文/规则</strong></p>
+<ul>
+<li>Riot, GDC 2024, Ran Cao, “Machine Learning Summit: Simulating
+Teamfight Tactics Using Deep Learning for Fast Reinforcement Learning AI
+Training”：https://www.gdcvault.com/play/1028851/</li>
+<li>Riot 反作弊 dev blog（TFT
+第三方工具规则，2020-05-08）：https://www.leagueoflegends.com/en-us/news/dev/dev-anti-cheat-in-lol-more/</li>
+<li>David Liu, Princeton senior thesis 2022, “Computer Knows Best: A
+Computational Approach to Positioning in Teamfight
+Tactics”（限制访问，仅摘要）</li>
+<li>Wenyue Zhang, LUT bachelor thesis, “Design and implementation of an
+Intelligent Agent for Auto Battler Games Using Reinforcement
+Learning”（MuZero）</li>
+<li>Chen &amp; Li, ICMML 2025, “Reinforcement Probability Modeling and
+Machine Learning-Based Estimation in Teamfight Tactics”</li>
+</ul>
+<h2 id="附录-b本地材料项目-volumescodejcc-ai-目录">附录
+B：本地材料（项目 <code>/Volumes/Code/jcc-ai</code> 目录）</h2>
+<ul>
+<li><code>video/</code>：下载的关键视频（B 站 854×426 与 X
+两条原片）；<code>audio/</code>：抽出的音频。</li>
+<li><code>frames/</code>：抽帧拼图（含时间戳）；关键截图
+<code>BV1vQ2CzJE8V/full_12.png</code>（封号邮件）、<code>BV16z2CztEmQ_full_30.png</code>（账号资料）、<code>BV16z2CztEmQ_full_50.png</code>（1878/1919
+与隐藏战绩）、<code>BV18F2kzKEPt_full_33.png</code>（12-28
+连续对局记录）。</li>
+<li><code>transcripts/</code>：本地 Qwen3-ASR 对解说视频的 30
+秒分段转写（游戏原声的部分是乱码，解说类可用）。</li>
+<li><code>third_party/</code>：开源项目 README 与 Wake-7/jcc
+克隆；<code>jkchess-decision-model-showcase/</code>：另一个案例的完整展示页与对局视频。</li>
+<li><code>third_party/TFT-RUST-SIM-19.2/</code> 与
+<code>third_party/TFT-FIGHT-MODEL-19.2/</code>：本次追加的两个仓库克隆（含
+release 构建产物）；新增的示例
+<code>crates/tft-engine/examples/fight_demo.rs</code>、<code>fight_case.rs</code>、<code>match_one.rs</code>
+是本次验证用的最小调用代码；<code>research/test_tmp.json</code>
+等为临时测试 case；<code>envs/torch211_env/</code> 是给预测模型用的
+libtorch 2.11 虚拟环境（约 532MB，可删）。</li>
+</ul>
+</body>
+</html>

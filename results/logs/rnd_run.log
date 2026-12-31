@@ -1,0 +1,30 @@
+[RND rnd] gen 0: best_wd=0.250 nonzero=1
+[RND rnd] gen  1 (60 cands): best_wd=0.667 mean_top16_wd=0.062 nonzero=3
+[RND rnd] gen  2 (80 cands): best_wd=1.000 mean_top16_wd=0.125 nonzero=4
+[RND rnd] gen  3 (100 cands): best_wd=1.000 mean_top16_wd=0.161 nonzero=5
+[RND rnd] gen  4 (120 cands): best_wd=1.000 mean_top16_wd=0.161 nonzero=5
+[RND rnd] gen  5 (140 cands): best_wd=1.000 mean_top16_wd=0.161 nonzero=5
+[RND rnd] gen  6 (160 cands): best_wd=1.000 mean_top16_wd=0.161 nonzero=5
+[RND rnd] gen  7 (180 cands): best_wd=1.000 mean_top16_wd=0.203 nonzero=6
+[RND rnd] gen  8 (200 cands): best_wd=1.000 mean_top16_wd=0.229 nonzero=7
+[RND rnd] gen  9 (220 cands): best_wd=1.000 mean_top16_wd=0.229 nonzero=7
+[RND rnd] gen 10 (240 cands): best_wd=1.000 mean_top16_wd=0.302 nonzero=9
+[RND rnd] gen 11 (260 cands): best_wd=1.000 mean_top16_wd=0.318 nonzero=11
+[RND rnd] gen 12 (280 cands): best_wd=1.000 mean_top16_wd=0.359 nonzero=12
+[RND rnd] gen 13 (300 cands): best_wd=1.000 mean_top16_wd=0.484 nonzero=16
+[RND rnd] gen 14 (320 cands): best_wd=1.000 mean_top16_wd=0.536 nonzero=17
+[RND rnd] gen 15 (340 cands): best_wd=1.000 mean_top16_wd=0.536 nonzero=17
+[RND rnd] gen 16 (360 cands): best_wd=1.000 mean_top16_wd=0.536 nonzero=17
+[RND rnd] gen 17 (380 cands): best_wd=1.000 mean_top16_wd=0.536 nonzero=17
+[RND rnd] gen 18 (400 cands): best_wd=1.000 mean_top16_wd=0.562 nonzero=18
+[RND rnd] gen 19 (420 cands): best_wd=1.000 mean_top16_wd=0.589 nonzero=19
+[RND rnd] gen 20 (440 cands): best_wd=1.000 mean_top16_wd=0.589 nonzero=19
+[RND rnd] gen 21 (460 cands): best_wd=1.000 mean_top16_wd=0.589 nonzero=19
+[RND rnd] gen 22 (480 cands): best_wd=1.000 mean_top16_wd=0.609 nonzero=20
+[RND rnd] gen 23 (500 cands): best_wd=1.000 mean_top16_wd=0.635 nonzero=21
+[RND rnd] gen 24 (520 cands): best_wd=1.000 mean_top16_wd=0.646 nonzero=22
+[RND rnd] gen 25 (540 cands): best_wd=1.000 mean_top16_wd=0.646 nonzero=22
+[RND rnd] gen 26 (560 cands): best_wd=1.000 mean_top16_wd=0.688 nonzero=23
+[RND rnd] gen 27 (580 cands): best_wd=1.000 mean_top16_wd=0.688 nonzero=23
+[RND rnd] gen 28 (600 cands): best_wd=1.000 mean_top16_wd=0.688 nonzero=24
+[RND rnd] finished in 961s

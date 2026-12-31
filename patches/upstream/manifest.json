@@ -1,0 +1,82 @@
+{
+  "tft-rust-sim-19.2": {
+    "path": "third_party/TFT-RUST-SIM-19.2",
+    "url": "https://github.com/luiisfindme-art/TFT-RUST-SIM-19.2.git",
+    "commit": "8c8c235d99066e78bea146b00432c311a9c6922b",
+    "branch": "main",
+    "has_patch": true,
+    "added_files": [
+      "crates/tft-engine/examples/early_stop_test.rs",
+      "crates/tft-engine/examples/eval_cands.rs",
+      "crates/tft-engine/examples/expert_gen.rs",
+      "crates/tft-engine/examples/fast_sim.rs",
+      "crates/tft-engine/examples/fight_batch.rs",
+      "crates/tft-engine/examples/fight_case.rs",
+      "crates/tft-engine/examples/fight_demo.rs",
+      "crates/tft-engine/examples/latency_breakdown.rs",
+      "crates/tft-engine/examples/match_fight_standalone.rs",
+      "crates/tft-engine/examples/match_one.rs",
+      "crates/tft-engine/examples/mem_bench.rs",
+      "crates/tft-engine/examples/mt_bench.rs",
+      "crates/tft-engine/examples/notes_diag.rs",
+      "crates/tft-engine/examples/setup_cost.rs",
+      "crates/tft-engine/examples/solver_bench.rs"
+    ]
+  },
+  "tft-fight-model-19.2": {
+    "path": "third_party/TFT-FIGHT-MODEL-19.2",
+    "url": "https://github.com/luiisfindme-art/TFT-FIGHT-MODEL-19.2.git",
+    "commit": "afc05092506152ff613210219136c4d5bbca91e7",
+    "branch": "main",
+    "has_patch": false,
+    "added_files": [
+      "src/bin/bench_device.rs",
+      "src/bin/bench_model.rs",
+      "src/bin/export_batch.rs",
+      "src/bin/export_feats.rs",
+      "src/bin/export_tensors.rs"
+    ]
+  },
+  "jcc-meta-data": {
+    "path": "third_party/jcc-meta-data",
+    "url": "https://github.com/Wake-7/jcc.git",
+    "commit": "ce3cdef18fd34536a48162d6eb098cd985f3e7d3",
+    "branch": "claude/fervent-tesla-zeub3y",
+    "has_patch": false,
+    "added_files": []
+  },
+  "jkchess-decision-model-showcase": {
+    "path": "third_party/jkchess-decision-model-showcase",
+    "url": "https://github.com/hongjunqiu/jkchess-decision-model-showcase.git",
+    "commit": "9f57971583d7903034269921789be97b14421444",
+    "branch": "main",
+    "has_patch": false,
+    "added_files": []
+  },
+  "fast-battle-sim": {
+    "path": "fast_battle/TFT-RUST-SIM",
+    "url": "https://github.com/luiisfindme-art/TFT-RUST-SIM-19.2.git",
+    "commit": "8c8c235d99066e78bea146b00432c311a9c6922b",
+    "branch": "main",
+    "has_patch": true,
+    "added_files": [
+      "crates/tft-engine/examples/early_stop_test.rs",
+      "crates/tft-engine/examples/eval_cands.rs",
+      "crates/tft-engine/examples/expert_gen.rs",
+      "crates/tft-engine/examples/fast_sim.rs",
+      "crates/tft-engine/examples/fb_bench.rs",
+      "crates/tft-engine/examples/fight_batch.rs",
+      "crates/tft-engine/examples/fight_case.rs",
+      "crates/tft-engine/examples/fight_demo.rs",
+      "crates/tft-engine/examples/hillclimb_server.rs",
+      "crates/tft-engine/examples/latency_breakdown.rs",
+      "crates/tft-engine/examples/match_fight_standalone.rs",
+      "crates/tft-engine/examples/match_one.rs",
+      "crates/tft-engine/examples/mem_bench.rs",
+      "crates/tft-engine/examples/mt_bench.rs",
+      "crates/tft-engine/examples/notes_diag.rs",
+      "crates/tft-engine/examples/setup_cost.rs",
+      "crates/tft-engine/examples/solver_bench.rs"
+    ]
+  }
+}

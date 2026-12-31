@@ -1,0 +1,47 @@
+# --- Python / build artifacts ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+venv/
+.venv/
+envs/
+
+# --- Rust / native build outputs ---
+target/
+target-*/
+*.o
+*.a
+*.so
+*.dylib
+
+# --- Model weights & binary feature tensors (>10MB artifacts, not source) ---
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.f32
+*.i64
+*.bin
+
+# --- Large raw media evidence (videos/audio/frames stay local; transcripts & metadata tracked) ---
+evidence/video/
+evidence/audio/*.mp3
+evidence/frames/
+
+# --- Standalone reverse-engineering / unpacking workspace (in-progress, >700MB) ---
+re_tft_gwen/
+
+# --- Temporary batch scratch & runtime stderr dumps ---
+results/batches/
+err_*.txt
+
+# --- Third-party checkouts keep their own .git (restore via patches/restore_upstreams.py) ---
+third_party/TFT-RUST-SIM-19.2/
+third_party/TFT-FIGHT-MODEL-19.2/
+third_party/jcc-meta-data/
+third_party/jkchess-decision-model-showcase/
+fast_battle/TFT-RUST-SIM/
+
+# --- OS files ---
+.DS_Store

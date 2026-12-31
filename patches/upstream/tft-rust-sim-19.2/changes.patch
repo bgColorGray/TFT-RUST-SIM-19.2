@@ -1,0 +1,326 @@
+diff --git a/crates/tft-engine/src/chrono.rs b/crates/tft-engine/src/chrono.rs
+index 7fd115f..1dddfba 100644
+--- a/crates/tft-engine/src/chrono.rs
++++ b/crates/tft-engine/src/chrono.rs
+@@ -224,7 +224,7 @@ impl Declared {
+ /// A module's rank: its place in the default image's object order, backwards; none: last.
+ fn table_rank(o: &ObjRef) -> usize {
+     static R: std::sync::OnceLock<HashMap<Name, usize>> = std::sync::OnceLock::new();
+-    let r = R.get_or_init(|| crate::image::ImageData::shared_default().raw_order.iter().enumerate().map(|(i, p)| (*p, i)).collect());
++    let r = R.get_or_init(|| crate::image::ImageData::shared_default().raw_order.iter().enumerate().map(|(i, p)| (Name::new_global(p.as_str()), i)).collect());
+     o.path.and_then(|p| r.get(&p).copied()).map_or(usize::MAX, |i| usize::MAX - 1 - i)
+ }
+ 
+diff --git a/crates/tft-engine/src/engine_match.rs b/crates/tft-engine/src/engine_match.rs
+index 8b8b48c..99a2239 100644
+--- a/crates/tft-engine/src/engine_match.rs
++++ b/crates/tft-engine/src/engine_match.rs
+@@ -281,9 +281,32 @@ pub struct EngineFight {
+     twin_begun: Vec<(usize, Vec<crate::carry::Pair>, crate::carry::Told)>,
+     /// a twin's: keep its actors and what they are two frames after its begin
+     pub keep_begin: bool,
++    /// optional early cut-off (seconds of combat time); when set and reached, partial stats are recorded
++    pub max_seconds: Option<f64>,
++    pub partial: Option<(f64, f64, i64, i64)>,
++    pub early_rule: Option<EarlyStopRule>,
++    pub early_trace: bool,
++    /// (t, hp0_frac, hp1_frac, a0, a1, dealt0, dealt1) every 0.5s of game time
++    pub trace: Vec<(f64, f64, f64, i32, i32, f64, f64)>,
++    /// (setup_ms, loop_ms, end_ms)
++    pub phase_ms: (f64, f64, f64),
++    pub init_hp: (f64, f64),
++    pub final_state: (f64, f64, i32, i32),
++    pub early_stopped: bool,
+     pub begun: Option<(Vec<crate::carry::Pair>, crate::carry::Told)>,
+ }
+ 
++#[derive(Clone, Copy, Debug)]
++pub struct EarlyStopRule {
++    pub min_sec: f64,          // only apply loss/win dominance stops after this combat time
++    pub loss_alive_diff: i32,  // enemy_alive - my_alive >= this -> forced loss (if > 0)
++    pub loss_my_hp_frac: f64,  // and my remaining hp fraction <= this (if > 0)
++    pub loss_enemy_hp_frac: f64, // and enemy remaining hp fraction >= this (if > 0)
++    pub win_alive_diff: i32,   // my_alive - enemy_alive >= this -> forced win (if > 0)
++    pub win_my_hp_frac: f64,   // and my remaining hp fraction >= this (if > 0)
++    pub hard_cutoff_sec: f64,  // after this combat time, decide by (my_hp_frac - enemy_hp_frac) + 0.15*(a0-a1) sign (>0 win, <0 loss, 0 draw); if <=0 disabled
++}
++
+ impl EngineFight {
+     /// A world for a fight outside the match's one world: its arenas stand where the match's do, and every player has a
+     /// controller there.
+@@ -295,7 +318,7 @@ impl EngineFight {
+     }
+ 
+     pub fn new(image: Rc<Image>) -> EngineFight {
+-        EngineFight { image, step: STEP, stats: FightStats::default(), keep_log: false, logs: Vec::new(), keep_fights: false, fights_log: Vec::new(), nothing_back: false, last_pve: None, last_report: None, last_traits: Vec::new(), last_round: Vec::new(), overrides: Default::default(), ages: None, first_update_in_start_frame: true, twins: 0, twin_notes: Vec::new(), twin_seconds: (0, 0.0), twin_winners: Default::default(), twin_begun: Vec::new(), keep_begin: false, begun: None }
++        EngineFight { image, step: STEP, stats: FightStats::default(), keep_log: false, logs: Vec::new(), keep_fights: false, fights_log: Vec::new(), nothing_back: false, last_pve: None, last_report: None, last_traits: Vec::new(), last_round: Vec::new(), overrides: Default::default(), ages: None, first_update_in_start_frame: true, twins: 0, twin_notes: Vec::new(), twin_seconds: (0, 0.0), twin_winners: Default::default(), twin_begun: Vec::new(), keep_begin: false, begun: None, max_seconds: None, partial: None, early_rule: None, early_trace: false, trace: Vec::new(), phase_ms: (0.0, 0.0, 0.0), init_hp: (1.0, 1.0), final_state: (1.0, 1.0, 0, 0), early_stopped: false }
+     }
+ 
+     pub fn fight(&mut self, m: &mut Match, home: usize, away: Option<usize>, rnd: &Round) -> FightResult {
+@@ -628,8 +651,10 @@ impl EngineFight {
+                     }
+                 }
+             }
+-            // the fight report (FightReport): each unit's health at the start and the frame it died
++            let t_setup_end = std::time::Instant::now();
+             let h0: Vec<f64> = units.iter().map(health).collect();
++            let h0_sum: Vec<f64> = [0i64, 1].iter().map(|&side| units.iter().enumerate().filter(|(_, u)| u.ext_ref().unwrap().actor().unwrap().team.get() == side).map(|(i, _)| h0[i]).sum()).collect();
++            self.init_hp = (h0_sum[0], h0_sum[1]);
+             let mut died: Vec<Option<f64>> = vec![None; units.len()];
+             // the first combat update in the start frame (first_update_in_start_frame)
+             if self.first_update_in_start_frame {
+@@ -637,7 +662,70 @@ impl EngineFight {
+             }
+             let limit = ((w.phase_length + w.overtime_length) / self.step) as i64 + 2;
+             let mut frames = 0;
++            self.partial = None;
++            self.trace.clear();
++            self.early_stopped = false;
++            let mut early_winner: Option<Option<i64>> = None;
++            let mut last_trace_half = -1i64;
+             while board.state.get() == 1 && frames < limit {
++                let elapsed = w.now.get() - board.start.get();
++                if self.max_seconds.is_some_and(|ms| elapsed >= ms - 1e-9) || self.early_rule.map_or(false, |r| r.hard_cutoff_sec > 0.0 && elapsed >= r.hard_cutoff_sec - 1e-9) {
++                    let hp = |t: i64| { let mut s = 0.0; for u in units.iter() { let tm = u.ext_ref().and_then(|e| e.actor().map(|a| a.team.get())); if tm == Some(t) { s += asc_of(u).unwrap().value(n!("Health")).max(0.0); } } s };
++                    let alive = |t: i64| { let mut n_alive = 0i64; for u in units.iter() { let mut ok = false; if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() { ok = a.team.get() == t && !a.dead(); } } if ok { n_alive += 1; } } n_alive };
++                    let (hp0, hp1, al0, al1) = (hp(0), hp(1), alive(0), alive(1));
++                    self.partial = Some((hp0, hp1, al0, al1));
++                    if self.max_seconds.is_none() {
++                        if let Some(r) = self.early_rule {
++                            let f0 = hp0 / h0_sum[0].max(1.0); let f1 = hp1 / h0_sum[1].max(1.0);
++                            let adv = (f0 - f1) + 0.12 * (al0 - al1) as f64;
++                            early_winner = Some(if adv > 0.03 { Some(0) } else if adv < -0.03 { Some(1) } else { None });
++                            self.early_stopped = true;
++                        }
++                    }
++                    break;
++                }
++                if let Some(r) = self.early_rule {
++                    if elapsed >= r.min_sec {
++                        let mut hp_cur = [0.0f64; 2]; let mut al = [0i32; 2];
++                        for u in units.iter() {
++                            if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() {
++                                let tm = a.team.get().clamp(0, 1) as usize;
++                                if !a.dead() { al[tm] += 1; hp_cur[tm] += asc_of(u).unwrap().value(n!("Health")).max(0.0); }
++                            } }
++                        }
++                        let f0 = hp_cur[0] / h0_sum[0].max(1.0);
++                        let f1 = hp_cur[1] / h0_sum[1].max(1.0);
++                        if r.loss_alive_diff > 0 && al[1] - al[0] >= r.loss_alive_diff
++                            && (r.loss_my_hp_frac <= 0.0 || f0 <= r.loss_my_hp_frac)
++                            && (r.loss_enemy_hp_frac <= 0.0 || f1 >= r.loss_enemy_hp_frac) {
++                            early_winner = Some(Some(1)); self.early_stopped = true;
++                            self.partial = Some((hp_cur[0], hp_cur[1], al[0] as i64, al[1] as i64));
++                            break;
++                        }
++                        if r.win_alive_diff > 0 && al[0] - al[1] >= r.win_alive_diff && f0 >= r.win_my_hp_frac {
++                            early_winner = Some(Some(0)); self.early_stopped = true;
++                            self.partial = Some((hp_cur[0], hp_cur[1], al[0] as i64, al[1] as i64));
++                            break;
++                        }
++                    }
++                }
++                if self.early_trace {
++                    let half = (elapsed * 2.0) as i64;
++                    if half != last_trace_half {
++                        last_trace_half = half;
++                        let mut hp_cur = [0.0f64; 2]; let mut al = [0i32; 2];
++                        for u in units.iter() {
++                            if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() {
++                                let tm = a.team.get().clamp(0, 1) as usize;
++                                if !a.dead() { al[tm] += 1; hp_cur[tm] += asc_of(u).unwrap().value(n!("Health")).max(0.0); }
++                            } }
++                        }
++                        let st = |tm: i64, k: &str| units.iter().filter(|u| u.ext_ref().map_or(false, |e| e.actor().map_or(false, |a| a.team.get() == tm))).map(|u| asc_of(u).map_or(0.0, |s| s.value_or(Name::new(k), 0.0))).sum::<f64>();
++                        let d0 = st(0, "PhysicalDamageDealtThisCombat") + st(0, "MagicDamageDealtThisCombat") + st(0, "TrueDamageDealtThisCombat");
++                        let d1 = st(1, "PhysicalDamageDealtThisCombat") + st(1, "MagicDamageDealtThisCombat") + st(1, "TrueDamageDealtThisCombat");
++                        self.trace.push((elapsed, hp_cur[0] / h0_sum[0].max(1.0), hp_cur[1] / h0_sum[1].max(1.0), al[0], al[1], d0, d1));
++                    }
++                }
+                 w.tick(self.step);
+                 frames += 1;
+                 if self.keep_begin && frames == 2 {
+@@ -655,6 +743,17 @@ impl EngineFight {
+                     died[i] = if dead { died[i].or(Some(w.now.get() - board.start.get())) } else { None };
+                 }
+             }
++            let t_loop_end = std::time::Instant::now();
++            {
++                let mut hpf = [0.0f64; 2]; let mut alf = [0i32; 2];
++                for u in units.iter() {
++                    if let Some(ext) = u.ext_ref() { if let Some(a) = ext.actor() {
++                        let tm = a.team.get().clamp(0, 1) as usize;
++                        if !a.dead() { alf[tm] += 1; hpf[tm] += asc_of(u).unwrap().value(n!("Health")).max(0.0); }
++                    } }
++                }
++                self.final_state = (hpf[0] / h0_sum[0].max(1.0), hpf[1] / h0_sum[1].max(1.0), alf[0], alf[1]);
++            }
+             report = report_of(&units, &h0, &died, w.now.get() - board.start.get());
+             if board.state.get() == 1 {
+                 board.force_resolve(&w);
+@@ -664,7 +763,8 @@ impl EngineFight {
+             }
+             // the combat phase's exit: EndAllCombats' teardown (Board::tear_down)
+             board.tear_down(&w);
+-            winner = board.winner.get();
++            winner = early_winner.unwrap_or(board.winner.get());
++            self.phase_ms = (t_setup_end.duration_since(t0).as_secs_f64()*1000.0, t_loop_end.duration_since(t_setup_end).as_secs_f64()*1000.0, std::time::Instant::now().duration_since(t_loop_end).as_secs_f64()*1000.0);
+             // ... and what the fight gathered, back to them (traits.rs keep_numbers; a ghost's copy keeps nothing)
+             if let Some(ch) = charms.filter(|_| !self.nothing_back) {
+                 for (team, p) in [(0i64, Some(home).filter(|_| over_home.is_none())), (1i64, if ghost || over_away.is_some() { None } else { away })] {
+diff --git a/crates/tft-engine/src/shown.rs b/crates/tft-engine/src/shown.rs
+index cc83402..23fa640 100644
+--- a/crates/tft-engine/src/shown.rs
++++ b/crates/tft-engine/src/shown.rs
+@@ -30,7 +30,7 @@ pub const STAT_NAMES: [&str; STATS] = [
+ 
+ fn stat_names() -> &'static [Name; STATS] {
+     static N: std::sync::OnceLock<[Name; STATS]> = std::sync::OnceLock::new();
+-    N.get_or_init(|| STAT_NAMES.map(Name::new))
++    N.get_or_init(|| STAT_NAMES.map(Name::new_global))
+ }
+ 
+ /// A trait of a player's trait panel: its count, and the counter its text shows (0: none).
+diff --git a/crates/tft-engine/src/world.rs b/crates/tft-engine/src/world.rs
+index 24483d6..87526d0 100644
+--- a/crates/tft-engine/src/world.rs
++++ b/crates/tft-engine/src/world.rs
+@@ -160,7 +160,7 @@ pub const DELEGATE_PHASE_ENTERED: i64 = 200;
+ macro_rules! n {
+     ($s:expr) => {{
+         static N: std::sync::OnceLock<$crate::value::Name> = std::sync::OnceLock::new();
+-        *N.get_or_init(|| $crate::value::Name::new($s))
++        *N.get_or_init(|| $crate::value::Name::new_global($s))
+     }};
+ }
+ 
+diff --git a/crates/tft-match/src/names.rs b/crates/tft-match/src/names.rs
+index 0e17e2f..89b4820 100644
+--- a/crates/tft-match/src/names.rs
++++ b/crates/tft-match/src/names.rs
+@@ -32,7 +32,12 @@ thread_local! {
+     /// the last name asked for by each text's address and length; always checked against the text itself, so a
+     /// reused address with other text only falls through to the table
+     static RECENT: RefCell<Vec<(usize, usize, u32)>> = const { RefCell::new(Vec::new()) };
++    /// Thread-local dynamically interned names (ids >= LOCAL_BASE), never touching the global table.
++    static LOCAL_IDS: RefCell<HashMap<&'static str, u32, FxBuild>> = RefCell::new(HashMap::default());
++    static LOCAL_TEXTS: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) };
++    static LOCAL_ENABLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+ }
++const LOCAL_BASE: u32 = 0x4000_0000;
+ 
+ impl Name {
+     /// The name for a text, made the first time it is asked for.
+@@ -51,12 +56,35 @@ impl Name {
+                 return Name(id);
+             }
+         }
+-        let id = match IDS.with(|m| m.borrow().get(text).copied()) {
++        let mut id_opt = IDS.with(|m| m.borrow().get(text).copied());
++        if id_opt.is_none() && LOCAL_ENABLE.with(|c| c.get()) {
++            id_opt = LOCAL_IDS.with(|m| m.borrow().get(text).copied());
++        }
++        let id = match id_opt {
+             Some(id) => id,
+             None => {
+-                let (id, leaked) = Name::global(text);
+-                IDS.with(|m| m.borrow_mut().insert(leaked, id));
+-                id
++                if LOCAL_ENABLE.with(|c| c.get()) {
++                    // Check global table with read lock ONLY (never acquire write lock in hot path)
++                    if let Some(id) = { table().read().unwrap().ids.get(text).copied() } {
++                        IDS.with(|m| m.borrow_mut().insert(leaked_static(text), id));
++                        id
++                    } else {
++                        // Allocate thread-local id (safe: World is !Send and never crosses threads)
++                        LOCAL_IDS.with(|m| {
++                            let mut m = m.borrow_mut();
++                            if let Some(&id) = m.get(text) { return id; }
++                            let leaked = leaked_static(text);
++                            let idx = LOCAL_TEXTS.with(|v| { let mut v = v.borrow_mut(); let i = v.len() as u32; v.push(leaked); i });
++                            let id = LOCAL_BASE + idx;
++                            m.insert(leaked, id);
++                            id
++                        })
++                    }
++                } else {
++                    let (id, leaked) = Name::global(text);
++                    IDS.with(|m| m.borrow_mut().insert(leaked, id));
++                    id
++                }
+             }
+         };
+         RECENT.with(|r| {
+@@ -87,8 +115,64 @@ impl Name {
+         (id, leaked)
+     }
+ 
++    pub fn new_global(text: &str) -> Name {
++        if let Some(id) = IDS.with(|m| m.borrow().get(text).copied()) {
++            // Ensure id is a global id (< LOCAL_BASE)
++            if id < LOCAL_BASE { return Name(id); }
++        }
++        if let Some(&id) = table().read().unwrap().ids.get(text) {
++            IDS.with(|m| m.borrow_mut().insert(leaked_static(text), id));
++            return Name(id);
++        }
++        let (id, leaked) = Name::global(text);
++        IDS.with(|m| m.borrow_mut().insert(leaked, id));
++        Name(id)
++    }
++
++    pub fn enable_local_dynamic(on: bool) {
++        LOCAL_ENABLE.with(|c| c.set(on));
++    }
++
++    pub fn preload_global(texts: &[&str]) {
++        {
++            let t = table().read().unwrap();
++            if texts.iter().all(|x| t.ids.contains_key(*x)) { return; }
++        }
++        let mut t = table().write().unwrap();
++        for &s in texts {
++            if !t.ids.contains_key(s) {
++                let leaked: &'static str = Box::leak(s.to_owned().into_boxed_str());
++                let id = t.texts.len() as u32;
++                t.texts.push(leaked);
++                t.ids.insert(leaked, id);
++            }
++        }
++    }
++
++    pub fn sync_local_and_freeze_global() {
++        let t = table().read().unwrap();
++        IDS.with(|m| {
++            let mut m = m.borrow_mut();
++            m.reserve(t.texts.len());
++            for (i, &txt) in t.texts.iter().enumerate() {
++                m.entry(txt).or_insert(i as u32);
++            }
++        });
++        TEXTS.with(|v| {
++            let mut v = v.borrow_mut();
++            v.clear();
++            v.extend_from_slice(&t.texts);
++        });
++    }
++
+     pub fn as_str(self) -> &'static str {
+         let i = self.0 as usize;
++        if i >= LOCAL_BASE as usize {
++            return LOCAL_TEXTS.with(|v| v.borrow()[i - LOCAL_BASE as usize]);
++        }
++        if TEXTS.with(|v| i >= v.borrow().len()) {
++            return table().read().unwrap().texts[i];
++        }
+         if let Some(s) = TEXTS.with(|v| v.borrow().get(i).copied()) {
+             return s;
+         }
+@@ -120,3 +204,7 @@ impl From<&str> for Name {
+         Name::new(s)
+     }
+ }
++
++fn leaked_static(text: &str) -> &'static str {
++    Box::leak(text.to_owned().into_boxed_str())
++}
