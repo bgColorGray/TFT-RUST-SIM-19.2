@@ -49,3 +49,5 @@
 - 搜索器文件位置：`C:\TFT_Gwen\gwen_solver\`（由启动器自动从内置包释放）
 - 前提：游戏内 `ccc.exe` 注入成功、`kuaizhao` / `diaocall` 共享内存可读（被杀毒删 `ccc.exe` 或未用管理员运行会导致通道未就绪，搜索器会正常空转等待，不报错）。
 - 重打包时需要 `gwen_solver_payload.zip`（放在 `re_tft_gwen_src/` 根目录或 `re_tft_gwen_src/` 上级），它可从 Release 下载解压后获得（解压 `站位双边博弈Windows包.zip` 把 `gwen_solver` 目录打包成 `gwen_solver_payload.zip` 并加入 `shm_channel.py`），本仓库 Release 也直接附带了打好的 `gwen_solver_payload.zip`。
+
+`gwen_solver_payload.zip`：打包进离线免卡版的站位双边博弈求解器（`gwen_solve.exe` + `data/` + `gwen_bilateral.py` + `shm_channel.py`）。`solver_pkg/` 存放对应源码（`gwen_solve.rs` + 内嵌中英文映射 `names_zh_embed.json`、`gwen_bilateral.py`、`shm_channel.py`）。重编 exe 时 `names_zh_embed.json` 必须与 `gwen_solve.rs` 放在同一目录（源码用 `include_str!("names_zh_embed.json")` 内嵌映射）。

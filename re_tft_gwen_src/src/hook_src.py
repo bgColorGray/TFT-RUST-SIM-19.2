@@ -248,21 +248,51 @@ def _bilateral_setup_env():
     import tempfile
 
     solver_dir = r'C:\TFT_Gwen\gwen_solver'
-    # 如果 gwen_solve.exe 尚未释放，从 exe 同目录或 _MEIPASS 解压
-    if not os.path.isfile(os.path.join(solver_dir, 'gwen_solve.exe')):
-        candidates = [
-            os.path.join(os.path.dirname(os.path.abspath(sys.executable)), 'gwen_solver_payload.zip'),
-            os.path.join(getattr(sys, '_MEIPASS', ''), 'payload_solver.zip'),
-        ]
-        for zp in candidates:
-            if os.path.isfile(zp):
-                try:
-                    with zipfile.ZipFile(zp) as z:
-                        z.extractall(r'C:\TFT_Gwen')
-                    _bilateral_log('已从内置包释放搜索器到 %s' % solver_dir)
-                    break
-                except Exception as _e:
-                    _bilateral_log('释放搜索器失败: %r' % (_e,))
+    # 从 exe 同目录或 _MEIPASS 找内置搜索器包：缺失或版本（CRC）与本地不一致时自动更新解压
+    candidates = [
+        os.path.join(os.path.dirname(os.path.abspath(sys.executable)), 'gwen_solver_payload.zip'),
+        os.path.join(getattr(sys, '_MEIPASS', ''), 'payload_solver.zip'),
+        os.path.join(os.path.dirname(os.path.abspath(sys.executable)), 'gwen_solver', 'gwen_solver_payload.zip'),
+    ]
+    for zp in candidates:
+        if not os.path.isfile(zp):
+            continue
+        try:
+            with zipfile.ZipFile(zp) as z:
+                need_extract = False
+                names = set(z.namelist())
+                for marker in ('gwen_solver/gwen_solve.exe', 'gwen_solver/gwen_bilateral.py', 'gwen_solve.exe', 'gwen_bilateral.py'):
+                    if marker not in names:
+                        continue
+                    dst_path = os.path.join(r'C:\TFT_Gwen', marker.replace('/', os.sep))
+                    if not os.path.isfile(dst_path):
+                        need_extract = True
+                        break
+                    import zlib as _zlib
+                    local_crc = _zlib.crc32(open(dst_path, 'rb').read()) & 0xFFFFFFFF
+                    if local_crc != z.getinfo(marker).CRC:
+                        need_extract = True
+                        break
+                # 若 zip 内带外层 gwen_solver/ 目录则解到 C:\TFT_Gwen，否则平铺解到 gwen_solver
+                root_dir = r'C:\TFT_Gwen' if any(n.startswith('gwen_solver/') for n in names) else solver_dir
+                if need_extract:
+                    os.makedirs(solver_dir, exist_ok=True)
+                    # 此函数在首次创建 GwenBilateral 前调用；若已有本地实例说明正在运行则不覆盖
+                    if _BILATERAL_STATE.get('g') is None:
+                        subprocess.run(['taskkill', '/F', '/IM', 'gwen_solve.exe'], capture_output=True)
+                    import time as _tt
+                    for _try in range(5):
+                        try:
+                            z.extractall(root_dir)
+                            break
+                        except OSError:
+                            _tt.sleep(0.6)
+                    else:
+                        z.extractall(root_dir)
+                    _bilateral_log('已更新释放搜索器到 %s（来源 %s）' % (solver_dir, zp))
+            break
+        except Exception as _e:
+            _bilateral_log('检查/释放搜索器包失败: %r' % (_e,))
     if solver_dir not in sys.path:
         sys.path.insert(0, solver_dir)
     os.environ['GWEN_BILATERAL_HOME'] = solver_dir

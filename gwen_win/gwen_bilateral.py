@@ -358,6 +358,7 @@ class GwenBilateral:
         # 1) 尝试 import tft_position 的 shm_channel
         search_paths = [
             os.environ.get('TFT_POSITION_DIR', ''),
+            HERE,
             os.path.join(HERE, 'tft_position_pkg'),
             r'C:\jccA\pkg',
             r'C:\TFT_Gwen\tft_position\package',
@@ -368,6 +369,8 @@ class GwenBilateral:
                     sys.path.insert(0, d)
                 break
         try:
+            if HERE not in sys.path:
+                sys.path.insert(0, HERE)
             from shm_channel import DiaocallClient
             return DiaocallClient(verbose=False)
         except Exception:
@@ -1110,7 +1113,7 @@ class AutoPositionLoop:
     def stop(self):
         self._stop.set()
         if self.thread and self.thread.is_alive():
-            self.thread.join(timeout=3.0)
+            self.thread.join(timeout=4.0)
 
     def is_alive(self):
         return self.thread is not None and self.thread.is_alive()
@@ -1259,6 +1262,11 @@ class AutoPositionLoop:
                     per_timeout = 0.35 if remaining_before_end < 1.5 else 0.6
 
                     exec_rep = None
+                    if self._stop.is_set():
+                        # 用户在精算期间按 End 关闭了自动站位 -> 立即放弃本次落子
+                        self._emit('aborted', reason='auto_stopped_by_user')
+                        time.sleep(0.2)
+                        continue
                     if self.apply and calls and phase in PLANNING_PHASES:
                         # 时间太紧时只发前 N 条（例如最多按 0.18s/条估算能发完的数量）
                         max_sendable = max(1, int(remaining_before_end / max(0.06, per_timeout * 0.35)))

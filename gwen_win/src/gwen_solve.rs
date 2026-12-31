@@ -34,6 +34,55 @@ use tft_match::Name;
 
 const MAXU: usize = 12;
 
+
+// ---------------- 内嵌中文/英文名称映射（无需外部映射文件） ----------------
+struct NameMaps {
+    unit_zh: HashMap<String, String>,
+    item_zh: HashMap<String, String>,
+    aug_zh: HashMap<String, String>,
+    da_to_zh: HashMap<String, String>,
+    playable: HashSet<String>,
+}
+
+fn name_maps() -> &'static NameMaps {
+    static NM: std::sync::OnceLock<NameMaps> = std::sync::OnceLock::new();
+    NM.get_or_init(|| {
+        let v: serde_json::Value = serde_json::from_str(include_str!("names_zh_embed.json")).unwrap();
+        let parse_map = |k: &str| -> HashMap<String, String> {
+            v[k].as_object().into_iter().flat_map(|m| m.iter())
+                .filter_map(|(a, b)| b.as_str().map(|s| (a.clone(), s.to_string()))).collect()
+        };
+        let playable = v["playable_units"].as_array().into_iter().flatten()
+            .filter_map(|x| x.as_str().map(|s| s.to_string())).collect();
+        NameMaps { unit_zh: parse_map("unit_zh"), item_zh: parse_map("item_zh"), aug_zh: parse_map("aug_zh"), da_to_zh: parse_map("da_to_zh"), playable }
+    })
+}
+
+fn norm_unit_name(raw: &str) -> String {
+    let s = raw.trim();
+    let nm = name_maps();
+    if nm.playable.contains(s) { return s.to_string(); }
+    let mut t = s.replace("_HeroAugment_Override", "").replace("_HeroAugmentOverride", "");
+    for suf in ["_AP", "_AD"] { if t.ends_with(suf) { t.truncate(t.len() - suf.len()); } }
+    if nm.playable.contains(&t) { return t; }
+    if let Some(da) = nm.unit_zh.get(s).or_else(|| nm.unit_zh.get(&t)) { return da.clone(); }
+    // fallback: substring match for DA names or suffixes
+    if s.starts_with("DA_") && nm.playable.contains(s) { return s.to_string(); }
+    s.to_string()
+}
+
+fn norm_item_name(raw: &str) -> String {
+    let s = raw.trim();
+    if let Some(da) = name_maps().item_zh.get(s) { return da.clone(); }
+    s.to_string()
+}
+
+fn norm_aug_name(raw: &str) -> String {
+    let s = raw.trim();
+    if let Some(da) = name_maps().aug_zh.get(s) { return da.clone(); }
+    s.to_string()
+}
+
 type Unit = (String, i64, (i32, i32), Vec<Name>);
 type Pos = [u8; MAXU];
 
@@ -71,16 +120,35 @@ struct Spec {
 }
 
 fn parse_board(v: &serde_json::Value) -> Vec<Unit> {
-    v.as_array().into_iter().flatten().filter(|u| u.as_array().map_or(false, |a| a.len() >= 4)).map(|u| (
-        u[0].as_str().unwrap_or("").to_string(),
-        u[1].as_i64().unwrap_or(1).max(1),
-        (u[2].as_i64().unwrap_or(0).clamp(0, 3) as i32, u[3].as_i64().unwrap_or(0).clamp(0, 6) as i32),
-        u[4].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(Name::new)).collect(),
-    )).collect()
+    v.as_array().into_iter().flatten().filter_map(|u| {
+        if let Some(arr) = u.as_array() {
+            if arr.len() < 4 { return None; }
+            let name = norm_unit_name(arr[0].as_str().unwrap_or(""));
+            if name.is_empty() { return None; }
+            let star = arr[1].as_i64().unwrap_or(1).max(1);
+            let r = arr[2].as_i64().unwrap_or(0).clamp(0, 3) as i32;
+            let c = arr[3].as_i64().unwrap_or(0).clamp(0, 6) as i32;
+            let items: Vec<Name> = arr[4].as_array().into_iter().flatten()
+                .filter_map(|x| x.as_str().map(|s| Name::new(&norm_item_name(s)))).collect();
+            Some((name, star, (r, c), items))
+        } else if u.is_object() {
+            let raw_name = u["name"].as_str().or_else(|| u["名称"].as_str()).unwrap_or("");
+            let name = norm_unit_name(raw_name);
+            if name.is_empty() { return None; }
+            let star = u["star"].as_i64().or_else(|| u["星级"].as_f64().map(|f| f.round() as i64)).unwrap_or(1).max(1);
+            let r = u["row"].as_i64().or_else(|| u["行"].as_i64()).unwrap_or(0).clamp(0, 3) as i32;
+            let c = u["col"].as_i64().or_else(|| u["列"].as_i64()).unwrap_or(0).clamp(0, 6) as i32;
+            let mut items: Vec<Name> = Vec::new();
+            for it in u["items"].as_array().into_iter().flatten().chain(u["装备"].as_array().into_iter().flatten()) {
+                if let Some(s) = it.as_str() { items.push(Name::new(&norm_item_name(s))); }
+            }
+            Some((name, star, (r, c), items))
+        } else { None }
+    }).collect()
 }
 
 fn parse_names(v: &serde_json::Value) -> Vec<Name> {
-    v.as_array().into_iter().flatten().filter_map(|x| x.as_str().map(Name::new)).collect()
+    v.as_array().into_iter().flatten().filter_map(|x| x.as_str().map(|s| Name::new(&norm_aug_name(s)))).collect()
 }
 
 fn load_ranges(data_dir: &std::path::Path) -> HashMap<String, f64> {
@@ -108,7 +176,7 @@ fn spec_from_json(v: &serde_json::Value, rules: &Arc<Rules>, ranges: &HashMap<St
     if home.len() > MAXU { home.truncate(MAXU); }
     let n = home.len();
     for u in home.iter() { seen.insert(u.2); }
-    let hl = v["home_level"].as_i64().unwrap_or(n as i64).max(n as i64);
+    let hl = v["home_level"].as_i64().or_else(|| v["level"].as_i64()).unwrap_or(n as i64).max(n as i64);
     let al = v["away_level"].as_i64().unwrap_or(away.len() as i64).max(away.len() as i64);
     let home_ranges: Vec<f64> = home.iter().map(|u| ranges.get(&u.0).copied().unwrap_or(1.5)).collect();
     let away_ranges: Vec<f64> = away.iter().map(|u| ranges.get(&u.0).copied().unwrap_or(1.5)).collect();
@@ -151,8 +219,8 @@ fn spec_from_json(v: &serde_json::Value, rules: &Arc<Rules>, ranges: &HashMap<St
     let away_main_c = away_best_i.min(away.len().saturating_sub(1));
     Ok(Spec {
         home_base: home, away_base: away, home_level: hl, away_level: al,
-        home_gold: v["home_gold"].as_f64().unwrap_or(50.0), away_gold: v["away_gold"].as_f64().unwrap_or(50.0),
-        home_hp: v["home_hp"].as_f64().unwrap_or(100.0), away_hp: v["away_hp"].as_f64().unwrap_or(100.0),
+        home_gold: v["home_gold"].as_f64().or_else(|| v["gold"].as_f64()).unwrap_or(50.0), away_gold: v["away_gold"].as_f64().unwrap_or(50.0),
+        home_hp: v["home_hp"].as_f64().or_else(|| v["hp"].as_f64()).unwrap_or(100.0), away_hp: v["away_hp"].as_f64().unwrap_or(100.0),
         carry_idx, tank_idx, home_ranges, away_main_carry: away_main_c, n_home: n,
         stage, round_num,
         home_augments: parse_names(&v["home_augments"]), away_augments: parse_names(&v["away_augments"]),
@@ -658,7 +726,9 @@ fn run_search(eng: &Engine, req: &serde_json::Value, rules: &Arc<Rules>, ranges:
     };
     let rnd = find_round(rules, spec.stage, spec.round_num);
     let mode = resolve_mode(req, &spec);
-    let budget = req["seconds"].as_f64().unwrap_or(10.0).clamp(0.5, 600.0);
+    let budget = req["budget_ms"].as_f64().map(|ms| ms / 1000.0)
+        .or_else(|| req["seconds"].as_f64())
+        .unwrap_or(10.0).clamp(0.5, 600.0);
     let stay_w = req["stay_weight"].as_f64().unwrap_or(0.75).clamp(0.0, 1.0);
     let seed_nonce = req["seed"].as_u64().unwrap_or(123_456_789);
 
@@ -1042,8 +1112,37 @@ fn run_search(eng: &Engine, req: &serde_json::Value, rules: &Arc<Rules>, ranges:
     })).collect();
 
     let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+    // Build fork-contract `placements`: preserves input order & original name string, with chosen row/col
+    let raw_home_arr = req["home"].as_array();
+    let placements: Vec<serde_json::Value> = (0..spec.n_home).map(|i| {
+        let u = &spec.home_base[i];
+        let (r, c) = rc_of(chosen_pos[i]);
+        let orig_name = raw_home_arr.and_then(|a| a.get(i)).map(|x| {
+            if x.is_array() { x[0].as_str().unwrap_or("").to_string() }
+            else { x["name"].as_str().or_else(|| x["名称"].as_str()).unwrap_or("").to_string() }
+        }).filter(|s| !s.is_empty()).unwrap_or_else(|| u.0.clone());
+        serde_json::json!({
+            "name": orig_name,
+            "cn_name": name_maps().da_to_zh.get(&u.0).cloned().unwrap_or(u.0.clone()),
+            "id": u.0,
+            "star": u.1,
+            "row": r,
+            "col": c,
+            "slot": (r * 7 + c),
+            "source": "field",
+        })
+    }).collect();
+    let reason = if recommend_change {
+        format!("找到更优站位：配对估计胜率变化与净血量改善优于原站位（模式 {}，样本 {} 组公共种子）", mode, best.2.4)
+    } else {
+        "当前站位已接近最优或提升不显著，保持原站位以避免过拟合噪声".to_string()
+    };
     serde_json::json!({
         "ok": true,
+        "placements": placements,
+        "win_rate": (best.2.1 * 1000.0).round() / 1000.0,
+        "net_hp": (best.2.0 * 100.0).round() / 100.0,
+        "reason": reason,
         "mode": mode,
         "seconds_requested": budget,
         "actual_ms": elapsed_ms.round(),
@@ -1170,9 +1269,15 @@ fn main() {
         let mut wjobs = Vec::new();
         for t in 0..threads * 2 { wjobs.push((eng.pool.gen.load(Ordering::Relaxed), [9u8; MAXU], (t % 1) as u16, 50_000 + t as u32, 0u8)); }
         eng.top_up(wjobs, false, threads * 4);
-        std::thread::sleep(Duration::from_millis(2500));
+        // Wait until all threads have completed >=1 warm fight (or timeout 12s), so first real request starts hot
+        let warm_t0 = Instant::now();
+        while eng.pool.games_done.load(Ordering::Relaxed) < (threads as u64) && warm_t0.elapsed() < Duration::from_secs(12) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
         eng.bump_gen();
+        // clear ALL generation maps so warm jobs from old gens don't leak into first request
         eng.pool.obs.lock().unwrap().clear();
+        eng.pool.verif.lock().unwrap().clear();
         eng.pool.games_done.store(0, Ordering::Relaxed);
     }
 

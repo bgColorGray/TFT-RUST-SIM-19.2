@@ -225,10 +225,18 @@ def main():
             solver_dir = os.path.join(目标目录, 'gwen_solver')
             solver_exe = os.path.join(solver_dir, 'gwen_solve.exe')
             solver_py = os.path.join(solver_dir, 'gwen_bilateral.py')
-            # 若文件已存在则直接覆盖更新
+            # 若文件已存在则直接覆盖更新（先关掉可能残留的 gwen_solve.exe 防止文件锁导致旧版残留）
             import zipfile as _zf
+            subprocess.run(['taskkill', '/F', '/IM', 'gwen_solve.exe'], capture_output=True)
             with _zf.ZipFile(solver_zip) as z:
-                z.extractall(目标目录)
+                for _try in range(5):
+                    try:
+                        z.extractall(目标目录)
+                        break
+                    except OSError:
+                        time.sleep(0.6)
+                else:
+                    z.extractall(目标目录)
             log('已释放双边博弈站位搜索器到 %s' % solver_dir)
         except Exception as _se:
             log('释放搜索器失败（不影响其他功能）: %s' % _se)
