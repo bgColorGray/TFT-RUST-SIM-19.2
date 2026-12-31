@@ -1,0 +1,57 @@
+{
+  "ready": {
+    "ready": true,
+    "threads": 88,
+    "warmup_sec": 2.540969843
+  },
+  "same_board": [
+    {
+      "client_ms": 9244.788,
+      "paired_games": 837,
+      "generations": 5,
+      "rss_kib": 8840288,
+      "startup_sec": 7.0962e-05,
+      "home_archive_size": 171
+    },
+    {
+      "client_ms": 9214.174,
+      "paired_games": 831,
+      "generations": 5,
+      "rss_kib": 8925880,
+      "startup_sec": 4.5802e-05,
+      "home_archive_size": 169
+    },
+    {
+      "client_ms": 9225.625,
+      "paired_games": 831,
+      "generations": 5,
+      "rss_kib": 9033764,
+      "startup_sec": 4.5871e-05,
+      "home_archive_size": 169
+    },
+    {
+      "client_ms": 9538.688,
+      "paired_games": 870,
+      "generations": 5,
+      "rss_kib": 9116264,
+      "startup_sec": 4.5301e-05,
+      "home_archive_size": 172
+    },
+    {
+      "client_ms": 9255.874,
+      "paired_games": 834,
+      "generations": 5,
+      "rss_kib": 9136596,
+      "startup_sec": 7.4143e-05,
+      "home_archive_size": 170
+    },
+    {
+      "client_ms": 9211.523,
+      "paired_games": 837,
+      "generations": 5,
+      "rss_kib": 9305580,
+      "startup_sec": 4.6102e-05,
+      "home_archive_size": 171
+    }
+  ]
+}

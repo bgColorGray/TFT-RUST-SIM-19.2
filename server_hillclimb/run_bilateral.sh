@@ -18,6 +18,9 @@ run_case() {
     tail -1 "$dst.log"
 }
 case "${1:-}" in
+    serve)
+        cpus=$(seq -s, 16 2 190)
+        exec taskset -c "$cpus" "${BIN:-bin/duel_warm}" serve "${2:-specs/yasuo_vs_jhin.json}" 88 "$cpus" ;;
     short)
         for scene in "${scenes[@]}"; do run_case "$scene" 10 88 "$(seq -s, 16 2 190)"; done ;;
     long)
@@ -31,5 +34,5 @@ case "${1:-}" in
         rc=0
         for pid in "${jobs[@]}"; do wait "$pid" || rc=1; done
         exit "$rc" ;;
-    *) echo 'Usage: bash run_bilateral.sh short|long' >&2; exit 2 ;;
+    *) echo 'Usage: bash run_bilateral.sh serve [warmup.json]|short|long' >&2; exit 2 ;;
 esac

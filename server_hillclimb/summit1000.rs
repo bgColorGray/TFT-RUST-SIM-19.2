@@ -1,8 +1,10 @@
 //! Full-fight search. Only positions of units on the two supplied boards may change.
 //! search SPEC bilateral_coop|single_deep SECONDS THREADS TRIAL OUTPUT CPUS [INITIAL]
 //! evalpos SPEC POSITIONS AWAY_BOARDS SEEDS SEED_BASE THREADS OUTPUT CPUS
+//! serve WARMUP_SPEC THREADS CPUS   (line-delimited JSON over stdin/stdout)
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
+use std::io::{self, BufRead, Write};
 use std::rc::Rc;
 use std::sync::mpsc;
 use std::sync::Arc;
@@ -77,6 +79,7 @@ impl Rng {
 
 #[derive(Clone)]
 struct Spec {
+    round: Round,
     home_base: Vec<Unit>,
     away_base: Vec<Unit>,
     home_level: i64,
@@ -112,32 +115,46 @@ fn parse_pos(v: &Value, n: usize) -> Pos {
     let cells: Vec<(i32, i32)> = serde_json::from_value(v.clone()).unwrap();
     board_pos(cells.into_iter(), n)
 }
-fn parse_board(v: &Value) -> Vec<Unit> {
+fn parse_board(v: &Value) -> Result<Vec<Unit>, String> {
     type Input = (String, i64, i32, i32, Vec<String>);
-    serde_json::from_value::<Vec<Input>>(v.clone())
-        .unwrap()
-        .into_iter()
+    let rows = serde_json::from_value::<Vec<Input>>(v.clone()).map_err(|e| e.to_string())?;
+    if !(1..=28).contains(&rows.len()) {
+        return Err("expected 1-28 units".into());
+    }
+    let mut used = HashSet::new();
+    rows.into_iter()
         .map(|(name, lv, r, c, items)| {
-            assert!(!name.is_empty() && lv > 0);
-            (
+            if name.is_empty()
+                || lv < 1
+                || !(0..4).contains(&r)
+                || !(0..7).contains(&c)
+                || !used.insert((r, c))
+            {
+                return Err("invalid unit or occupied cell".into());
+            }
+            Ok((
                 name,
                 lv,
                 (r, c),
                 items.iter().map(|s| Name::new(s)).collect(),
-            )
+            ))
         })
         .collect()
 }
-fn load_spec(path: &str) -> (Spec, Round) {
-    let v: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    let home = parse_board(&v["home"]);
-    let away = parse_board(&v["away"]);
-    let hl = v["home_level"].as_i64().unwrap_or(8);
-    let al = v["away_level"].as_i64().unwrap_or(9);
+
+fn parse_spec(v: &Value, rules: &Rules) -> Result<Spec, String> {
+    let home = parse_board(&v["home"])?;
+    let away = parse_board(&v["away"])?;
+    let level = |k: &str, n: usize| match v.get(k) {
+        None => Ok(n as i64),
+        Some(x) => x
+            .as_i64()
+            .filter(|l| (1..=28).contains(l))
+            .ok_or_else(|| format!("invalid {k}")),
+    };
+    let hl = level("home_level", home.len())?;
+    let al = level("away_level", away.len())?;
     let n = home.len();
-    layout(&home);
-    layout(&away);
     let mut carry_idx: Vec<usize> = v["carry_idx"]
         .as_array()
         .map(|a| {
@@ -150,14 +167,13 @@ fn load_spec(path: &str) -> (Spec, Round) {
     if carry_idx.is_empty() {
         carry_idx.push(0);
     }
-    let rules = Rules::load_default();
-    let stage = v["stage"].as_u64().unwrap_or(4) as u32;
-    let round = v["round"].as_u64().unwrap_or(2) as u32;
+    let stage = v["stage"].as_u64().ok_or("missing stage")?;
+    let round = v["round"].as_u64().ok_or("missing round")?;
     let rnd = rules
         .rounds
         .iter()
-        .find(|r| r.stage == stage && r.number == round)
-        .unwrap()
+        .find(|r| r.stage as u64 == stage && r.number as u64 == round && r.matchmade)
+        .ok_or("expected a PvP round")?
         .clone();
     let home_meta = v["home_meta"].as_array().cloned().unwrap_or_default();
     let home_ranges: Vec<f64> = (0..n)
@@ -204,21 +220,21 @@ fn load_spec(path: &str) -> (Spec, Round) {
             }
             best_i
         });
-    assert!(away_main_carry < away.len());
-    (
-        Spec {
-            home_base: home,
-            away_base: away,
-            home_level: hl,
-            away_level: al,
-            carry_idx,
-            n_home: n,
-            home_ranges,
-            tank_idx,
-            away_main_carry,
-        },
-        rnd,
-    )
+    if away_main_carry >= away.len() {
+        return Err("invalid away carry".into());
+    }
+    Ok(Spec {
+        round: rnd,
+        home_base: home,
+        away_base: away,
+        home_level: hl,
+        away_level: al,
+        carry_idx,
+        n_home: n,
+        home_ranges,
+        tank_idx,
+        away_main_carry,
+    })
 }
 
 fn mirror_x(pos: &Pos, n: usize) -> Pos {
@@ -230,14 +246,13 @@ fn mirror_x(pos: &Pos, n: usize) -> Pos {
 }
 
 struct Worker {
-    _image: Rc<Image>,
+    image: Rc<Image>,
     m: Match,
     ef: EngineFight,
-    rnd: Round,
 }
 
 impl Worker {
-    fn new(rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round) -> Self {
+    fn new(rules: &Arc<Rules>, data: &Arc<ShopData>) -> Self {
         tft_match::names::Name::sync_local_and_freeze_global();
         tft_match::names::Name::enable_local_dynamic(true);
         let image = Rc::new(Image::load_default());
@@ -251,12 +266,7 @@ impl Worker {
         ef.early_rule = None;
         ef.max_seconds = None;
         ef.first_update_in_start_frame = true;
-        Worker {
-            _image: image,
-            m,
-            ef,
-            rnd: rnd.clone(),
-        }
+        Worker { image, m, ef }
     }
 
     /// Pure full fight — NO early stopping whatsoever.
@@ -291,7 +301,7 @@ impl Worker {
         self.m.rand = Box::new(tft_rng::PyRandom::new(seed as u128));
         let r = self
             .ef
-            .fight_full(&mut self.m, 0, Some(1), &self.rnd, &[], &[], &[], &[]);
+            .fight_full(&mut self.m, 0, Some(1), &spec.round, &[], &[], &[], &[]);
         let wd = match r.home_won {
             Some(true) => 1.0,
             Some(false) => 0.0,
@@ -482,6 +492,7 @@ fn mutate(mut p: Pos, n: usize, carry: usize, rng: &mut Rng) -> Pos {
 
 type Outcome = (f64, f64);
 struct Job {
+    spec: Arc<Spec>,
     home: Pos,
     away: Pos,
     seed: u64,
@@ -490,21 +501,21 @@ struct Job {
     until: Option<Instant>,
 }
 struct Pool {
+    spec: Arc<Spec>,
     workers: Vec<std::thread::JoinHandle<()>>,
     send: mpsc::Sender<Job>,
     width: usize,
 }
 
 impl Pool {
-    fn start(spec: &Spec, round: &Round, width: usize, cpus: &[usize]) -> Self {
+    fn start(spec: Arc<Spec>, rules: Arc<Rules>, width: usize, cpus: &[usize]) -> Self {
         assert!(width > 0 && width <= cpus.len());
-        let rules = Arc::new(Rules::load_default());
         let data = Arc::new(ShopData::load_default());
         // Image metadata and the static names it references must be global BEFORE
         // any worker switches to thread-local dynamic names.
         let image = Rc::new(Image::load_default());
         let mut prime = Worker {
-            _image: image.clone(),
+            image: image.clone(),
             m: Match::new(
                 rules.clone(),
                 data.clone(),
@@ -512,33 +523,32 @@ impl Pool {
                 8,
             ),
             ef: EngineFight::new(image),
-            rnd: round.clone(),
         };
         prime.ef.first_update_in_start_frame = true;
-        prime.eval_full(spec, &layout(&spec.home_base), &spec.away_base, 998);
+        prime.eval_full(&spec, &layout(&spec.home_base), &spec.away_base, 998);
         drop(prime);
         let mut workers = Vec::new();
         let (send, recv) = mpsc::channel::<Job>();
         let queue = Arc::new(std::sync::Mutex::new(recv));
         let (ready, acks) = mpsc::channel();
         for (tid, &cpu) in cpus.iter().take(width).enumerate() {
-            let (rules, data, round, spec, queue, ready) = (
+            let (rules, data, spec, queue, ready) = (
                 rules.clone(),
                 data.clone(),
-                round.clone(),
                 spec.clone(),
                 queue.clone(),
                 ready.clone(),
             );
             workers.push(std::thread::spawn(move || {
                 set_affinity(&[cpu], 0);
-                let mut worker = Worker::new(&rules, &data, &round);
+                let mut worker = Worker::new(&rules, &data);
                 worker.eval_full(
                     &spec,
                     &layout(&spec.home_base),
                     &spec.away_base,
                     999 + tid as u64,
                 );
+                let mut current = spec;
                 ready.send(()).unwrap();
                 drop(ready);
                 loop {
@@ -547,11 +557,24 @@ impl Pool {
                     if job.until.is_some_and(|end| Instant::now() >= end) {
                         continue;
                     }
-                    let mut away = spec.away_base.clone();
+                    // A queued job always owns its request. Keep the warmed script image,
+                    // reset all mutable match/engine state when the request changes.
+                    if !Arc::ptr_eq(&current, &job.spec) {
+                        current = job.spec.clone();
+                        worker.m = Match::new(
+                            rules.clone(),
+                            data.clone(),
+                            Box::new(tft_rng::PyRandom::new(1)),
+                            8,
+                        );
+                        worker.ef = EngineFight::new(worker.image.clone());
+                        worker.ef.first_update_in_start_frame = true;
+                    }
+                    let mut away = current.away_base.clone();
                     for (u, &c) in away.iter_mut().zip(&job.away) {
                         u.2 = rc_of(c)
                     }
-                    let outcome = worker.eval_full(&spec, &job.home, &away, job.seed);
+                    let outcome = worker.eval_full(&current, &job.home, &away, job.seed);
                     let _ = job.reply.send((job.slot, outcome));
                 }
             }));
@@ -561,6 +584,7 @@ impl Pool {
             acks.recv().unwrap()
         }
         Self {
+            spec,
             send,
             width,
             workers,
@@ -597,6 +621,7 @@ impl Pool {
                 for (j, &a) in away.iter().enumerate() {
                     self.send
                         .send(Job {
+                            spec: self.spec.clone(),
                             home: h,
                             away: a,
                             seed,
@@ -777,14 +802,18 @@ fn atomic_json(path: &str, data: &Value) {
 fn read_json(path: &str) -> Value {
     serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
 }
-fn search(spec: &Spec, pool: &Pool, args: &[String], start: Instant) {
-    let mode = &args[0];
+fn search(
+    pool: &Pool,
+    mode: &str,
+    budget: f64,
+    trial: u64,
+    initial: &[Value],
+    start: Instant,
+) -> Value {
+    let spec = &pool.spec;
     let single = mode == "single_deep";
     assert!(single || mode == "bilateral_coop");
-    let budget: f64 = args[1].parse().unwrap();
     assert!(budget.is_finite() && budget > 0.);
-    let trial: u64 = args[3].parse().unwrap();
-    let path = &args[4];
     let deadline = start + Duration::from_secs_f64((budget - 0.075).max(0.));
     let startup = start.elapsed().as_secs_f64();
     let mut rng = Rng(909909 + trial * 7919);
@@ -792,10 +821,8 @@ fn search(spec: &Spec, pool: &Pool, args: &[String], start: Instant) {
     let n = spec.n_home;
     let base = layout(&spec.home_base);
     let mut elite = vec![base, mirror_x(&base, n)];
-    if let Some(file) = args.get(6) {
-        for v in read_json(file).as_array().unwrap() {
-            elite.push(parse_pos(v, n))
-        }
+    for v in initial {
+        elite.push(parse_pos(v, n));
     }
     let mut hard = Vec::new();
     let mut seen = HashSet::new();
@@ -940,27 +967,119 @@ fn search(spec: &Spec, pool: &Pool, args: &[String], start: Instant) {
         "opponents":recent.iter().map(enc_away).collect::<Vec<_>>(),
         "tested_opponents":tested.iter().map(enc_away).collect::<Vec<_>>()});
     result["actual_search_wall_ms"] = json!(start.elapsed().as_secs_f64() * 1000.);
-    atomic_json(path, &result);
-    println!(
-        "OUTPUT {} {:.3}s paired={} rounds={}",
-        path,
-        start.elapsed().as_secs_f64(),
-        used,
-        rounds
-    );
+
+    result
+}
+
+fn request(pool: &mut Pool, rules: &Rules, line: &str, start: Instant) -> Result<Value, String> {
+    let req: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
+    let spec = Arc::new(parse_spec(&req["spec"], rules)?);
+    pool.spec = spec.clone();
+    let mut result = match req.get("op").map_or(Some("search"), Value::as_str) {
+        Some("search") => {
+            let budget = req
+                .get("seconds")
+                .map_or(Some(10.), Value::as_f64)
+                .filter(|s| *s > 0. && *s <= 3600.)
+                .ok_or("invalid seconds")?;
+            let trial = req
+                .get("trial")
+                .map_or(Some(0), Value::as_u64)
+                .filter(|n| *n <= 1000000)
+                .ok_or("invalid trial")?;
+            search(pool, "bilateral_coop", budget, trial, &[], start)
+        }
+        Some("eval") => {
+            let seeds = req["seeds"]
+                .as_u64()
+                .filter(|n| (1..=4096).contains(n))
+                .ok_or("expected 1-4096 seeds")?;
+            let base = req["seed_base"]
+                .as_u64()
+                .filter(|x| *x <= u64::MAX - 4096 * 209458)
+                .ok_or("invalid seed_base")?;
+            let m = pool.play(
+                &[layout(&spec.home_base)],
+                &[layout(&spec.away_base)],
+                seeds as usize,
+                base,
+                None,
+            );
+            json!({"win":m.row(0)[0].0,"margin":m.row(0)[0].1,"seeds":m.seeds})
+        }
+        _ => return Err("unknown operation".into()),
+    };
+    result["id"] = req["id"].clone();
+    result["stage"] = json!(spec.round.stage);
+    result["round"] = json!(spec.round.number);
+    result["levels"] = json!([spec.home_level, spec.away_level]);
+    Ok(result)
+}
+
+fn serve(pool: &mut Pool, rules: &Rules, start: Instant) {
+    let mut out = io::stdout().lock();
+    writeln!(
+        out,
+        "{}",
+        json!({"ready":true,"threads":pool.width,"warmup_sec":start.elapsed().as_secs_f64()})
+    )
+    .unwrap();
+    out.flush().unwrap();
+    for line in io::stdin().lock().lines() {
+        let Ok(line) = line else { break };
+        let result =
+            request(pool, rules, &line, Instant::now()).unwrap_or_else(|e| json!({"error":e}));
+        if writeln!(out, "{result}").and_then(|_| out.flush()).is_err() {
+            break;
+        }
+    }
 }
 fn main() {
     let start = Instant::now();
     let args: Vec<_> = std::env::args().collect();
-    let (spec, round) = load_spec(&args[2]);
+    let rules = Arc::new(Rules::load_default());
+    let mut v = read_json(&args[2]);
+    // Preserve 4-2 as the historical CLI default. Live requests must specify both.
+    if v.get("stage").is_none() {
+        v["stage"] = json!(4);
+    }
+    if v.get("round").is_none() {
+        v["round"] = json!(2);
+    }
+    let spec = Arc::new(parse_spec(&v, &rules).expect("invalid board"));
     let a = &args[3..];
-    let eval = args[1] == "evalpos";
-    assert!(eval || args[1] == "search");
-    let threads = a[if eval { 4 } else { 2 }].parse().unwrap();
-    let cpus = parse_cpus(&a[if eval { 6 } else { 5 }]);
-    let pool = Pool::start(&spec, &round, threads, &cpus);
-    if !eval {
-        search(&spec, &pool, a, start)
+    let (ti, ci) = match args[1].as_str() {
+        "serve" => (0, 1),
+        "search" => (2, 5),
+        "evalpos" => (4, 6),
+        _ => panic!("unknown command"),
+    };
+    let mut pool = Pool::start(
+        spec.clone(),
+        rules.clone(),
+        a[ti].parse().unwrap(),
+        &parse_cpus(&a[ci]),
+    );
+    if args[1] == "serve" {
+        serve(&mut pool, &rules, start)
+    } else if args[1] == "search" {
+        let initial = a.get(6).map(|p| read_json(p)).unwrap_or_else(|| json!([]));
+        let result = search(
+            &pool,
+            &a[0],
+            a[1].parse().unwrap(),
+            a[3].parse().unwrap(),
+            initial.as_array().unwrap(),
+            start,
+        );
+        atomic_json(&a[4], &result);
+        println!(
+            "OUTPUT {} {:.3}s paired={} rounds={}",
+            a[4],
+            start.elapsed().as_secs_f64(),
+            result["paired_games"],
+            result["generations"]
+        );
     } else {
         let home: Vec<_> = read_json(&a[0])
             .as_array()
@@ -973,7 +1092,7 @@ fn main() {
             .unwrap()
             .iter()
             .map(|v| {
-                let b = parse_board(v);
+                let b = parse_board(v).unwrap();
                 assert!(
                     b.len() == spec.away_base.len()
                         && b.iter()
@@ -998,6 +1117,36 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn partial_boards_infer_each_level_and_respect_explicit_levels() {
+        let rules = Rules::load_default();
+        let units = |n: usize| {
+            (0..n)
+                .map(|i| json!(["test", 1, i / 7, i % 7, []]))
+                .collect::<Vec<_>>()
+        };
+        let mut rng = Rng(123);
+        for n in 3..=7 {
+            let mut v = json!({"home":units(n), "away":units(n+1), "stage":2, "round":1});
+            let spec = parse_spec(&v, &rules).unwrap();
+            assert_eq!((spec.home_level, spec.away_level), (n as i64, n as i64 + 1));
+            assert_eq!((spec.round.stage, spec.round.number), (2, 1));
+            let elite = vec![layout(&spec.home_base)];
+            for p in breed(&spec, &elite, 90, &mut rng) {
+                assert_eq!(parse_pos(&pos_json(&p, n), n), p)
+            }
+            for q in opponents(&spec, &[], 24, &mut rng) {
+                assert_eq!(parse_pos(&pos_json(&q, n + 1), n + 1), q)
+            }
+            v["home_level"] = json!(n + 1);
+            assert_eq!(parse_spec(&v, &rules).unwrap().home_level, n as i64 + 1);
+            v["round"] = json!(4);
+            assert!(parse_spec(&v, &rules).is_err());
+            v["round"] = json!(1);
+            v["home"][0] = v["home"][1].clone();
+            assert!(parse_spec(&v, &rules).is_err());
+        }
+    }
     #[test]
     fn swaps_only_coordinates_and_preserves_ninth() {
         let p = board_pos((0..9).map(|i| (i / 7, i % 7)), 9);
@@ -1065,6 +1214,13 @@ mod tests {
             next.reply.send((next.slot, (0.5, 0.))).unwrap();
         });
         let pool = Pool {
+            spec: Arc::new(
+                parse_spec(
+                    &json!({"home":[["a",1,0,0,[]]],"away":[["b",1,0,0,[]]],"stage":2,"round":1}),
+                    &Rules::load_default(),
+                )
+                .unwrap(),
+            ),
             send,
             width: 1,
             workers: vec![],

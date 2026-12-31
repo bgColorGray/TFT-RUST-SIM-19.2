@@ -1,0 +1,169 @@
+{
+  "ready": {
+    "ready": true,
+    "threads": 88,
+    "warmup_sec": 2.538332272
+  },
+  "3": {
+    "levels": [
+      3,
+      3
+    ],
+    "stage": 2,
+    "round": 1,
+    "startup_sec": 1.362e-05,
+    "client_ms": 8887.296,
+    "rss_kib": 8122048,
+    "paired_games": 5385,
+    "generations": 7,
+    "home_archive_size": 1029,
+    "final_reranked": true,
+    "resident": [
+      0.0,
+      1.0
+    ],
+    "isolated": [
+      0.0,
+      1.0
+    ],
+    "moved": [
+      0.4583333333333333,
+      0.66875
+    ]
+  },
+  "4": {
+    "levels": [
+      4,
+      4
+    ],
+    "stage": 2,
+    "round": 3,
+    "startup_sec": 1.3391e-05,
+    "client_ms": 8948.552,
+    "rss_kib": 8399232,
+    "paired_games": 4230,
+    "generations": 6,
+    "home_archive_size": 811,
+    "final_reranked": true,
+    "resident": [
+      0.0,
+      1.0
+    ],
+    "isolated": [
+      0.0,
+      1.0
+    ],
+    "moved": [
+      0.3125,
+      0.6541666666666667
+    ]
+  },
+  "5": {
+    "levels": [
+      5,
+      5
+    ],
+    "stage": 2,
+    "round": 5,
+    "startup_sec": 1.475e-05,
+    "client_ms": 8984.155,
+    "rss_kib": 8486352,
+    "paired_games": 3417,
+    "generations": 6,
+    "home_archive_size": 684,
+    "final_reranked": true,
+    "resident": [
+      0.46875,
+      0.984375
+    ],
+    "isolated": [
+      0.46875,
+      0.984375
+    ],
+    "moved": [
+      0.875,
+      0.6208333333333333
+    ]
+  },
+  "6": {
+    "levels": [
+      6,
+      6
+    ],
+    "stage": 3,
+    "round": 2,
+    "startup_sec": 1.7451e-05,
+    "client_ms": 8929.92,
+    "rss_kib": 8888372,
+    "paired_games": 2094,
+    "generations": 6,
+    "home_archive_size": 442,
+    "final_reranked": true,
+    "resident": [
+      1.0,
+      1.0
+    ],
+    "isolated": [
+      1.0,
+      1.0
+    ],
+    "moved": [
+      0.9104166666666667,
+      0.9895833333333334
+    ]
+  },
+  "7": {
+    "levels": [
+      7,
+      7
+    ],
+    "stage": 4,
+    "round": 1,
+    "startup_sec": 1.9421e-05,
+    "client_ms": 8945.052,
+    "rss_kib": 9164092,
+    "paired_games": 1650,
+    "generations": 6,
+    "home_archive_size": 357,
+    "final_reranked": true,
+    "resident": [
+      1.0,
+      1.0
+    ],
+    "isolated": [
+      1.0,
+      1.0
+    ],
+    "moved": [
+      1.0,
+      1.0
+    ]
+  },
+  "8v9": {
+    "levels": [
+      8,
+      9
+    ],
+    "stage": 4,
+    "round": 2,
+    "startup_sec": 2.5781e-05,
+    "client_ms": 9263.505,
+    "rss_kib": 10184620,
+    "paired_games": 837,
+    "generations": 5,
+    "home_archive_size": 171,
+    "final_reranked": true,
+    "resident": [
+      0.0,
+      0.671875
+    ],
+    "isolated": [
+      0.0,
+      0.671875
+    ],
+    "moved": [
+      0.004166666666666667,
+      0.19583333333333333
+    ]
+  }
+}

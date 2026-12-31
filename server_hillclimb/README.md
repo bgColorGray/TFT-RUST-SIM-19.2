@@ -1,6 +1,43 @@
 # 完整战斗双边站位搜索
 
-当前入口为 [summit1000.rs](summit1000.rs)，服务器上的独立二进制名为 `duel_v2`。只做离线模拟。给定双方棋盘，推荐 `best_pos_list_robust[0]`，坐标按己方原棋子顺序返回。行 0 是后排，行 3 是前排。输出不改变装备、星级或阵容。输入可见 [specs](specs/)，各配置的角色和射程仅用于生成候选。当前测试为 4-2，无强化符文，双方均为 50 金币。
+当前入口为 [summit1000.rs](summit1000.rs)，常驻版二进制名为 `duel_warm`，早期独立进程为 `duel_v2`。只做离线模拟。给定双方棋盘，推荐 `best_pos_list_robust[0]`，坐标按己方原棋子顺序返回。行 0 是后排，行 3 是前排。输出不改变装备、星级或阵容。输入可见 [specs](specs/)，各配置的角色和射程仅用于生成候选。首轮大成阵容测试为 4-2，无强化符文，双方均为 50 金币。
+
+### 常驻搜索与 3–7 人口
+
+在 Linux 实验目录执行 `bash run_bilateral.sh serve` 启动 88 个物理核的独立进程。保持标准输入打开，收到第一行 `ready=true` 后，每次写入一行 JSON，读取一行结果。进程串行接收请求，上一条返回后再发送下一条。关闭输入会等正在进行的完整战斗结束后退出。没有网络监听或开机启动。建议一整局复用一个进程，局间退出回收内存。
+
+```python
+import json
+import subprocess
+from pathlib import Path
+
+with subprocess.Popen(["bash", "run_bilateral.sh", "serve"], text=True,
+                      stdin=subprocess.PIPE, stdout=subprocess.PIPE) as solver:
+    assert json.loads(solver.stdout.readline())["ready"]
+    for scene in ("yasuo_vs_jhin", "jhin_vs_vayne"):
+        spec = json.loads(Path(f"specs/{scene}.json").read_text())
+        print(json.dumps({"id": scene, "seconds": 10, "spec": spec}), file=solver.stdin, flush=True)
+        answer = json.loads(solver.stdout.readline())
+        if answer.get("verified"):
+            print(scene, answer["best_pos_list_robust"][0], answer["final_reranked"])
+        else:
+            print(scene, answer.get("error", "未完成首轮配对"))
+```
+
+- `spec` 必须包含 `stage`、`round`、`home`、`away`。棋子按 `[数据名, 星级, 行, 列, 装备列表]` 排列。只接受玩家对战回合。省略等级时分别按双方上阵数推断，等级和人数不一致时传 `home_level` 和 `away_level`。小阵容可参考 [构造样例](check_resident.py)。
+- 每次请求复用规则、商店数据、线程、脚本镜像与编译缓存，重新建立双方棋盘、回合和可变战斗状态。结果队列按批隔离。常驻接口的 `startup_sec` 是请求解析至搜索前的时间，首次进程预热时间单独放在 `warmup_sec`。
+- 复核原位可发送 `{"op":"eval","spec":...,"seeds":64,"seed_base":999999937}`，返回胜率与存活差。该操作完整跑完指定种子数，不套用搜索时间预算。
+- [常驻测试结果](results_data/resident/summary.json) 以同一进程依次测试 3–7 人口和 8 对 9。每档一个样例，3–7 人口为构造的低费棋盘。原位两种摆法用 64 个新种子在常驻和独立进程各复核一次，换位用排除搜索棋盘的 16 种布局各 30 个种子。数组顺序为默认站位、搜索首选。5 人口对换位从 87.5% 降到 62.1%，应将功能支持和决策收益分开判断。
+
+同一版本、同一亚索对烬棋盘、88 个物理核，10 秒预算。冷启动 3 次平均 607 场配对战斗，预热一次 2.54 秒后[连续 6 次](results_data/resident/repeat.json)平均 840 场，增加 38.4%。首尾常驻内存从 8.43 GiB 升至 8.87 GiB，尚未验证全天持续运行。
+
+| 人口 | 回合 | 请求往返 | 配对场数 | 对原位基线 | 对原位首选 | 换位基线 | 换位首选 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 3 | 2-1 | 8.89 秒 | 5385 | 0% | 100% | 45.8% | 66.9% |
+| 4 | 2-3 | 8.95 秒 | 4230 | 0% | 100% | 31.3% | 65.4% |
+| 5 | 2-5 | 8.98 秒 | 3417 | 46.9% | 98.4% | 87.5% | 62.1% |
+| 6 | 3-2 | 8.93 秒 | 2094 | 100% | 100% | 91.0% | 99.0% |
+| 7 | 4-1 | 8.95 秒 | 1650 | 100% | 100% | 100% | 100% |
 
 ### 首轮对照结果
 
@@ -40,12 +77,14 @@ install -m644 summit1000.rs src/crates/tft-engine/examples/duel.rs
 export RUSTFLAGS="-C target-cpu=native" TFT_DATA="$PWD/src/data"
 cargo test --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
 cargo build --release --manifest-path src/Cargo.toml --features tft-engine/system-alloc --example duel
-install -m755 src/target/release/examples/duel bin/duel_v2
+install -m755 src/target/release/examples/duel bin/duel_warm
+export BIN=bin/duel_warm
+python3 check_resident.py --out "results/warm_$(date +%Y%m%d_%H%M%S)"
 python3 -m unittest -v test_bilateral
 export ROOT="$PWD" OUT="results/duel_$(date +%Y%m%d_%H%M%S)"
 bash run_bilateral.sh short
 bash run_bilateral.sh long
-python3 validate_bilateral.py --out "$OUT"
+python3 validate_bilateral.py --bin "$BIN" --out "$OUT"
 ```
 
 单场示例使用 88 个物理核，最后的可选参数是已知合法初始站位列表，基准测试未使用。
@@ -53,7 +92,7 @@ python3 validate_bilateral.py --out "$OUT"
 ```bash
 cpus=$(seq -s, 16 2 190)
 LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2 taskset -c "$cpus" \
-  bin/duel_v2 search specs/yasuo_vs_jhin.json bilateral_coop 10 88 0 answer.json "$cpus"
+  bin/duel_warm search specs/yasuo_vs_jhin.json bilateral_coop 10 88 0 answer.json "$cpus"
 ```
 
 ## 早期对照工具
