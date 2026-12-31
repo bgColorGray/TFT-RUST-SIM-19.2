@@ -1,10 +1,3 @@
-//! opt_game.rs — 效果优先 + 双边博弈的站位搜索器（使用 EngineFight::fight_full + BoardOverride）。
-//! 独立于 hillclimb_server.rs 的精简实现：
-//!   - 持久热机 worker 池（启动时在计时前完成每个线程的脚本/分配器/Name 预热），纯异步 work-stealing；
-//!   - 模板先验（主 C 侧翼/边角、前排主坦、阵型模板）+ 精英坐标邻域 + 交叉/变异；
-//!   - 支持单边训练（fixed opponent）与双边博弈训练（对手变体集合 + mean / softmin / cvar25 适应度）；
-//!   - 自适应验证：固定棋盘独立新种子 + 未见过对手变体的泛化胜率 + 对手反爬（best-response exploitability）测试。
-
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
@@ -16,14 +9,17 @@ use tft_match::frame::{Match, Rules, Round};
 use tft_match::shop::ShopData;
 use tft_match::Name;
 
+
 type Unit = (String, i64, (i32, i32), Vec<Name>);
-type Pos = [u8; 8]; // cell 0..27
+type Pos = [u8; 8];
 
 fn rc_of(c: u8) -> (i32, i32) { ((c / 7) as i32, (c % 7) as i32) }
 fn pack_pos(p: &Pos) -> u64 { u64::from_le_bytes(*p) }
 fn unpack_pos(v: u64) -> Pos { v.to_le_bytes() }
 
 extern "C" { fn sched_setaffinity(pid: i32, cpusetsize: usize, mask: *const core::ffi::c_void) -> i32; }
+
+
 
 fn set_affinity(cpus: &[usize], tid_idx: usize) {
     if cpus.is_empty() { return; }
@@ -150,92 +146,9 @@ impl Worker {
     }
 }
 
-// ---------------- Async Pool keyed by (our_pos, opp_idx, seed_idx) ----------------
-
-struct Task {
-    home_pos: Pos,
-    opp_idx: u16,
-    seed_idx: u32, // index into seed table, or hashed directly
-    key_id: u64,   // unique task id to correlate
-}
-
-struct PoolRes {
-    key_id: u64,
-    home_pos: Pos,
-    opp_idx: u16,
-    seed_idx: u32,
-    wd: f64,
-    adv: f64,
-}
-
-struct Pool {
-    queue: Mutex<VecDeque<Task>>,
-    cv: Condvar,
-    out: Mutex<Vec<PoolRes>>,
-    ready: AtomicUsize,
-    stop: AtomicBool,
-    done: AtomicU64,
-    away_boards: Vec<Vec<Unit>>,
-    seed_base: u64,
-    rule: Option<EarlyStopRule>,
-}
-
-fn spawn_pool<'scope, 'env>(
-    scope: &'scope std::thread::Scope<'scope, 'env>, threads: usize, cpus: &[usize],
-    spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round,
-    away_boards: Vec<Vec<Unit>>, rule: Option<EarlyStopRule>, seed_base: u64,
-) -> Arc<Pool> {
-    let pool = Arc::new(Pool {
-        queue: Mutex::new(VecDeque::new()), cv: Condvar::new(), out: Mutex::new(Vec::new()),
-        ready: AtomicUsize::new(0), stop: AtomicBool::new(false), done: AtomicU64::new(0),
-        away_boards, seed_base, rule,
-    });
-    for tid in 0..threads {
-        let pool = pool.clone(); let spec = spec.clone();
-        let rules = rules.clone(); let data = data.clone(); let rnd = rnd.clone();
-        let cpus_v = cpus.to_vec();
-        scope.spawn(move || {
-            set_affinity(&cpus_v, tid);
-            let mut w = Worker::new(&rules, &data, &rnd);
-            // warm up VM caches for this thread (untimed)
-            for wu in 0..2 {
-                let mut hp = default_pos(&spec);
-                hp[1] = (wu * 9) % 28; hp[2] = (wu * 9 + 4) % 28;
-                let _ = w.eval_matchup(&spec, &hp, &pool.away_boards[0], 999 + tid as u64 * 7 + wu as u64, pool.rule);
-            }
-            pool.ready.fetch_add(1, Ordering::SeqCst);
-            loop {
-                let t = {
-                    let mut q = pool.queue.lock().unwrap();
-                    while q.is_empty() {
-                        if pool.stop.load(Ordering::Relaxed) { return; }
-                        let (g, _) = pool.cv.wait_timeout(q, Duration::from_millis(3)).unwrap();
-                        q = g;
-                    }
-                    if pool.stop.load(Ordering::Relaxed) { return; }
-                    q.pop_front().unwrap()
-                };
-                let ab = &pool.away_boards[(t.opp_idx as usize) % pool.away_boards.len()];
-                let seed = pool.seed_base.wrapping_add((t.seed_idx as u64).wrapping_mul(7919));
-                let (wd, adv, _m) = w.eval_matchup(&spec, &t.home_pos, ab, seed, pool.rule);
-                pool.out.lock().unwrap().push(PoolRes { key_id: t.key_id, home_pos: t.home_pos, opp_idx: t.opp_idx, seed_idx: t.seed_idx, wd, adv });
-                pool.done.fetch_add(1, Ordering::Relaxed);
-            }
-        });
-    }
-    pool
-}
-
-fn stop_pool(p: &Arc<Pool>) {
-    p.stop.store(true, Ordering::Relaxed);
-    p.cv.notify_all();
-}
-
 fn safe5_rule() -> EarlyStopRule {
     EarlyStopRule { min_sec: 6.0, loss_alive_diff: 5, loss_my_hp_frac: 0.0, loss_enemy_hp_frac: 0.0, win_alive_diff: 0, win_my_hp_frac: 0.0, hard_cutoff_sec: 0.0 }
 }
-
-// ---------------- Priors & Mutations (effect-focused, opponent-agnostic domain priors) ----------------
 
 fn mutate_general(rng: &mut Rng, pos: &Pos, n: usize, carry_idx: &[usize]) -> Pos {
     let mut p = *pos;
@@ -276,10 +189,6 @@ fn crossover(rng: &mut Rng, a: &Pos, b: &Pos, n: usize) -> Pos {
     unique_pos(&out, n)
 }
 
-/// Structured "tactical prior" templates:
-/// - melee carries (carry_idx) placed on flank hexes (edges c in {0,1,5,6} or front-flank (3,c)) where they dodge clumped fire / flank backline
-/// - tank (index 0 usually) on front row (row 3) center or opposite flank
-/// - remaining units spread in rows 1/2 (sub-carry on opposite flank to main carry to split enemy fire)
 fn prior_template_pos(rng: &mut Rng, spec: &Spec) -> Pos {
     let n = spec.n_home;
     let mut used = [false; 28];
@@ -324,201 +233,104 @@ fn prior_template_pos(rng: &mut Rng, spec: &Spec) -> Pos {
     pos
 }
 
-// ---------------- Opponent Variation Ensemble (for bilateral game) ----------------
-
-fn build_opp_ensemble(spec: &Spec, seed: u64, count: usize, with_items: bool) -> Vec<Vec<Unit>> {
-    let away = &spec.away_base;
-    let mut out: Vec<Vec<Unit>> = Vec::new();
-    out.push(away.clone()); // baseline opponent board (index 0)
-    // mirror_x
-    out.push(away.iter().map(|u| (u.0.clone(), u.1, (u.2.0, 6 - u.2.1), u.3.clone())).collect());
-
-    let mut carry_i = 0usize; let mut best_sc = -1;
-    for (i, u) in away.iter().enumerate() {
-        let mut sc = u.3.len() as i32 * 10;
-        for kw in ["Jhin", "Jinx", "Vayne", "Ahri", "Yasuo", "Yone", "Kayle", "Viego", "Aphelios"] {
-            if u.0.contains(kw) { sc += 100; }
-        }
-        if sc > best_sc { best_sc = sc; carry_i = i; }
-    }
-
-    let mut rng = Rng(seed);
-    let mut seen: Vec<Vec<(i32, i32)>> = out.iter().map(|b| b.iter().map(|u| u.2).collect()).collect();
-    let mut tries = 0;
-    while out.len() < count && tries < 400 {
-        tries += 1;
-        let mut ab = away.clone();
-        match tries % 5 {
-            1 => {
-                // move carry to far/near corner (0,0) / (0,6) / (1,1) / (1,5)
-                let targets = [(0, 0), (0, 6), (1, 1), (1, 5), (0, 2), (0, 4)];
-                let &(tr, tc) = &targets[rng.gen(targets.len())];
-                let old = ab[carry_i].2;
-                if let Some(oi) = ab.iter().position(|u| u.2 == (tr, tc)) { ab[oi].2 = old; }
-                ab[carry_i].2 = (tr, tc);
-            }
-            2 => {
-                // tank 0 shifts to opposite edge or center (bait / bodyblock)
-                let tc = [0, 1, 3, 5, 6][rng.gen(5)];
-                let old = ab[0].2;
-                if let Some(oi) = ab.iter().position(|u| u.2 == (3, tc)) { ab[oi].2 = old; }
-                ab[0].2 = (3, tc);
-            }
-            3 => {
-                // front-line swaps (two units in rows 2-3 swap)
-                let fl: Vec<usize> = (0..away.len()).filter(|&i| away[i].2.0 >= 2).collect();
-                if fl.len() >= 2 {
-                    let a = fl[rng.gen(fl.len())]; let mut b = fl[rng.gen(fl.len())];
-                    if a == b { b = fl[(fl.iter().position(|&x| x == a).unwrap() + 1) % fl.len()]; }
-                    let t = ab[a].2; ab[a].2 = ab[b].2; ab[b].2 = t;
-                }
-            }
-            4 => {
-                // carry moves laterally by 1-2 columns (backline protection shift)
-                let nr = ab[carry_i].2.0.clamp(0, 1);
-                let nc = (ab[carry_i].2.1 as i32 + [2, -2, 1, -1][rng.gen(4)]).clamp(0, 6);
-                let old = ab[carry_i].2;
-                if let Some(oi) = ab.iter().position(|u| u.2 == (nr, nc)) { ab[oi].2 = old; }
-                ab[carry_i].2 = (nr, nc);
-            }
-            _ => {
-                if with_items {
-                    // last-second item change on carry: Last Whisper / Giant Slayer / Bramble on tank
-                    let items_c = ["DA_GiantSlayer", "DA_LastWhisper", "DA_InfinityEdge", "DA_JeweledGauntlet", "DA_HandOfJustice"];
-                    let it = Name::new(items_c[rng.gen(items_c.len())]);
-                    if !ab[carry_i].3.is_empty() { ab[carry_i].3[0] = it; }
-                    let tank_it = Name::new("DA_BrambleVest");
-                    if !ab[0].3.is_empty() { ab[0].3[1] = tank_it; }
-                } else {
-                    // global 2-swap anywhere
-                    let a = rng.gen(away.len()); let b = rng.gen(away.len());
-                    let t = ab[a].2; ab[a].2 = ab[b].2; ab[b].2 = t;
-                }
-            }
-        }
-        let sig: Vec<(i32, i32)> = ab.iter().map(|u| u.2).collect();
-        let sig2: Vec<(String, Vec<Name>)> = ab.iter().map(|u| (u.0.clone(), u.3.clone())).collect();
-        let dup_pos = seen.contains(&sig);
-        if !dup_pos || with_items {
-            seen.push(sig);
-            let _ = sig2;
-            out.push(ab);
-        }
-    }
-    out
-}
-
-// ---------------- Adaptive Candidate-Seed Evaluation Engine ----------------
+// ============================================================================
+// Candidate-atomic persistent worker pool:
+// Each queued item = ONE candidate's mini-job (evaluate on a list of (opp_idx, seed_id) pairs).
+// A worker takes ONE candidate job and runs it to completion (0.3s–1.5s) — never splits a candidate's
+// partial seed set into incomparable noise, and never waits on wave barriers.
+// Workers write finished candidate scores into `done_map: HashMap<Pos, CandStats>` directly.
+// ============================================================================
 
 #[derive(Default, Clone)]
-struct CandRecord {
-    // map (opp_idx, seed_idx) -> wd
-    results: HashMap<(u16, u32), (f64, f64)>,
+struct CandStats {
+    // (opp_idx, seed_id) -> (wd, adv)
+    obs: HashMap<(u16, u32), (f64, f64)>,
 }
 
-struct FitnessConfig {
-    mode: String, // "mean", "softmin", "cvar25", "fixed"
-    min_obs: usize,
+struct CandPool {
+    queue: Mutex<VecDeque<(Pos, Vec<(u16, u32)>)>>,
+    cv: Condvar,
+    done_map: Mutex<HashMap<Pos, CandStats>>,
+    stop: AtomicBool,
+    away_boards: Vec<Vec<Unit>>, // for fixed-mode away_boards[0]; for game mode away_boards[oi]
+    seed_base: u64,
+    rule: Option<EarlyStopRule>,
+    games_done: AtomicU64,
+    cands_done: AtomicU64,
 }
 
-fn cand_fitness(rec: &CandRecord, n_opp: usize, fcfg: &FitnessConfig, global_seed_ids: &[u32]) -> (f64, f64, usize) {
-    // Evaluate candidate restricted to seeds that it has (optionally restricted to global_seed_ids if non-empty)
-    if n_opp <= 1 {
-        let mut w = 0.0; let mut a = 0.0; let mut n = 0;
-        for (&(_, si), &(wd, adv)) in rec.results.iter() {
-            if global_seed_ids.is_empty() || global_seed_ids.contains(&si) {
-                w += wd; a += adv; n += 1;
-            }
-        }
-        if n == 0 { return (0.0, 0.0, 0); }
-        let wr = w / n as f64;
-        // Shrinkage: adjust by sample confidence so 2/2 doesn't blindly beat 8/10
-        let conf = (n as f64 / (n as f64 + 4.0)).sqrt();
-        let fit = wr * (0.55 + 0.45 * conf) + 0.012 * (a / n as f64);
-        (fit, wr, n)
-    } else {
-        let mut per_o: Vec<(f64, usize, f64)> = Vec::new();
-        for oi in 0..n_opp as u16 {
-            let mut w = 0.0; let mut a = 0.0; let mut n = 0;
-            for (&(po, si), &(wd, adv)) in rec.results.iter() {
-                if po == oi && (global_seed_ids.is_empty() || global_seed_ids.contains(&si)) {
-                    w += wd; a += adv; n += 1;
+fn spawn_cand_pool<'a, 'b>(
+    scope: &'a std::thread::Scope<'a, 'b>, threads: usize, cpus: &[usize], spec: &Spec,
+    rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round, away_boards: Vec<Vec<Unit>>,
+    rule: Option<EarlyStopRule>, seed_base: u64,
+) -> Arc<CandPool> {
+    let pool = Arc::new(CandPool {
+        queue: Mutex::new(VecDeque::new()), cv: Condvar::new(),
+        done_map: Mutex::new(HashMap::new()), stop: AtomicBool::new(false),
+        away_boards, seed_base, rule, games_done: AtomicU64::new(0), cands_done: AtomicU64::new(0),
+    });
+    for tid in 0..threads {
+        let pool = pool.clone(); let spec = spec.clone();
+        let rules = rules.clone(); let data = data.clone(); let rnd = rnd.clone();
+        let cpus_v = cpus.to_vec();
+        scope.spawn(move || {
+            set_affinity(&cpus_v, tid);
+            let mut w = Worker::new(&rules, &data, &rnd);
+            // 1 untimed warmup fight per thread to warm Image VM caches, allocator arenas, Name tables
+            w.eval_matchup(&spec, &default_pos(&spec), &pool.away_boards[0], 1234 + tid as u64, pool.rule);
+            loop {
+                if pool.stop.load(Ordering::Relaxed) { return; }
+                let item = {
+                    let mut q = pool.queue.lock().unwrap();
+                    while q.is_empty() {
+                        if pool.stop.load(Ordering::Relaxed) { return; }
+                        let (g, _) = pool.cv.wait_timeout(q, Duration::from_millis(5)).unwrap();
+                        q = g;
+                    }
+                    if pool.stop.load(Ordering::Relaxed) { return; }
+                    q.pop_front().unwrap()
+                };
+                let (pos, pairs) = item;
+                for &(oi, si) in &pairs {
+                    if pool.stop.load(Ordering::Relaxed) { break; }
+                    let ab = &pool.away_boards[oi as usize];
+                    let seed = pool.seed_base.wrapping_add((si as u64).wrapping_mul(7919));
+                    let (wd, adv, _) = w.eval_matchup(&spec, &pos, ab, seed, pool.rule);
+                    pool.done_map.lock().unwrap().entry(pos).or_default().obs.insert((oi, si), (wd, adv));
+                    pool.games_done.fetch_add(1, Ordering::Relaxed);
                 }
+                pool.cands_done.fetch_add(1, Ordering::Relaxed);
             }
-            if n > 0 { per_o.push((w / n as f64, n, a / n as f64)); }
-        }
-        if per_o.is_empty() { return (0.0, 0.0, 0); }
-        let mut wrs: Vec<f64> = per_o.iter().map(|x| x.0).collect();
-        let mean_wr: f64 = wrs.iter().sum::<f64>() / wrs.len() as f64;
-        let min_wr = wrs.iter().cloned().fold(1.0f64, f64::min);
-        let fit = match fcfg.mode.as_str() {
-            "mean" => mean_wr,
-            "minmix" => 0.5 * mean_wr + 0.5 * min_wr,
-            "cvar25" => {
-                wrs.sort_by(|a, b| a.partial_cmp(b).unwrap());
-                let k = (wrs.len() / 4).max(1);
-                let cvar: f64 = wrs[..k].iter().sum::<f64>() / k as f64;
-                0.6 * mean_wr + 0.4 * cvar
-            }
-            _ => 0.6 * mean_wr + 0.4 * min_wr, // softmin-like blend
-        };
-        // tiny tiebreak on damage margin
-        let adv_mean: f64 = per_o.iter().map(|x| x.2).sum::<f64>() / per_o.len() as f64;
-        (fit + 0.004 * adv_mean, mean_wr, per_o.len())
+        });
     }
+    pool
 }
 
-
-
-
-
-// ---------------- Real Iterative Best-Response Bilateral Game (10s budget) ----------------
-
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let mode = args[1].as_str();
-    let (spec, rnd) = load_spec(&args[2]);
-    let rules = Arc::new(Rules::load_default());
-    let data = Arc::new(ShopData::load_default());
-    { let _img = Image::load_default(); }
+/// Blocking-until-timeout batch evaluation for offline validation (no early exit, polls done_map for all submitted keys).
+/// Here items are individual (pos, oi, si) jobs for maximum parallel efficiency; waits until all keys appear or global deadline.
+fn run_eval_batch_blocking(pool: &Arc<CandPool>, jobs: &[(Pos, u16, u32)], timeout_s: f64) {
     {
-        // init global n! OnceLocks on main thread before workers enable local dynamic
-        let image = Rc::new(Image::load_default());
-        let mut m = Match::new(rules.clone(), data.clone(), Box::new(tft_rng::PyRandom::new(1)), 8);
-        let mut ef = EngineFight::new(image);
-        ef.overrides = HashMap::from([
-            (0usize, BoardOverride { units: spec.home_base.clone(), augments: vec![], level: Some(spec.home_level), gold: Some(50.0) }),
-            (1usize, BoardOverride { units: spec.away_base.clone(), augments: vec![], level: Some(spec.away_level), gold: Some(50.0) }),
-        ]);
-        let _ = ef.fight_full(&mut m, 0, Some(1), &rnd, &[], &[], &[], &[]);
+        let mut q = pool.queue.lock().unwrap();
+        for &(hp, oi, si) in jobs { q.push_back((hp, vec![(oi, si)])); }
     }
-    match mode {
-        "game" => run_bilateral_game(&spec, &rules, &data, &rnd, &args[3..]),
-        "evalpos" => run_evalpos(&spec, &rules, &data, &rnd, &args[3..]),
-        _ => panic!("unknown mode {mode}"),
-    }
-}
-
-fn pos_json(p: &Pos) -> serde_json::Value {
-    serde_json::Value::Array(p.iter().map(|&c| serde_json::json!([c/7, c%7])).collect())
-}
-fn pos_from_json(v: &serde_json::Value) -> Pos {
-    let mut p = [0u8; 8];
-    if let Some(arr) = v.as_array() {
-        for i in 0..arr.len().min(8) {
-            p[i] = (arr[i][0].as_i64().unwrap_or(0) * 7 + arr[i][1].as_i64().unwrap_or(0)) as u8;
+    pool.cv.notify_all();
+    let deadline = Instant::now() + Duration::from_secs_f64(timeout_s);
+    let mut checked = 0usize;
+    loop {
+        {
+            let dm = pool.done_map.lock().unwrap();
+            let mut n_have = 0;
+            for &(hp, oi, si) in jobs {
+                if dm.get(&hp).map_or(false, |cs| cs.obs.contains_key(&(oi, si))) { n_have += 1; }
+            }
+            checked = n_have;
         }
+        if checked >= jobs.len() || Instant::now() >= deadline { break; }
+        std::thread::sleep(Duration::from_millis(20));
     }
-    p
 }
-fn hamming(a: &Pos, b: &Pos, n: usize) -> usize { (0..n).filter(|&i| a[i] != b[i]).count() }
 
-/// Generate a large pool of plausible opponent pressure-move ("最后1-2秒极限换位") boards.
-/// Includes:
-///  - opponent's conventional board (index 0) and mirror_x (index 1)
-///  - main carry swapped to corner/flank positions, backline repositioned
-///  - frontline tanks shifted to bait or guard flanks, front-line unit swaps
-///  - with_items: also a subset of item-adjusted boards (e.g., tank anti-crit Bramble, carry Quicksilver/IE swap)
+
 fn build_opp_pressure_pool(spec: &Spec, seed: u64, n_target: usize, with_items: bool) -> Vec<Vec<Unit>> {
     let away = &spec.away_base;
     let mut out: Vec<Vec<Unit>> = Vec::new();
@@ -622,511 +434,380 @@ fn crossover_home(rng: &mut Rng, a: &Pos, b: &Pos, n: usize) -> Pos {
     crossover(rng, a, b, n)
 }
 
-/// Async evaluator specialized for (our_pos_index in batch, opp_board_index in away_boards, seed_id)
-/// Simpler than generic pool: submit explicit batches (Vec of (h_pos, opp_idx, seed_id)) and collect results
-/// with work-stealing threads (atomic index into task vector).
-fn eval_batch_parallel(threads: usize, cpus: &[usize], spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round,
-                       away_boards: &[Vec<Unit>], rule: Option<EarlyStopRule>, seed_base: u64, jobs: &[(Pos, usize, u32)], timeout_s: f64)
-                       -> Vec<(usize, f64, f64)> {
-    // returns Vec of (job_idx, wd, adv)
-    let n_jobs = jobs.len();
-    if n_jobs == 0 { return Vec::new(); }
-    let next = AtomicUsize::new(0);
-    let done = AtomicUsize::new(0);
-    let out: Vec<Mutex<Option<(usize, f64, f64)>>> = (0..n_jobs).map(|_| Mutex::new(None)).collect();
-    let stop = AtomicBool::new(false);
-
-    std::thread::scope(|s| {
-        for tid in 0..threads {
-            let spec = spec.clone(); let rules = rules.clone(); let data = data.clone(); let rnd = rnd.clone();
-            let cpus_v = cpus.to_vec();
-            let next = &next; let done = &done; let out = &out; let stop = &stop;
-            s.spawn(move || {
-                set_affinity(&cpus_v, tid);
-                let mut w = Worker::new(&rules, &data, &rnd);
-                // per-thread warmup (1 fight on job 0's data, untimed) so timing window is clean
-                let mut hp_w = default_pos(&spec);
-                hp_w[1] = (tid % 7) as u8; hp_w[2] = (tid % 6 + 1) as u8 * 7 / 6;
-                // build dummy away from away_boards[0] via engine_match directly
-                {
-                    let mut units_h = spec.home_base.clone();
-                    for i in 0..spec.n_home { units_h[i].2 = rc_of(hp_w[i]); }
-                    let mut units_a = away_boards[0].clone();
-                    let _ = &mut units_a;
-                    w.ef.overrides = HashMap::from([
-                        (0usize, BoardOverride { units: units_h, augments: vec![], level: Some(spec.home_level), gold: Some(50.0) }),
-                        (1usize, BoardOverride { units: away_boards[0].clone(), augments: vec![], level: Some(spec.away_level), gold: Some(50.0) }),
-                    ]);
-                    w.ef.early_rule = rule;
-                    w.m.rand = Box::new(tft_rng::PyRandom::new((seed_base + tid as u64) as u128));
-                    let _ = w.ef.fight_full(&mut w.m, 0, Some(1), &w.rnd, &[], &[], &[], &[]);
-                }
-                loop {
-                    if stop.load(Ordering::Relaxed) { break; }
-                    let j = next.fetch_add(1, Ordering::Relaxed);
-                    if j >= n_jobs { break; }
-                    let (hp, oi, si) = jobs[j];
-                    let mut units_h = spec.home_base.clone();
-                    for i in 0..spec.n_home { units_h[i].2 = rc_of(hp[i]); }
-                    w.ef.overrides = HashMap::from([
-                        (0usize, BoardOverride { units: units_h, augments: vec![], level: Some(spec.home_level), gold: Some(50.0) }),
-                        (1usize, BoardOverride { units: away_boards[oi].clone(), augments: vec![], level: Some(spec.away_level), gold: Some(50.0) }),
-                    ]);
-                    w.ef.early_rule = rule;
-                    w.ef.max_seconds = None;
-                    let seed = seed_base.wrapping_add((si as u64).wrapping_mul(7919));
-                    w.m.rand = Box::new(tft_rng::PyRandom::new(seed as u128));
-                    let r = w.ef.fight_full(&mut w.m, 0, Some(1), &w.rnd, &[], &[], &[], &[]);
-                    let wd = match r.home_won { Some(true) => 1.0, Some(false) => 0.0, None => 0.5 };
-                    let (_, _, a0, a1) = w.ef.final_state;
-                    *out[j].lock().unwrap() = Some((j, wd, (a0 - a1) as f64 / 10.0));
-                    done.fetch_add(1, Ordering::Relaxed);
-                }
-            });
-        }
-        let t0 = Instant::now();
-        while done.load(Ordering::Relaxed) < n_jobs && t0.elapsed().as_secs_f64() < timeout_s {
-            std::thread::sleep(Duration::from_millis(5));
-        }
-        stop.store(true, Ordering::Relaxed);
-    });
-
-    let mut res = Vec::new();
-    for (j, cell) in out.into_iter().enumerate() {
-        if let Some((_, wd, adv)) = cell.into_inner().unwrap() { res.push((j, wd, adv)); }
-    }
-    res
+fn pos_json(p: &Pos) -> serde_json::Value {
+    serde_json::Value::Array(p.iter().map(|&c| serde_json::json!([c/7, c%7])).collect())
 }
-
-/// Default away-board perturbations of an opponent board B (for last-1s "B plus follow-up move" robustness test)
-fn opp_neighbors_around_b(spec: &Spec, b_board: &[Unit], n_var: usize, seed: u64) -> Vec<Vec<Unit>> {
-    // build a Spec-like clone with away_base replaced by b_board, reuse build_opp_pressure_pool
-    let mut s2 = spec.clone();
-    s2.away_base = b_board.to_vec();
-    build_opp_pressure_pool(&s2, seed, n_var, false)
+fn pos_from_json(v: &serde_json::Value) -> Pos {
+    let mut p = [0u8; 8];
+    if let Some(arr) = v.as_array() {
+        for i in 0..arr.len().min(8) { p[i] = (arr[i][0].as_i64().unwrap_or(0) * 7 + arr[i][1].as_i64().unwrap_or(0)) as u8; }
+    }
+    p
 }
+fn hamming(a: &Pos, b: &Pos, n: usize) -> usize { (0..n).filter(|&i| a[i] != b[i]).count() }
 
-fn run_bilateral_game(spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round, args: &[String]) {
-    // game <mode> <budget_sec> <threads> <trial> <out.json>
-    // mode:
-    //   "single10": single-sided hillclimb against opponent default board ONLY (10s)
-    //   "ibr": Iterative Best-Response bilateral game (alternates home hillclimb & opponent best-response against home elites)
-    //   "pool_game": static opponent ensemble (20% default + 80% 6 variations, hillclimb on weighted win rate, no adversary reopt)
-    let mode = args[0].as_str();
-    let budget_sec: f64 = args[1].parse().unwrap();
-    let threads: usize = args[2].parse().unwrap();
-    let trial: u64 = args[3].parse().unwrap();
-    let out_path = args[4].as_str();
-
-    let cpus: Vec<usize> = {
-        let mut phys = Vec::new();
-        for r in 0..8 { for ccd in 1..12 { phys.push(ccd * 16 + r * 2); } } // avoid CCD 0 (reserved for sibling compile)
-        let sibs: Vec<usize> = phys.iter().map(|x| x + 1).collect();
-        let mut all = phys; all.extend(sibs);
-        all.into_iter().take(threads).collect()
-    };
-
-    let t0 = Instant::now();
-    let limit_ms = budget_sec * 1000.0;
-    let cur_ms = || t0.elapsed().as_secs_f64() * 1000.0;
-    let rule = Some(safe5_rule());
-    let n = spec.n_home;
-    let mut rng = Rng(777_777 + trial.wrapping_mul(991));
-
-    // Build opponent candidate pool:
-    //   - training pool (128 variations, seeds known to search)
-    //   - held-out pressure-move pool (40 variations from a completely separate generator seed, NEVER touched by training)
-    let opp_train_pool = build_opp_pressure_pool(spec, 444_000 + trial * 17, 128, false);
-    let opp_holdout_pool = build_opp_pressure_pool(spec, 9_911_223, 48, false);
-
-    // Filter heldout so it shares NO board with training pool!
-    let train_sigs: HashSet<Vec<(i32, i32)>> = opp_train_pool.iter().map(|b| b.iter().map(|u| u.2).collect()).collect();
-    let opp_holdout_clean: Vec<Vec<Unit>> = opp_holdout_pool.into_iter().filter(|b| {
-        !train_sigs.contains(&b.iter().map(|u| u.2).collect::<Vec<_>>())
-    }).take(32).collect();
-
-    // Utility state for home search
-    let mut home_archive: HashMap<Pos, Vec<(usize, u32, f64, f64)>> = HashMap::new(); // pos -> [(opp_idx_in_cur, seed_id, wd, adv)]
-    let mut opp_mix_weights: Vec<f64> = vec![0.0; opp_train_pool.len()];
-    // initial mixture: heavy on default opponent (40%), mirror (10%), others uniform small prior
-    let n_ot = opp_train_pool.len();
-    for i in 0..n_ot { opp_mix_weights[i] = 1.0 / (n_ot as f64); }
-    opp_mix_weights[0] = 0.40;
-    let rem = 0.50f64; let per_o = rem / (n_ot.max(2) - 1) as f64;
-    for i in 1..n_ot { opp_mix_weights[i] = per_o; }
-
-    let sample_opp_for_seed = |mix: &[f64], slot: u32| -> usize {
-        // deterministic mapping from seed_slot -> opp_index for common random numbers pairing!
-        // Each pair (home_cand A, home_cand B) evaluated on same `slot` fights the EXACT same opponent board AND same game seed!
-        // That makes pairwise comparisons paired across ALL dimensions (zero opponent variance)!
-        if mode == "single10" { return 0; }
-        let u = ((slot.wrapping_mul(2_654_435_761) ^ 0x9e3779b9) % 10_000) as f64 / 10_000.0;
-        let mut acc = 0.0;
-        for (i, &w) in mix.iter().enumerate() {
-            acc += w;
-            if u <= acc { return i; }
-        }
-        mix.len().saturating_sub(1)
-    };
-
-    // Batch evaluation helper on home candidates with common seed slots:
-    // For each candidate p and each requested slot s, evaluate against opp_board = opp_train_pool[sample_opp_for_seed(slot_for(p, s))]
-    // CRITICAL: to make candidates directly comparable, assign slot->opp mapping INDEPENDENT of candidate (function of slot only)!
-    let mut next_slot: u32 = 0;
-    let eval_home_wave = |cands: &[Pos], n_slots: usize, slot_offset: u32, timeout_s: f64,
-                          archive: &mut HashMap<Pos, Vec<(usize, u32, f64, f64)>>, mix: &[f64]| {
-        let mut jobs: Vec<(Pos, usize, u32)> = Vec::new();
-        let mut meta: Vec<(Pos, usize, u32)> = Vec::new(); // (pos, opp_idx, slot)
-        for &p in cands {
-            for s in 0..n_slots as u32 {
-                let slot = slot_offset + s;
-                let oi = sample_opp_for_seed(mix, slot);
-                let seed_id = slot; // slot determines seed (seed_base + slot*7919)
-                // skip if already evaluated for this (pos, opp_idx, seed_id)
-                let already = archive.get(&p).map_or(false, |v| v.iter().any(|&(o2, s2, _, _)| o2 == oi && s2 == seed_id));
-                if !already {
-                    jobs.push((p, oi, slot));
-                    meta.push((p, oi, slot));
-                }
-            }
-        }
-        if jobs.is_empty() { return; }
-        let res = eval_batch_parallel(threads, &cpus, spec, rules, data, rnd, &opp_train_pool, rule, 100_003, &jobs, timeout_s);
-        for (j, wd, adv) in res {
-            let (p, oi, sl) = meta[j];
-            archive.entry(p).or_default().push((oi, sl, wd, adv));
-        }
-    };
-    let _ = next_slot;
-
-    // Fitness for home candidate against current opponent mixture weights `mix`:
-    //  Use opponent-conditional win rates where we have >= 1 sample; shrink toward pool prior.
-    //  Since mix changes across rounds, evaluate on recent observations weighted by current mix.
-    let home_fitness = |p: &Pos, archive: &HashMap<Pos, Vec<(usize, u32, f64, f64)>>, mix: &[f64]| -> (f64, usize) {
-        let mut acc_w = 0.0; let mut acc_v = 0.0; let mut tot_n = 0usize;
-        let mut obs_by_o: HashMap<usize, Vec<(f64, f64)>> = HashMap::new();
-        for &(oi, _sl, wd, adv) in archive.get(p).map(|v| v.as_slice()).unwrap_or(&[]) {
-            obs_by_o.entry(oi).or_default().push((wd, adv));
-        }
-        for (oi, obs) in &obs_by_o {
-            let w_mix = mix.get(*oi).copied().unwrap_or(0.0);
-            if w_mix <= 0.0 { continue; }
-            let mean_w: f64 = obs.iter().map(|x| x.0).sum::<f64>() / obs.len() as f64;
-            let mean_a: f64 = obs.iter().map(|x| x.1).sum::<f64>() / obs.len() as f64;
-            // shrink opponent-conditional mean with 0.5 pseudo-counts to handle n=1 noise smoothly
-            let m_shr = (mean_w * obs.len() as f64 + 0.10) / (obs.len() as f64 + 0.5);
-            let f_o = m_shr + 0.015 * mean_a;
-            acc_w += w_mix; acc_v += w_mix * f_o;
-            tot_n += obs.len();
-        }
-        if acc_w > 0.0 { (acc_v / acc_w, tot_n) } else { (0.0, 0) }
-    };
-
-    let mut history = Vec::new();
-
-    if mode == "single10" {
-        // Pure single-sided hillclimb against opponent fixed default board (mode="single10")
-        let mut mix0 = vec![0.0f64; n_ot]; mix0[0] = 1.0;
-        let mut pop: Vec<Pos> = vec![default_pos(spec), mirror_x(&default_pos(spec), n)];
-        while pop.len() < 140 { pop.push(prior_pos_tactical(&mut rng, spec)); }
-        eval_home_wave(&pop, 2, 0, (budget_sec * 0.25).max(0.4), &mut home_archive, &mix0);
-
-        let gen_interval = (budget_sec * 1000.0 / 20.0).clamp(220.0, 500.0);
-        let mut gen = 0usize; let mut last_gen = 0.0;
-        while cur_ms() < limit_ms - 600.0 {
-            if cur_ms() - last_gen < gen_interval {
-                // use idle time to evaluate more seeds on top candidates? Sleep short then next gen
-                std::thread::sleep(Duration::from_millis(15));
-                continue;
-            }
-            last_gen = cur_ms(); gen += 1;
-            let mut ranked: Vec<(f64, Pos)> = home_archive.keys().map(|p| (home_fitness(p, &home_archive, &mix0).0, *p)).collect();
-            ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-            let elites: Vec<Pos> = ranked.iter().take(12).map(|x| x.1).collect();
-            let mut next_w: Vec<Pos> = Vec::new(); let mut seen = HashSet::new();
-            for &e in &elites { seen.insert(e); next_w.push(e); }
-            for a in elites.iter().take(5) {
-                for _ in 0..12 { let m = mutate_home(&mut rng, a, n, &spec.carry_idx); if seen.insert(m) { next_w.push(m); } }
-            }
-            while next_w.len() < 60 {
-                let p = if rng.f64() < 0.6 && !elites.is_empty() {
-                    let i1 = rng.gen(elites.len()); let i2 = rng.gen(elites.len()); let a = elites[i1]; let b = elites[i2]; crossover_home(&mut rng, &a, &b, n)
-                } else { prior_pos_tactical(&mut rng, spec) };
-                if seen.insert(p) { next_w.push(p); }
-            }
-            let off = (gen as u32) * 64 + 10_000;
-            let ns = if budget_sec >= 3.0 { 3 } else { 2 };
-            eval_home_wave(&next_w, ns, off, (gen_interval / 1000.0) * 0.85, &mut home_archive, &mix0);
-            history.push(serde_json::json!({"t_ms": cur_ms(), "gen": gen, "archive": home_archive.len()}));
-        }
-
-        // Final showdown: top 12 candidates on 24 fresh common seeds vs opponent board 0 -> pick real top
-        let mut pre_top: Vec<Pos> = {
-            let mut r: Vec<(f64, Pos)> = home_archive.keys().map(|p| (home_fitness(p, &home_archive, &mix0).0, *p)).collect();
-            r.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap()); r.into_iter().take(12).map(|x| x.1).collect()
-        };
-        let sd_jobs: Vec<(Pos, usize, u32)> = pre_top.iter().flat_map(|p| (0..24u32).map(move |s| (*p, 0usize, 5_000_000 + s))).collect();
-        let sd_res = eval_batch_parallel(threads, &cpus, spec, rules, data, rnd, &opp_train_pool[..1], rule, 3_333_333, &sd_jobs, (limit_ms - cur_ms()).max(0.1) / 1000.0);
-        let mut w_sum = vec![0.0f64; pre_top.len()];
-        for (j, wd, _) in sd_res { w_sum[j / 24] += wd; }
-        let mut fin_idx: Vec<usize> = (0..pre_top.len()).collect();
-        fin_idx.sort_by(|&a, &b| w_sum[b].partial_cmp(&w_sum[a]).unwrap());
-        let chosen: Vec<Pos> = fin_idx.iter().map(|&i| pre_top[i]).collect();
-        write_out(out_path, mode, budget_sec, trial, cur_ms(), &chosen, &opp_holdout_clean, &opp_train_pool, history);
-        return;
-    }
-
-    if mode == "pool_game" {
-        // Static ensemble: 30% default, 70% spread over first 8 variation boards, fixed mix (no adversary reoptimization)
-        let mix: Vec<f64> = (0..n_ot).map(|i| if i == 0 { 0.30 } else if i <= 8 { 0.70 / 8.0 } else { 0.0 }).collect();
-        let mut pop: Vec<Pos> = vec![default_pos(spec), mirror_x(&default_pos(spec), n)];
-        while pop.len() < 120 { pop.push(prior_pos_tactical(&mut rng, spec)); }
-        eval_home_wave(&pop, 2, 0, budget_sec * 0.25, &mut home_archive, &mix);
-        let mut gen = 0usize; let mut last_gen = 0.0;
-        let gen_interval = (budget_sec * 1000.0 / 16.0).clamp(250.0, 550.0);
-        while cur_ms() < limit_ms - 1200.0 {
-            if cur_ms() - last_gen < gen_interval { std::thread::sleep(Duration::from_millis(15)); continue; }
-            last_gen = cur_ms(); gen += 1;
-            let mut ranked: Vec<(f64, Pos)> = home_archive.keys().map(|p| (home_fitness(p, &home_archive, &mix).0, *p)).collect();
-            ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-            let elites: Vec<Pos> = ranked.iter().take(12).map(|x| x.1).collect();
-            let mut next_w: Vec<Pos> = elites.clone(); let mut seen: HashSet<Pos> = next_w.iter().copied().collect();
-            for a in elites.iter().take(6) {
-                for _ in 0..10 { let m = mutate_home(&mut rng, a, n, &spec.carry_idx); if seen.insert(m) { next_w.push(m); } }
-            }
-            while next_w.len() < 60 {
-                let p = if !elites.is_empty() { let i1 = rng.gen(elites.len()); let i2 = rng.gen(elites.len()); let a = elites[i1]; let b = elites[i2]; crossover_home(&mut rng, &a, &b, n) } else { prior_pos_tactical(&mut rng, spec) };
-                if seen.insert(p) { next_w.push(p); }
-            }
-            let off = (gen as u32) * 64 + 10_000;
-            eval_home_wave(&next_w, 2, off, (gen_interval / 1000.0) * 0.85, &mut home_archive, &mix);
-        }
-        // Final showdown: evaluate top 12 across ALL 8 ensemble opponents + default with 16 fresh seeds each -> rank by weighted mean
-        let mut r_pre: Vec<(f64, Pos)> = home_archive.keys().map(|p| (home_fitness(p, &home_archive, &mix).0, *p)).collect();
-        r_pre.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-        let cand_set: Vec<Pos> = r_pre.into_iter().take(12).map(|x| x.1).collect();
-        let top_boards: Vec<Vec<Unit>> = (0..9).map(|i| opp_train_pool[i].clone()).collect();
-        let w_boards = [0.30f64, 0.0875, 0.0875, 0.0875, 0.0875, 0.0875, 0.0875, 0.0875, 0.0875];
-        let mut jobs = Vec::new();
-        for (pi, p) in cand_set.iter().enumerate() {
-            for (oi, _) in top_boards.iter().enumerate() {
-                for s in 0..16u32 { jobs.push((*p, oi, (pi * 1000 + oi * 50 + s as usize) as u32)); }
-            }
-        }
-        let res = eval_batch_parallel(threads, &cpus, spec, rules, data, rnd, &top_boards, None, 5_555_555, &jobs, (limit_ms - cur_ms()).max(0.1) / 1000.0);
-        let mut cw = vec![vec![0.0f64; 16]; 12 * 9];
-        let mut cn = vec![0usize; 12 * 9];
-        // aggregate per pi,oi
-        let mut sum_po = vec![vec![0.0f64; 9]; 12]; let mut cnt_po = vec![vec![0usize; 9]; 12];
-        for (j, wd, _) in res { let pi = j / 144; let oi = (j % 144) / 16; sum_po[pi][oi] += wd; cnt_po[pi][oi] += 1; }
-        let mut scored: Vec<(f64, Pos)> = (0..cand_set.len()).map(|pi| {
-            let mut s = 0.0;
-            for oi in 0..9 { let wr = if cnt_po[pi][oi] > 0 { sum_po[pi][oi] / cnt_po[pi][oi] as f64 } else { 0.0 }; s += w_boards[oi] * wr; }
-            (s, cand_set[pi])
-        }).collect();
-        scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-        let chosen: Vec<Pos> = scored.into_iter().map(|x| x.1).collect();
-        write_out(out_path, mode, budget_sec, trial, cur_ms(), &chosen, &opp_holdout_clean, &opp_train_pool, history);
-        return;
-    }
-
-    // ================= mode == "ibr" (Iterative Best Response Bilateral Game) =================
-    // Rounds alternate:
-    //   Home search (~3.0s): improve home candidates against current mix
-    //   Opp best-response (~1.8s): search opponent pressure-pool to find opponent boards that BEAT our current top-5 home elites!
-    //   Update mix: add newly discovered strong adversary responses into opponent mixture (increase their probability)
-    // Total 10s budget -> 3-4 full cycles of (home search -> opp counter).
-
-    let rounds_cfg = if budget_sec <= 3.5 { 2 } else if budget_sec <= 6.0 { 3 } else { 4 };
-    // Build initial home population
-    let mut pop: Vec<Pos> = vec![default_pos(spec), mirror_x(&default_pos(spec), n)];
-    while pop.len() < 120 { pop.push(prior_pos_tactical(&mut rng, spec)); }
-
-    // Pre-build an opponent candidate pool for best-response search (distinct diverse set of 96 pressure positions)
-    let opp_cand_boards: Vec<Vec<Unit>> = opp_train_pool.clone();
-    let mut opp_reactive_opp_mix: Vec<(usize, f64)> = Vec::new(); // (opp_idx, cumulative adversary wins against top home elites)
-
-    let round_budget_ms = budget_sec * 1000.0 / (rounds_cfg as f64 + 0.35);
-    for r in 0..rounds_cfg {
-        // ---- Phase 1: Home search vs current opp mixture (budget ~62% of round) ----
-        let home_phase_ms = round_budget_ms * 0.62;
-        let h_end = (cur_ms() + home_phase_ms).min(limit_ms - 300.0);
-        if r == 0 {
-            eval_home_wave(&pop, 2, 0, home_phase_ms * 0.35 / 1000.0, &mut home_archive, &opp_mix_weights);
-        }
-        let mut gen = 0usize; let mut last_g = 0.0;
-        let g_int = (home_phase_ms / 5.0).clamp(180.0, 350.0);
-        while cur_ms() < h_end {
-            if cur_ms() - last_g < g_int { std::thread::sleep(Duration::from_millis(10)); continue; }
-            last_g = cur_ms(); gen += 1;
-            let mut ranked: Vec<(f64, Pos)> = home_archive.keys().map(|p| (home_fitness(p, &home_archive, &opp_mix_weights).0, *p)).collect();
-            ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-            let elites: Vec<Pos> = ranked.iter().take(12).map(|x| x.1).collect();
-            let mut next_w: Vec<Pos> = elites.clone(); let mut seen: HashSet<Pos> = next_w.iter().copied().collect();
-            for a in elites.iter().take(5) {
-                for _ in 0..12 { let m = mutate_home(&mut rng, a, n, &spec.carry_idx); if seen.insert(m) { next_w.push(m); } }
-            }
-            while next_w.len() < 56 {
-                let p = if !elites.is_empty() && rng.f64() < 0.8 {
-                    let i1 = rng.gen(elites.len().min(8)); let a = elites[i1]; mutate_home(&mut rng, &a, n, &spec.carry_idx)
-                } else { prior_pos_tactical(&mut rng, spec) };
-                if seen.insert(p) { next_w.push(p); }
-            }
-            let off = (r as u32 * 500 + gen as u32 * 40) + 20_000;
-            eval_home_wave(&next_w, 2, off, (g_int / 1000.0) * 0.85, &mut home_archive, &opp_mix_weights);
-        }
-
-        // ---- Phase 2: Opponent Best Response (Opp tries to find boards that maximize win vs current Top-5 Home elites) ----
-        // budget ~38% of round. We do 2 mini-generations of opponent evolution (start with 96 diverse boards + 64 mutations of best counters).
-        let opp_end = (cur_ms() + round_budget_ms * 0.38).min(limit_ms - 100.0);
-        let mut home_top5: Vec<Pos> = {
-            let mut ranked: Vec<(f64, Pos)> = home_archive.keys().map(|p| (home_fitness(p, &home_archive, &opp_mix_weights).0, *p)).collect();
-            ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-            let mut v = Vec::new();
-            for (_, p) in ranked {
-                if v.iter().all(|q: &Pos| hamming(q, &p, n) >= 1) { v.push(p); if v.len() >= 5 { break; } }
-            }
-            while v.len() < 5 { v.push(default_pos(spec)); }
-            v
-        };
-        // Candidate opponent board indices in opp_cand_boards:
-        let mut opp_scores: HashMap<usize, Vec<(f64, f64)>> = HashMap::new(); // board_idx -> vec of win-rates against each home elite? Store samples (win_of_home)
-        // Simpler direct evaluation using job indices (eval_batch_parallel returns (job_idx, wd, adv)):
-        // Build explicit jobs list and group by (oi, h_idx)
-        let mut eval_opp_groups = |cands: &[usize], n_seeds: u32, seed_base: u32, timeout_s: f64, store: &mut HashMap<usize, Vec<f64>>, h_list: &[Pos]| {
-            let mut jobs = Vec::new();
-            for &oi in cands {
-                for h_p in h_list.iter() {
-                    for s in 0..n_seeds { jobs.push((*h_p, oi, seed_base + s)); }
-                }
-            }
-            let res = eval_batch_parallel(threads, &cpus, spec, rules, data, rnd, &opp_cand_boards, rule, 400_001, &jobs, timeout_s);
-            // aggregate mean wd against each h_p for each oi
-            let per_o_group: usize = h_list.len() * n_seeds as usize;
-            let mut tmp: HashMap<usize, Vec<f64>> = HashMap::new();
-            for (orig_j, wd, _) in res {
-                let oi = jobs[orig_j].1;
-                // group per (oi, h_index) average:
-                let hi = (orig_j % per_o_group) / (n_seeds as usize);
-                // push wd keyed by (oi*16 + hi)? Store all raw wds per oi then average -> simple mean across h_list!
-                tmp.entry(oi).or_default().push(wd);
-            }
-            for (oi, vals) in tmp {
-                let mean_h_win: f64 = vals.iter().sum::<f64>() / vals.len() as f64;
-                // OPPONENT wants to MINIMIZE home win rate (or maximize 1 - home_wd). Store opp_strength = 1 - mean_home_wd
-                store.entry(oi).or_default().push(1.0 - mean_h_win);
-            }
-            let _ = per_o_group;
-        };
-
-        // Gen 0 of opponent BR: evaluate all first 96 diverse opponent boards on 2 seeds against home_top5
-        let cands0: Vec<usize> = (0..opp_cand_boards.len().min(96)).collect();
-        let opp_slice_ms = (opp_end - cur_ms()).max(50.0);
-        let mut st1: HashMap<usize, Vec<f64>> = HashMap::new();
-        eval_opp_groups(&cands0, 2, 100 + (r as u32) * 50, (opp_slice_ms * 0.85) / 1000.0, &mut st1, &home_top5);
-        let mut best_oi_ranked: Vec<(f64, usize)> = st1.iter().map(|(&oi, v)| (v.iter().sum::<f64>() / v.len() as f64, oi)).collect();
-        best_oi_ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-
-        // Top adversary boards from round r: add them to opponent mixture with high weight!
-        // We maintain an explicit list of "active adversary strategies" (board indices + weights).
-        // New top-4 adversary strategies get weight proportional to their strength (only if they beat us >20%).
-        let top_adversaries: Vec<(usize, f64)> = best_oi_ranked.iter().take(4).map(|x| (x.1, x.0)).collect();
-        // Blend weights into opp_mix_weights: exponential/replicator update (weight *= exp(eta * win_rate_of_that_opp_against_us))
-        // Compute each active opponent board's win rate against us in `opp_mix_weights`:
-        let mut raw_weights = vec![0.05f64; n_ot]; // baseline small prior on all boards so never fully ignored
-        raw_weights[0] += 0.15; // extra prior on opponent's conventional placement
-        for &(oi, strength) in &top_adversaries {
-            if oi < n_ot { raw_weights[oi] += 2.5 * strength.max(0.05); }
-        }
-        let tot_rw: f64 = raw_weights.iter().sum();
-        for i in 0..n_ot { opp_mix_weights[i] = raw_weights[i] / tot_rw; }
-
-        history.push(serde_json::json!({
-            "t_ms": cur_ms(), "round": r, "home_archive": home_archive.len(),
-            "top_opp_counters": top_adversaries.iter().map(|(oi, st)| serde_json::json!({"opp_idx": oi, "opp_win_strength": st})).collect::<Vec<_>>(),
-        }));
-
-        // ---- Phase 3: Now that opponent mix has updated to counter us, run a quick home re-optimization in remaining round budget ----
-        // (The next loop iteration's Phase 1 does this naturally; on the last round we do an extra home verification round below.)
-    }
-
-    // Final Home Response & Showdown: use remaining budget to find home candidate with highest expected win rate vs converged opp_mix_weights,
-    // verified on ALL active opponent boards with 12 common seeds each.
-    let remain_ms = (limit_ms - cur_ms()).max(150.0);
-    let mut pre_r: Vec<(f64, Pos)> = home_archive.keys().map(|p| (home_fitness(p, &home_archive, &opp_mix_weights).0, *p)).collect();
-    pre_r.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    // Candidates to verify: take top 10 from search archive PLUS mutations around top-4
-    let mut fin_cands: Vec<Pos> = pre_r.iter().take(10).map(|x| x.1).collect();
-    for i in 0..4 {
-        if i < fin_cands.len() {
-            let m = mutate_home(&mut rng, &fin_cands[i], n, &spec.carry_idx);
-            if !fin_cands.contains(&m) { fin_cands.push(m); }
-        }
-    }
-    let fin_cands_n = fin_cands.len().min(14);
-    fin_cands.truncate(fin_cands_n);
-
-    // Select top 10 active opponent boards by mixture weight
-    let mut mix_order: Vec<usize> = (0..n_ot).collect();
-    mix_order.sort_by(|&a, &b| opp_mix_weights[b].partial_cmp(&opp_mix_weights[a]).unwrap());
-    let active_opp_idx: Vec<usize> = mix_order.into_iter().take(10).collect();
-    let wts: Vec<f64> = active_opp_idx.iter().map(|&oi| opp_mix_weights[oi]).collect();
-    let wts_sum: f64 = wts.iter().sum();
-
-    // Build temporary away boards vector for evaluation (active opponent boards)
-    let val_boards: Vec<Vec<Unit>> = active_opp_idx.iter().map(|&oi| opp_train_pool[oi].clone()).collect();
-    let ns_sd = 16u32;
-    let mut jobs = Vec::new();
-    for p in &fin_cands {
-        for oi in 0..val_boards.len() {
-            for s in 0..ns_sd { jobs.push((*p, oi, s)); }
-        }
-    }
-    let res = eval_batch_parallel(threads, &cpus, spec, rules, data, rnd, &val_boards, rule, 7_777_777, &jobs, remain_ms / 1000.0);
-    let n_per_cand = val_boards.len() * ns_sd as usize;
-    let mut w_po = vec![vec![0.0f64; val_boards.len()]; fin_cands.len()];
-    let mut n_po = vec![vec![0usize; val_boards.len()]; fin_cands.len()];
-    for (orig_j, wd, _) in res {
-        let pi = orig_j / n_per_cand; let oi = (orig_j % n_per_cand) / (ns_sd as usize);
-        w_po[pi][oi] += wd; n_po[pi][oi] += 1;
-    }
-    let mut fin_scored: Vec<(f64, Pos)> = (0..fin_cands.len()).map(|pi| {
-        let mut s = 0.0; let mut wsum = 0.0;
-        for oi in 0..val_boards.len() {
-            let wr = if n_po[pi][oi] > 0 { w_po[pi][oi] / n_po[pi][oi] as f64 } else { 0.0 };
-            s += (wts[oi] / wts_sum) * wr; wsum += wts[oi] / wts_sum;
-        }
-        (if wsum > 0.0 { s / wsum } else { 0.0 }, fin_cands[pi])
-    }).collect();
-    fin_scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    let chosen: Vec<Pos> = fin_scored.iter().map(|x| x.1).collect();
-    let _ = cur_ms();
-
-    write_out(out_path, mode, budget_sec, trial, cur_ms(), &chosen, &opp_holdout_clean, &opp_train_pool, history);
-    let _ = opp_reactive_opp_mix;
-}
-
-fn opp_scores_store() -> HashMap<usize, Vec<f64>> { HashMap::new() }
-
-fn write_out(out_path: &str, mode: &str, budget_sec: f64, trial: u64, wall_ms: f64, chosen: &[Pos], heldout: &[Vec<Unit>], train_pool: &[Vec<Unit>], history: Vec<serde_json::Value>) {
+fn write_out(out_path: &str, mode: &str, budget_sec: f64, trial: u64, wall_ms: f64, chosen: &[Pos], heldout: &[Vec<Unit>]) {
     let out = serde_json::json!({
         "mode": mode, "budget_sec": budget_sec, "trial": trial, "actual_search_wall_ms": wall_ms,
         "best_pos_list": chosen.iter().map(pos_json).collect::<Vec<_>>(),
-        "n_heldout_boards": heldout.len(), "n_train_pool": train_pool.len(),
-        "history": history,
+        "n_heldout_boards": heldout.len(),
     });
     std::fs::write(out_path, serde_json::to_string_pretty(&out).unwrap()).unwrap();
-    // save heldout boards separately so a separate verifier script can evaluate chosen positions on fresh seeds
     let hv_out = format!("{}.heldout_boards.json", out_path);
     let hv_val: Vec<serde_json::Value> = heldout.iter().map(|b| {
         serde_json::Value::Array(b.iter().map(|u| serde_json::json!([u.0, u.1, u.2.0, u.2.1, u.3.iter().map(|n| n.as_str()).collect::<Vec<_>>()])).collect())
     }).collect();
     std::fs::write(&hv_out, serde_json::to_string(&hv_val).unwrap()).unwrap();
-    eprintln!("GAME {} trial={} budget={}s wall={:.0}ms chosen={} saved heldout {} boards", mode, trial, budget_sec, wall_ms, chosen.len(), heldout.len());
+    eprintln!("GAME {} trial={} budget={}s wall={:.0}ms chosen={} heldout={}", mode, trial, budget_sec, wall_ms, chosen.len(), heldout.len());
+    use std::io::Write as _;
+    let _ = std::io::stderr().flush();
+    std::process::exit(0);
+}
+
+fn cpu_list_88(threads: usize) -> Vec<usize> {
+    let mut phys = Vec::new();
+    for r in 0..8 { for ccd in 1..12 { phys.push(ccd * 16 + r * 2); } }
+    let sibs: Vec<usize> = phys.iter().map(|x| x + 1).collect();
+    let mut all = phys; all.extend(sibs);
+    all.into_iter().take(threads).collect()
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let mode = args[1].as_str();
+    let (spec, rnd) = load_spec(&args[2]);
+    let rules = Arc::new(Rules::load_default());
+    let data = Arc::new(ShopData::load_default());
+    { let _img = Image::load_default(); }
+    {
+        let image = Rc::new(Image::load_default());
+        let mut m = Match::new(rules.clone(), data.clone(), Box::new(tft_rng::PyRandom::new(1)), 8);
+        let mut ef = EngineFight::new(image);
+        ef.overrides = HashMap::from([
+            (0usize, BoardOverride { units: spec.home_base.clone(), augments: vec![], level: Some(spec.home_level), gold: Some(50.0) }),
+            (1usize, BoardOverride { units: spec.away_base.clone(), augments: vec![], level: Some(spec.away_level), gold: Some(50.0) }),
+        ]);
+        let _ = ef.fight_full(&mut m, 0, Some(1), &rnd, &[], &[], &[], &[]);
+    }
+    match mode {
+        "game" => run_bilateral_game(&spec, &rules, &data, &rnd, &args[3..]),
+        "matrix_game" => run_matrix_game(&spec, &rules, &data, &rnd, &args[3..]),
+        "evalpos" => run_evalpos(&spec, &rules, &data, &rnd, &args[3..]),
+        _ => panic!("unknown mode {mode}"),
+    }
+}
+
+fn run_bilateral_game(spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round, args: &[String]) {
+    // args: mode budget_sec threads trial out.json [init_pool_file]
+    let mode = args[0].as_str();
+    let budget_sec: f64 = args[1].parse().unwrap();
+    let threads: usize = args[2].parse().unwrap();
+    let trial: u64 = args[3].parse().unwrap();
+    let out_path = args[4].as_str();
+    let init_pool_file = args.get(5).cloned();
+    let cpus = cpu_list_88(threads);
+    let rule = Some(safe5_rule());
+
+    // Pre-create away_boards superset: [0..128] = train_pool, [128..176] = heldout boards (for dedicated BR pool or validation pool)
+    let train_pool = build_opp_pressure_pool(spec, 444_000 + trial * 17, 128, false);
+    let heldout_pool_all = build_opp_pressure_pool(spec, 9_911_223, 96, false);
+    let train_sigs: HashSet<Vec<(i32, i32)>> = train_pool.iter().map(|b| b.iter().map(|u| u.2).collect()).collect();
+    let heldout_clean: Vec<Vec<Unit>> = heldout_pool_all.into_iter().filter(|b| {
+        !train_sigs.contains(&b.iter().map(|u| u.2).collect::<Vec<_>>())
+    }).take(24).collect();
+
+    // Persistent pool 1 (home search): away_boards = train_pool, seeded with rule (safe5).
+    // Persistent pool 2 (opponent best-response): away_boards = train_pool too, and we encode (opp_idx, h_elite_idx, seed) using
+    // a dedicated set of synthetic Pos keys? NO — cleaner: run OPPONENT BR on pool 2 where `home_pos` passed to eval_matchup is our elite position,
+    // and we keep track via a SECOND pool instance per BR phase with away_boards = candidate opponent boards!
+    // Since BR only happens a few times and needs strict wall-clock timing (cannot block on scope join), give pool 2 a fixed away_boards list = candidate opp boards (96 boards):
+    // Then to test opponent board `oi` against home elite `h`, we pass home_pos = `h_pos`, away_board = train_pool[oi] (same pool 1 away_boards!),
+    // and we distinguish BR results from Home results by `done_map` key collision — avoid collision by giving pool 2 its OWN separate done_map!
+    // YES: spawn pool 2 with away_boards = train_pool too (identical boards!), and pool 2 has its own independent queue & done_map!
+    std::thread::scope(|scope| {
+        let hp_pool = spawn_cand_pool(scope, threads, &cpus, spec, rules, data, rnd, train_pool.clone(), rule, 100_003);
+        // Pool 2 for opponent BR gets half the threads? Both pools spawn `threads` threads — oversubscription during home phase if both active.
+        // Instead: use ONE pool, and distinguish BR jobs by wrapping home_pos's high bit? Pos is [u8;8] all used for 8 home units; can shift a dummy rotation?
+        // SIMPLEST CLEAN SOLUTION: run opponent BR on a second pool with `threads` threads, but BEFORE starting home search STOP pool 2, and only wake pool 2 during BR phases by pausing pool 1!
+        // Add `pause` AtomicBool to CandPool? Simpler: pool 1 and pool 2 BOTH share a single `queue`? No.
+        // Cleanest with zero extra code: one single CandPool whose `away_boards` is train_pool, and for BR we encode (oi, h_idx) into a virtual `home_pos` key in done_map ONLY AFTER RESULTS return?
+        // Use a tiny 2nd pool with 0 dedicated threads by adding tasks tagged? Keep it dead simple: spawn ONE pool of `threads` workers; BR jobs are added as (dummy_pos_key, vec![(oi_for_away_board, si)]) where `away_boards` of the single pool includes BOTH home evaluation boards AND opponent candidate boards — and a job for BR needs to place OUR home elite at home, so home_pos is the real home elite, which would collide with home evaluation on same (oi, si).
+        // Collision avoided if BR uses seed indices `si` in range 80_000_000+ AND (oi, si) only read from done_map of dummy entries! Even simpler: read BR results from a dedicated `br_results` map? Let's just add `results_by_uid` to CandPool for BR!
+        run_bilateral_game_impl(scope, spec, rules, data, rnd, mode, budget_sec, threads, trial, out_path, init_pool_file, &cpus, rule, &train_pool, &heldout_clean, &hp_pool);
+    });
+}
+
+fn run_bilateral_game_impl(
+    _scope: &std::thread::Scope<'_, '_>, spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round,
+    mode: &str, budget_sec: f64, threads: usize, trial: u64, out_path: &str, init_pool_file: Option<String>,
+    cpus: &[usize], rule: Option<EarlyStopRule>, train_pool: &[Vec<Unit>], heldout_clean: &[Vec<Unit>], hp_pool: &Arc<CandPool>,
+) {
+    // Warm up threads before starting budget clock: hp_pool workers each run 1 warmup fight at startup (~0.6s)
+    std::thread::sleep(Duration::from_millis(1200));
+
+    let t0 = Instant::now();
+    let limit_ms = budget_sec * 1000.0;
+    let cur_ms = || t0.elapsed().as_secs_f64() * 1000.0;
+    let n = spec.n_home;
+    let mut rng = Rng(777_777 + trial.wrapping_mul(991));
+    let base_pos = default_pos(spec);
+    let mx_pos = mirror_x(&base_pos, n);
+
+    let push_cand = |pool: &Arc<CandPool>, pos: &Pos, pairs: &[(u16, u32)], to_front: bool| {
+        let mut q = pool.queue.lock().unwrap();
+        if to_front { q.push_front((*pos, pairs.to_vec())); } else { q.push_back((*pos, pairs.to_vec())); }
+        drop(q);
+        pool.cv.notify_all();
+    };
+
+    // Opponent mixture weights over train_pool for IBR; for single10 board 0 only; for pool_game static mix.
+    let mut ibr_mix: Vec<f64> = vec![0.5 / (train_pool.len().max(2) - 1) as f64; train_pool.len()];
+    ibr_mix[0] = 0.4;
+
+    let opp_for_seed = |cur_mix: &[f64], si: u32| -> u16 {
+        if mode == "single10" { return 0; }
+        if mode == "pool_game" {
+            // 30% board 0, 70% spread on boards 1..8
+            if si % 10 < 3 { return 0; }
+            return (1 + ((si * 7) % 8) as usize) as u16;
+        }
+        let u = ((si.wrapping_mul(2_654_435_761) ^ (trial as u32).wrapping_mul(99991)) % 10_000) as f64 / 10_000.0;
+        let mut acc = 0.0;
+        for (i, &w) in cur_mix.iter().enumerate() { acc += w; if u <= acc { return i as u16; } }
+        0
+    };
+
+    let score_cand = |cs: &CandStats, min_req: usize| -> (f64, f64, usize) {
+        if cs.obs.len() < min_req { return (-1.0, 0.0, cs.obs.len()); }
+        let n = cs.obs.len();
+        let w: f64 = cs.obs.values().map(|x| x.0).sum();
+        let a: f64 = cs.obs.values().map(|x| x.1).sum();
+        let prior_n = 0.8; let prior_w = if mode == "single10" { 0.10 } else { 0.12 };
+        let shr = (w + prior_w) / (n as f64 + prior_n);
+        (shr + 0.01 * (a / n as f64), w / n as f64, n)
+    };
+
+    // Build initial population (optionally seeded by precomputed pool)
+    let mut initial: Vec<Pos> = Vec::new();
+    if let Some(f) = &init_pool_file {
+        if let Ok(txt) = std::fs::read_to_string(f) {
+            if let Ok(pv) = serde_json::from_str::<serde_json::Value>(&txt) {
+                if let Some(arr) = pv.as_array() {
+                    for item in arr.iter().take(64) { initial.push(pos_from_json(item)); }
+                }
+            }
+        }
+    }
+    initial.push(base_pos); initial.push(mx_pos);
+    while initial.len() < (if budget_sec <= 2.0 { 64 } else { 100 }) { initial.push(prior_pos_tactical(&mut rng, spec)); }
+    let mut s_seen = HashSet::new();
+    initial.retain(|p| s_seen.insert(*p));
+
+    for p in &initial {
+        let sids = [0u32, 1];
+        let pairs: Vec<(u16, u32)> = sids.iter().map(|&s| (opp_for_seed(&ibr_mix, s), s)).collect();
+        push_cand(hp_pool, p, &pairs, false);
+    }
+
+    let gen_interval_ms = if budget_sec <= 1.5 { 200.0 } else if budget_sec <= 4.0 { 380.0 } else { 600.0 };
+    let mut gen = 0usize;
+    let mut last_gen_ms = 0.0f64;
+
+    // IBR best-response schedule: rounds = 4 (for 10s) -> BR phase at 1.8s, 4.0s, 6.2s, 8.0s (each BR takes ~700ms to evaluate 32 opp candidates x 4 home elites x 2 seeds = 256 fights).
+    // Run BR using a SECOND small pool spawned ONCE with its own threads (cpus 1..1? No, share CPU cores -> instead run BR on hp_pool using direct per-job blocking helper? hp_pool stores by pos).
+    // Cleanest BR on hp_pool: for BR, we evaluate home elites against 32 candidate opponent boards by temporarily pushing (home_pos, (oi, si_in_br_range)) — this DOES write into home archive for that home_pos with opponent oi and seed si_in_br_range!
+    // If si is drawn from `br_seed_pool` (si in 70_000_000..80_000_000), score_cand later would include these opponent-biased samples and bias home archive!
+    // Solution: filter score_cand to ONLY use seeds < 80_000_000! BR jobs use si >= 80_000_000, and we read BR results from done_map directly filtering si >= 80_000_000!
+    let is_br_si = |si: u32| -> bool { si >= 80_000_000 };
+    // Redefine score_cand filtering out BR seed ids:
+    let score_cand_clean = |cs: &CandStats, min_req: usize| -> (f64, f64, usize) {
+        let vals: Vec<(f64, f64)> = cs.obs.iter().filter(|(k, _)| !is_br_si(k.1)).map(|(_, &v)| v).collect();
+        if vals.len() < min_req { return (-1.0, 0.0, vals.len()); }
+        let n = vals.len();
+        let w: f64 = vals.iter().map(|x| x.0).sum(); let a: f64 = vals.iter().map(|x| x.1).sum();
+        let prior_n = 0.8; let prior_w = if mode == "single10" { 0.10 } else { 0.12 };
+        let shr = (w + prior_w) / (n as f64 + prior_n);
+        (shr + 0.01 * (a / n as f64), w / n as f64, n)
+    };
+
+    let mut br_done_rounds = 0usize;
+    let br_round_count = if budget_sec < 4.5 { 2 } else { 4 };
+    let first_br_ms = if budget_sec >= 8.0 { 1800.0 } else { 1100.0 };
+    let br_spacing_ms = (limit_ms - first_br_ms - 1500.0).max(1000.0) / (br_round_count as f64);
+
+    while cur_ms() < limit_ms - (budget_sec * 0.10 * 1000.0).min(850.0).max(150.0) {
+        // Trigger an opponent Best-Response phase when schedule reached
+        if mode == "ibr" && br_done_rounds < br_round_count && cur_ms() >= first_br_ms + (br_done_rounds as f64) * br_spacing_ms {
+            let round_start = cur_ms();
+            let br_time_budget_ms = if budget_sec >= 8.0 { 1300.0 } else { 800.0 };
+            // Pick current top 4 home elites (scored on clean home seeds)
+            let h_top = {
+                let dm = hp_pool.done_map.lock().unwrap();
+                let mut r: Vec<(f64, Pos)> = dm.iter().filter_map(|(p, cs)| { let (f, _, n) = score_cand_clean(cs, 2); if n >= 2 { Some((f, *p)) } else { None } }).collect();
+                r.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+                let mut v = Vec::new();
+                for (_, p) in r { if v.iter().all(|q: &Pos| hamming(q, &p, n) >= 2) { v.push(p); if v.len() >= 4 { break; } } }
+                if v.is_empty() { v.push(base_pos); }
+                v
+            };
+            // Candidate opponent boards: pick 24 diverse opponent boards from train_pool (indices 1..96) + board 0 & mirror
+            let opp_cand_ois: Vec<u16> = {
+                let mut v = vec![0u16, 1u16];
+                for k in 0..22 { v.push((2 + ((br_done_rounds * 23 + k * 7) % 90)) as u16); }
+                v
+            };
+            // Submit each (home_elite, opp_board, 2 BR seeds) to hp_pool; reads from done_map after br_wait_ms (capped!)
+            let br_s_base = 80_000_000u32 + (br_done_rounds as u32) * 10_000;
+            for &h in &h_top {
+                for &oi in &opp_cand_ois {
+                    let pairs = [(oi, br_s_base), (oi, br_s_base + 1)];
+                    push_cand(hp_pool, &h, &pairs, false);
+                }
+            }
+            let wait_deadline_ms = (round_start + br_time_budget_ms).min(limit_ms - 900.0);
+            while cur_ms() < wait_deadline_ms { std::thread::sleep(Duration::from_millis(10)); }
+
+            // Read BR results: for each opponent board oi, mean home-win rate across h_top (and BR seeds completed) -> opponent strength = 1 - home_wr
+            let dm = hp_pool.done_map.lock().unwrap();
+            let mut oi_strength: Vec<(u16, f64)> = Vec::new();
+            for &oi in &opp_cand_ois {
+                let mut vals = Vec::new();
+                for &h in &h_top {
+                    if let Some(cs) = dm.get(&h) {
+                        for s in [br_s_base, br_s_base + 1] {
+                            if let Some(&v) = cs.obs.get(&(oi, s)) { vals.push(v.0); }
+                        }
+                    }
+                }
+                if !vals.is_empty() {
+                    let home_wr = vals.iter().sum::<f64>() / vals.len() as f64;
+                    oi_strength.push((oi, 1.0 - home_wr)); // higher = opponent beats us harder
+                }
+            }
+            drop(dm);
+            oi_strength.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
+            // Replicator update of opponent mixture: boost top-5 adversarial boards that exploit our current elites!
+            // Decay all weights by 0.6 and redistribute 0.4 mass: 60% of that to current top counters (concentration ~0.06 each), 40% uniform
+            let mut new_mix = vec![0.0f64; train_pool.len()];
+            for i in 0..train_pool.len() { new_mix[i] = ibr_mix[i] * 0.55; }
+            new_mix[0] += 0.10; // retain anchor on opponent default board (10%)
+            let top_c: usize = oi_strength.len().min(5);
+            let mut cnt_pos = 0;
+            for &(oi, st) in oi_strength.iter().take(5) {
+                if st > 0.35 {
+                    new_mix[oi as usize] += (0.30 / top_c.max(1) as f64) * (st / 0.7).min(1.5);
+                    cnt_pos += 1;
+                }
+            }
+            if cnt_pos == 0 {
+                // even if no single board crushes us, reinforce top 2 relative counters mildly
+                for &(oi, _) in oi_strength.iter().take(2) { new_mix[oi as usize] += 0.06; }
+            }
+            // normalize
+            let ssum: f64 = new_mix.iter().sum();
+            for x in new_mix.iter_mut() { *x /= ssum; }
+            ibr_mix = new_mix;
+            br_done_rounds += 1;
+            // Clear stale home queue items that don't match new mix? Keep queue bounded: trim queue to <= threads*4
+            {
+                let mut q = hp_pool.queue.lock().unwrap();
+                while q.len() > threads * 3 { q.pop_back(); }
+            }
+            hp_pool.cv.notify_all();
+            continue;
+        }
+
+        // Home improvement step
+        if cur_ms() - last_gen_ms >= gen_interval_ms {
+            last_gen_ms = cur_ms(); gen += 1;
+            let dm = hp_pool.done_map.lock().unwrap();
+            let mut ranked: Vec<(f64, Pos)> = dm.iter().filter_map(|(p, cs)| {
+                let (f, _, n) = score_cand_clean(cs, 2);
+                if n >= 2 { Some((f, *p)) } else { None }
+            }).collect();
+            drop(dm);
+            ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+            let elites: Vec<Pos> = ranked.iter().take(12).map(|x| x.1).collect();
+
+            // Verify top elites on fresh common seeds (so seed selection doesn't overfit)
+            for &e in elites.iter().take(8) {
+                let s_base = 1000 + (gen as u32) * 32;
+                let pairs: Vec<(u16, u32)> = (0..4u32).map(|j| { let s = s_base + j; (opp_for_seed(&ibr_mix, s), s) }).collect();
+                push_cand(hp_pool, &e, &pairs, true);
+            }
+
+            let mut next_w: Vec<Pos> = Vec::new();
+            let mut seen: HashSet<Pos> = elites.iter().copied().collect();
+            for (ei, a) in elites.iter().take(5).enumerate() {
+                let u = if ei % 2 == 0 { spec.carry_idx[0] } else { spec.carry_idx.get(1).copied().unwrap_or(0) };
+                for k in 0..10 {
+                    let cell = ((k * 3 + gen + ei) % 28) as u8;
+                    let mut p = *a; p[u] = cell;
+                    if seen.insert(p) { next_w.push(p); }
+                }
+                for _ in 0..4 {
+                    let mp = mutate_home(&mut rng, a, n, &spec.carry_idx);
+                    if seen.insert(mp) { next_w.push(mp); }
+                }
+            }
+            while next_w.len() < (if budget_sec <= 1.5 { 40 } else { 60 }) {
+                let p = if !elites.is_empty() && rng.f64() < 0.7 {
+                    let i1 = rng.gen(elites.len().min(8)); let i2 = rng.gen(elites.len().min(8));
+                    let a = elites[i1]; let b = elites[i2];
+                    crossover_home(&mut rng, &a, &b, n)
+                } else { prior_pos_tactical(&mut rng, spec) };
+                if seen.insert(p) { next_w.push(p); }
+            }
+            let s_base2 = 50_000 + (gen as u32) * 64;
+            let n_s_new = if budget_sec <= 1.5 { 2 } else { 3 };
+            for p in &next_w {
+                let pairs: Vec<(u16, u32)> = (0..n_s_new as u32).map(|j| { let s = s_base2 + j; (opp_for_seed(&ibr_mix, s), s) }).collect();
+                push_cand(hp_pool, p, &pairs, false);
+            }
+        }
+        std::thread::sleep(Duration::from_millis(8));
+    }
+
+    // Final Showdown: top 8 candidates verified on exact same fresh seeds vs active opponent boards (paired!)
+    let remaining_ms = (limit_ms - cur_ms()).max(80.0);
+    let pre: Vec<Pos> = {
+        let dm = hp_pool.done_map.lock().unwrap();
+        let mut r: Vec<(f64, Pos)> = dm.iter().map(|(p, cs)| (score_cand_clean(cs, 1).0, *p)).collect();
+        r.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+        r.into_iter().map(|x| x.1).collect()
+    };
+    let mut top8: Vec<Pos> = Vec::new();
+    for p in pre {
+        if !top8.contains(&p) { top8.push(p); if top8.len() >= 8 { break; } }
+    }
+    while top8.len() < 8 { top8.push(base_pos); }
+
+    let sd_pairs: Vec<(u16, u32)> = if mode == "single10" {
+        (0..8u32).map(|j| (0u16, 900_000 + j)).collect()
+    } else {
+        // 8 active opponent boards sampled deterministically from top-weight boards of current mix
+        let mut m_idx: Vec<usize> = (0..train_pool.len()).collect();
+        m_idx.sort_by(|&a, &b| ibr_mix[b].partial_cmp(&ibr_mix[a]).unwrap());
+        (0..8usize).map(|k| { let oi = m_idx[k % m_idx.len()] as u16; (oi, 900_000 + k as u32) }).collect()
+    };
+    let mut sd_jobs = Vec::new();
+    for &p in &top8 { for &(oi, si) in &sd_pairs { sd_jobs.push((p, oi, si)); } }
+    run_eval_batch_blocking(hp_pool, &sd_jobs, remaining_ms / 1000.0);
+    let dm = hp_pool.done_map.lock().unwrap();
+    let mut fin_scored: Vec<(f64, Pos)> = top8.iter().map(|p| {
+        let cs = dm.get(p).cloned().unwrap_or_default();
+        let vals: Vec<f64> = sd_pairs.iter().filter_map(|k| cs.obs.get(k).map(|x| x.0)).collect();
+        let (hist_f, _, _) = score_cand_clean(&cs, 1);
+        let sd_mean = if vals.is_empty() { hist_f } else { vals.iter().sum::<f64>() / vals.len() as f64 };
+        (0.55 * sd_mean + 0.45 * hist_f, *p)
+    }).collect();
+    fin_scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+    let chosen: Vec<Pos> = fin_scored.into_iter().map(|x| x.1).collect();
+    write_out(out_path, mode, budget_sec, trial, cur_ms(), &chosen, heldout_clean);
+    let _ = (rules, data, rnd, cpus, rule, threads, _scope);
 }
 
 fn run_evalpos(spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round, args: &[String]) {
-    // evalpos <positions.json> <away_boards.json> <seeds> <seed_base> <threads> <rule: none|safe5>
     let pfile = args[0].as_str();
     let abfile = args[1].as_str();
     let seeds: u32 = args[2].parse().unwrap();
@@ -1135,38 +816,330 @@ fn run_evalpos(spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Roun
     let rule = if args.get(5).map_or(false, |s| s == "safe5") { Some(safe5_rule()) } else { None };
 
     let pv: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(pfile).unwrap()).unwrap();
-    let positions: Vec<Pos> = pv.as_array().unwrap().iter().map(pos_from_json).collect();
+    let positions = Arc::new(pv.as_array().unwrap().iter().map(pos_from_json).collect::<Vec<Pos>>());
     let av: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(abfile).unwrap()).unwrap();
-    let away_boards: Vec<Vec<Unit>> = av.as_array().unwrap().iter().map(|arr| {
+    let away_boards = Arc::new(av.as_array().unwrap().iter().map(|arr| {
         arr.as_array().map(|a| parse_board(&serde_json::Value::Array(a.clone()))).unwrap_or_default()
-    }).collect();
-
-    let cpus: Vec<usize> = {
-        let mut phys = Vec::new();
-        for r in 0..8 { for ccd in 1..12 { phys.push(ccd * 16 + r * 2); } }
-        let sibs: Vec<usize> = phys.iter().map(|x| x + 1).collect();
-        let mut all = phys; all.extend(sibs);
-        all.into_iter().take(threads).collect()
-    };
-
-    let mut jobs = Vec::new();
-    for (pi, p) in positions.iter().enumerate() {
-        for oi in 0..away_boards.len() {
-            for s in 0..seeds { jobs.push((*p, oi, (pi * 100000 + (s as usize)) as u32)); }
-        }
-    }
+    }).collect::<Vec<Vec<Unit>>>());
+    let cpus = cpu_list_88(threads);
     let t0 = Instant::now();
-    // run in chunks of 30s timeout? Pass generous timeout for full fights
-    let res = eval_batch_parallel(threads, &cpus, spec, rules, data, rnd, &away_boards, rule, seed_base, &jobs, 900.0);
-    let mut acc: HashMap<(usize, usize), (f64, usize)> = HashMap::new();
-    for (j, wd, _) in res.iter() {
-        let pi = jobs[*j].2 as usize / 100000; let oi = jobs[*j].1;
-        let e = acc.entry((pi, oi)).or_insert((0.0, 0)); e.0 += *wd; e.1 += 1;
-    }
+
+    let next = Arc::new(AtomicUsize::new(0));
+    let done = Arc::new(AtomicUsize::new(0));
+    let total_jobs = positions.len() * away_boards.len() * (seeds as usize);
+    let out_map: Arc<Vec<Mutex<f64>>> = Arc::new((0..total_jobs).map(|_| Mutex::new(0.0f64)).collect());
+    let n_done_flags: Arc<Vec<AtomicBool>> = Arc::new((0..total_jobs).map(|_| AtomicBool::new(false)).collect());
+
+    std::thread::scope(|scope| {
+        for tid in 0..threads {
+            let spec = spec.clone();
+            let rules = rules.clone(); let data = data.clone(); let rnd = rnd.clone();
+            let next = next.clone(); let done = done.clone();
+            let out_map = out_map.clone(); let done_flags = n_done_flags.clone();
+            let positions = positions.clone(); let away_boards = away_boards.clone();
+            let cpus_v = cpus.clone();
+            scope.spawn(move || {
+                set_affinity(&cpus_v, tid);
+                let mut w = Worker::new(&rules, &data, &rnd);
+                w.eval_matchup(&spec, &default_pos(&spec), &away_boards[0], 555 + tid as u64, rule);
+                loop {
+                    let j = next.fetch_add(1, Ordering::Relaxed);
+                    if j >= total_jobs { break; }
+                    let pi = j / (away_boards.len() * seeds as usize);
+                    let rem = j % (away_boards.len() * seeds as usize);
+                    let oi = rem / (seeds as usize);
+                    let si = rem % (seeds as usize);
+                    let hp = positions[pi];
+                    let seed = seed_base.wrapping_add((si as u64).wrapping_mul(7919));
+                    let (wd, _, _) = w.eval_matchup(&spec, &hp, &away_boards[oi], seed, rule);
+                    *out_map[j].lock().unwrap() = wd;
+                    done_flags[j].store(true, Ordering::Relaxed);
+                    done.fetch_add(1, Ordering::Relaxed);
+                }
+            });
+        }
+        let t_start = Instant::now();
+        while done.load(Ordering::Relaxed) < total_jobs && t_start.elapsed().as_secs() < 1800 {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    });
     let out: Vec<serde_json::Value> = (0..positions.len()).map(|pi| {
-        let per_b: Vec<f64> = (0..away_boards.len()).map(|oi| acc.get(&(pi, oi)).map_or(0.0, |x| x.0 / x.1.max(1) as f64)).collect();
+        let per_b: Vec<f64> = (0..away_boards.len()).map(|oi| {
+            let mut s = 0.0; let mut n = 0usize;
+            for si in 0..(seeds as usize) {
+                let j = pi * (away_boards.len() * seeds as usize) + oi * (seeds as usize) + si;
+                if n_done_flags[j].load(Ordering::Relaxed) { s += *out_map[j].lock().unwrap(); n += 1; }
+            }
+            if n == 0 { 0.0 } else { s / n as f64 }
+        }).collect();
         serde_json::json!({ "i": pi, "per_board_wr": per_b })
     }).collect();
     std::fs::write(format!("{pfile}.out.json"), serde_json::to_string(&out).unwrap()).unwrap();
-    eprintln!("EVALPOS {} pos x {} boards x {} seeds in {:.1}s ({} fights)", positions.len(), away_boards.len(), seeds, t0.elapsed().as_secs_f64(), res.len());
+    eprintln!("EVALPOS {} pos x {} boards x {} seeds in {:.1}s", positions.len(), away_boards.len(), seeds, t0.elapsed().as_secs_f64());
+    use std::io::Write as _;
+    let _ = std::io::stderr().flush();
+    std::process::exit(0);
+}
+
+/// 12 human-plausible opponent pressure-move archetypes (human prior weighted):
+/// 0: original default placement (weight highest)
+/// 1: mirror_x
+/// 2-5: main carry swapped with left/right backline flanks (last-second corner shift)
+/// 6-8: front tank shifted to left/right/center edge to intercept our carry
+/// 9-11: swap two frontline units (classic last-second bodyguard swap)
+fn human_opp_archetypes(spec: &Spec) -> Vec<(Vec<Unit>, f64, String)> {
+    let away = &spec.away_base;
+    let mut out: Vec<(Vec<Unit>, f64, String)> = Vec::new();
+    out.push((away.clone(), 3.0, "opp_default".into())); // weight 3 -> 3/(3+1+...) highest prior
+    out.push((away.iter().map(|u| (u.0.clone(), u.1, (u.2.0, 6 - u.2.1), u.3.clone())).collect(), 1.5, "opp_mirror".into()));
+
+    // find main carry index
+    let mut carry_i = 0usize; let mut best_sc = -1i32;
+    for (i, u) in away.iter().enumerate() {
+        let mut sc = u.3.len() as i32 * 10;
+        for kw in ["Jhin", "Jinx", "Vayne", "Ahri", "Yasuo", "Yone", "Kayle", "Viego"] {
+            if u.0.contains(kw) { sc += 100; }
+        }
+        if sc > best_sc { best_sc = sc; carry_i = i; }
+    }
+
+    let do_swap = |base: &[Unit], i: usize, j: usize| -> Vec<Unit> {
+        let mut b = base.to_vec(); b[i].2 = base[j].2; b[j].2 = base[i].2; b
+    };
+
+    // carry lateral / corner moves via swapping with another backline unit or free cell occupant
+    let mut carry_targets = Vec::new();
+    for &c in &[0i32, 6, 1, 5, 2, 4] {
+        for &r in &[0i32, 1] {
+            if let Some(j) = away.iter().position(|u| u.2 == (r, c)) {
+                if j != carry_i { carry_targets.push(j); }
+            }
+        }
+    }
+    carry_targets.sort(); carry_targets.dedup();
+    for &j in carry_targets.iter().take(4) {
+        out.push((do_swap(away, carry_i, j), 1.0, format!("opp_carry_swap_{}", j)));
+    }
+
+    // tank 0 swaps with other frontline units (cols 0, 6, center)
+    let mut front_js: Vec<usize> = (0..away.len()).filter(|&i| i != 0 && away[i].2.0 >= 2).collect();
+    front_js.sort_by_key(|&j| (away[j].2.1 - 3).abs());
+    // pick leftmost, rightmost, mid
+    if front_js.len() >= 2 {
+        out.push((do_swap(away, 0, front_js[0]), 1.0, "opp_tank_swap_a".into()));
+        out.push((do_swap(away, 0, *front_js.last().unwrap()), 1.0, "opp_tank_swap_b".into()));
+    }
+
+    // swap carry with a mid-row unit (row 1/2)
+    if let Some(jm) = away.iter().position(|u| u.2.0 == 1 || u.2.0 == 2) {
+        if jm != carry_i { out.push((do_swap(away, carry_i, jm), 0.8, "opp_carry_inner".into())); }
+    }
+    // one more swap: frontline swap not involving tank 0
+    let fl: Vec<usize> = (0..away.len()).filter(|&i| away[i].2.0 >= 2).collect();
+    if fl.len() >= 3 {
+        out.push((do_swap(away, fl[1], fl[2]), 0.7, "opp_front_swap2".into()));
+    }
+    out
+}
+
+fn run_matrix_game(spec: &Spec, rules: &Arc<Rules>, data: &Arc<ShopData>, rnd: &Round, args: &[String]) {
+    // args: <sub_mode: single|matrix> <budget_sec> <threads> <trial> <out.json>
+    // "single": pure single-sided hillclimb on opponent default board for whole budget
+    // "matrix": first 45% budget hillclimbs on a blend (60% default + 40% top archetypes), last 55% budget runs exact matrix
+    //           evaluation of top 16 candidates across all 12 human archetypes (4 common seeds each -> 16*12*4 = 768 fights)
+    let sub_mode = args[0].as_str();
+    let budget_sec: f64 = args[1].parse().unwrap();
+    let threads: usize = args[2].parse().unwrap();
+    let trial: u64 = args[3].parse().unwrap();
+    let out_path = args[4].as_str();
+    let cpus = cpu_list_88(threads);
+    let rule = Some(safe5_rule());
+
+    let arch = human_opp_archetypes(spec);
+    let n_arch = arch.len();
+    let arch_weights: Vec<f64> = arch.iter().map(|x| x.1).collect();
+    let wsum: f64 = arch_weights.iter().sum();
+    let norm_w: Vec<f64> = arch_weights.iter().map(|w| w / wsum).collect();
+
+    // Away board table for pool: [0..n_arch-1] = archetype boards
+    let away_boards: Vec<Vec<Unit>> = arch.iter().map(|x| x.0.clone()).collect();
+    let mut sargs: Vec<String> = args.to_vec();
+    // Reuse CandPool engine directly:
+    std::thread::scope(|scope| {
+        let p = spawn_cand_pool(scope, threads, &cpus, spec, rules, data, rnd, away_boards.clone(), rule, 100_003);
+        // Warm-up 1 fight per worker (~0.5s, outside budget)
+        std::thread::sleep(Duration::from_millis(900));
+
+        let t0 = Instant::now();
+        let limit_ms = budget_sec * 1000.0;
+        let cur_ms = || t0.elapsed().as_secs_f64() * 1000.0;
+        let n = spec.n_home;
+        let mut rng = Rng(31337 + trial * 7919);
+        let base_pos = default_pos(spec);
+        let mx_pos = mirror_x(&base_pos, n);
+
+        // Phase 1: exploration + hillclimb to build candidate pool (first 45% for matrix, 100% for single)
+        let explore_end_ms = if sub_mode == "matrix" { limit_ms * 0.45 } else { limit_ms * 0.92 };
+        let mut pop: Vec<Pos> = vec![base_pos, mx_pos];
+        while pop.len() < 96 { pop.push(prior_pos_tactical(&mut rng, spec)); }
+
+        // Push initial population on 2 seeds vs board 0 (or archetype mix for matrix)
+        for pos in &pop {
+            let pairs: Vec<(u16, u32)> = if sub_mode == "single" || pos == &base_pos {
+                vec![(0, 0), (0, 1)]
+            } else {
+                // half on board 0, half on archetype board 1..n_arch-1
+                vec![(0, 2), ((1 + (rng.gen(n_arch - 1))) as u16, 3)]
+            };
+            push_pair_to_pool(&p, *pos, pairs);
+        }
+
+        eprintln!("DBG phase1 start limit_ms={} explore_end_ms={}", limit_ms, explore_end_ms);
+        let mut gen = 0usize; let mut last_g = 0.0;
+        while cur_ms() < explore_end_ms {
+            if cur_ms() - last_g < 320.0 { std::thread::sleep(Duration::from_millis(10)); continue; }
+            last_g = cur_ms(); gen += 1;
+            let dm = p.done_map.lock().unwrap();
+            let mut ranked: Vec<(f64, Pos)> = dm.iter().filter_map(|(pos, cs)| {
+                if cs.obs.len() >= 2 {
+                    let w: f64 = cs.obs.values().map(|x| x.0).sum();
+                    let a: f64 = cs.obs.values().map(|x| x.1).sum();
+                    Some(((w + 0.1) / (cs.obs.len() as f64 + 0.5) + 0.01 * a / cs.obs.len() as f64, *pos))
+                } else { None }
+            }).collect();
+            drop(dm);
+            ranked.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+            let elites: Vec<Pos> = ranked.iter().take(12).map(|x| x.1).collect();
+            let mut next_w = Vec::new(); let mut seen: HashSet<Pos> = HashSet::new();
+            for &e in &elites { seen.insert(e); next_w.push(e); }
+            for (ei, a) in elites.iter().take(5).enumerate() {
+                let u = spec.carry_idx[ei % spec.carry_idx.len()].min(n - 1);
+                for k in 0..12 {
+                    let mut q = *a; q[u] = ((k * 2 + gen + ei) % 28) as u8;
+                    if seen.insert(q) { next_w.push(q); }
+                }
+            }
+            while next_w.len() < 56 {
+                let q = if !elites.is_empty() { let ep = elites[rng.gen(elites.len().min(8))]; mutate_home(&mut rng, &ep, n, &spec.carry_idx) } else { prior_pos_tactical(&mut rng, spec) };
+                if seen.insert(q) { next_w.push(q); }
+            }
+            for pos in &next_w {
+                let pairs = if sub_mode == "single" { vec![(0, (10000 + gen * 8) as u32), (0, (10001 + gen * 8) as u32)] }
+                            else { vec![(0, (10000 + gen * 8) as u32), ((1 + (gen + rng.gen(n_arch - 1)) % (n_arch - 1)) as u16, (10001 + gen * 8) as u32)] };
+                push_pair_to_pool(&p, *pos, pairs);
+            }
+        }
+
+        eprintln!("DBG phase1 end cur_ms={}", cur_ms());
+        // Phase 2: MATRIX SHOWDOWN — pick top 14 diverse candidates (plus base & mirror) and evaluate EVERY candidate against
+        // EVERY archetype board on the EXACT SAME 4 common seed IDs (per archetype) for exact apples-to-apples matrix!
+        let pre_rank = {
+            let dm = p.done_map.lock().unwrap();
+            let mut r: Vec<(f64, Pos)> = dm.iter().map(|(pos, cs)| {
+                let w: f64 = cs.obs.values().map(|x| x.0).sum();
+                (w / cs.obs.len().max(1) as f64, *pos)
+            }).collect();
+            r.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+            r
+        };
+        let mut fin_cands: Vec<Pos> = vec![base_pos, mx_pos];
+        for (_, pos) in pre_rank {
+            if !fin_cands.contains(&pos) { fin_cands.push(pos); if fin_cands.len() >= 14 { break; } }
+        }
+        while fin_cands.len() < 14 { fin_cands.push(base_pos); }
+
+        eprintln!("DBG before matrix submit cur_ms={} n_cands={}", cur_ms(), fin_cands.len());
+        // Submit matrix jobs (14 cands x n_arch x 4 seeds) using pair evaluator with bounded time
+        let remain_ms = (limit_ms - cur_ms()).max(100.0);
+        let mut all_m_jobs: Vec<(Pos, u16, u32)> = Vec::new();
+        let base_si = 700_000u32;
+        for pos in &fin_cands {
+            for oi in 0..n_arch {
+                for s in 0..4u32 { all_m_jobs.push((*pos, oi as u16, base_si + (oi as u32) * 100 + s)); }
+            }
+        }
+        // Run matrix jobs via temporary fresh pool for exact clean matrix? Use p.done_map after clearing it so only matrix results exist!
+        {
+            { let mut dm = p.done_map.lock().unwrap(); dm.clear(); }
+            { let mut q = p.queue.lock().unwrap(); q.clear(); }
+            // push each job as individual task via push_pair_to_pool? cand=pos, pairs per archetype
+            for pos in &fin_cands {
+                let mut pairs = Vec::new();
+                for oi in 0..n_arch {
+                    for s in 0..4u32 { pairs.push((oi as u16, base_si + (oi as u32) * 100 + s)); }
+                }
+                // push as one candidate task (n_arch*4 = 48 fights per task ~ too coarse: 14 tasks across 88 threads leaves 74 idle!).
+                // Instead push PER (pos, oi) pairs of 4 seeds -> 14*12 = 168 tasks across 88 threads (2 tasks/thread, balanced!)
+                push_per_opp_group(&p, *pos, &pairs);
+            }
+        }
+        // Poll until matrix done or deadline
+        let mut last_dm = std::collections::HashMap::new();
+        while cur_ms() < limit_ms - 5.0 {
+            {
+                let dm = p.done_map.lock().unwrap();
+                if dm.len() >= fin_cands.len() {
+                    let mut tot_obs = 0;
+                    for cs in dm.values() { tot_obs += cs.obs.len(); }
+                    last_dm = dm.clone();
+                    if tot_obs >= fin_cands.len() * n_arch * 4 { break; }
+                } else { last_dm = dm.clone(); }
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+
+        eprintln!("DBG after matrix poll cur_ms={} last_dm_len={}", cur_ms(), last_dm.len());
+        // Score matrix using EXACT per-oi common seeds (only count seeds where BOTH candidate p and reference completed? All candidates got pushed together;
+        // to be 100% fair use per-oi intersection of seeds that ALL fin_cands completed!)
+        let mut fin_scores: Vec<(f64, f64, f64, Pos)> = Vec::new(); // (fitness, fixed_wr, arch_mean_wr, pos)
+        for pos in &fin_cands {
+            let cs = last_dm.get(pos).cloned().unwrap_or_default();
+            let mut fit_sum = 0.0; let mut arch_wrs = Vec::new(); let mut fixed_wr = 0.0;
+            for oi in 0..n_arch {
+                let vals: Vec<f64> = (0..4u32).filter_map(|s| cs.obs.get(&(oi as u16, base_si + (oi as u32) * 100 + s)).map(|x| x.0)).collect();
+                let wr = if vals.is_empty() { 0.0 } else { vals.iter().sum::<f64>() / vals.len() as f64 };
+                if oi == 0 { fixed_wr = wr; }
+                arch_wrs.push(wr);
+                fit_sum += norm_w[oi] * wr;
+            }
+            let arch_mean = arch_wrs.iter().sum::<f64>() / arch_wrs.len() as f64;
+            if sub_mode == "single" {
+                // single mode selection criterion: pure win rate on board 0 (using matrix's board-0 seeds + previous obs? Use matrix fixed_wr for consistency)
+                fin_scores.push((fixed_wr, fixed_wr, arch_mean, *pos));
+            } else {
+                // matrix mode fitness: weighted mean across human opponent prior distribution (norm_w)
+                fin_scores.push((fit_sum, fixed_wr, arch_mean, *pos));
+            }
+        }
+        fin_scores.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+        let chosen: Vec<Pos> = fin_scores.iter().map(|x| x.3).collect();
+
+        let mut hv_spec_seed = 991_223u64;
+        let heldout = build_opp_pressure_pool(spec, hv_spec_seed, 128, false);
+        let train_sigs: HashSet<Vec<(i32, i32)>> = away_boards.iter().map(|b| b.iter().map(|u| u.2).collect()).collect();
+        let mut hv_clean: Vec<Vec<Unit>> = Vec::new();
+        let mut seen_h: HashSet<Vec<(i32, i32)>> = HashSet::new();
+        for b in heldout {
+            let sig: Vec<(i32, i32)> = b.iter().map(|u| u.2).collect();
+            if train_sigs.contains(&sig) || seen_h.contains(&sig) { continue; }
+            seen_h.insert(sig); hv_clean.push(b);
+            if hv_clean.len() >= 24 { break; }
+        }
+        // Also include opponent default at index 0 of heldout? Keep separate in validation (we always validate fixed separately).
+        write_out(out_path, sub_mode, budget_sec, trial, cur_ms(), &chosen, &hv_clean);
+    });
+}
+
+fn push_pair_to_pool(pool: &Arc<CandPool>, pos: Pos, pairs: Vec<(u16, u32)>) {
+    pool.queue.lock().unwrap().push_back((pos, pairs));
+    pool.cv.notify_all();
+}
+fn push_per_opp_group(pool: &Arc<CandPool>, pos: Pos, all_pairs: &[(u16, u32)]) {
+    // group pairs by oi so each queue task = (pos, 4 seeds on one specific opp board) -> ~14*12 = 168 balanced tasks
+    let mut by_o: HashMap<u16, Vec<(u16, u32)>> = HashMap::new();
+    for &(oi, si) in all_pairs { by_o.entry(oi).or_default().push((oi, si)); }
+    let mut q = pool.queue.lock().unwrap();
+    for (_, v) in by_o { q.push_back((pos, v)); }
+    drop(q);
+    pool.cv.notify_all();
 }

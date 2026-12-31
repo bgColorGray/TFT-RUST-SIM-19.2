@@ -1,0 +1,37 @@
+# TFT_Gwen 免卡版与诊断工具 —— 源码与重打包说明
+
+本目录存放 TFT_Gwen 免卡改造的**全部源码与打包脚本**。解包二进制、组件 zip 和编译好的成品 `.exe` **不进 Git**，成品请到本仓库的 **GitHub Releases** 下载。
+
+## 文件说明（均在 `src/` 下）
+
+| 文件 | 作用 |
+| --- | --- |
+| `hook_src.py` | 免卡核心补丁：注入 `aaa.exe` / `JCC.exe` 的 PyInstaller runtime hook，monkey-patch `Acode.b登录接口.MyWidget`：去掉卡号校验、不启动 `bbb.exe`、公告改离线文本、后台循环调用 `inject_helper.exe` 自动注入 `ccc.exe` / `JCCcc.exe`（含权限不足时 UAC 提权兜底）。 |
+| `offline_launcher_src.py` | **离线全量版**主启动器源码（把组件 zip 附加在 exe 尾部，首次运行零下载原地释放到 `C:\TFT_Gwen`，释放免卡 `aaa.exe`/`JCC.exe` 并启动 `ddd.exe`）。 |
+| `launcher_src.py` | 早期联网自动下载版的启动器源码（已被 `offline_launcher_src.py` 取代，仅作参考）。 |
+| `patch_exe.py` | PyInstaller CArchive 重打包器（解析/重写 TOC 与 zlib 压缩块）。**注意：必须用 Python 3.14 运行！** |
+| `build_offline_all.py` | 一键重打免卡版：`build_offline_all.py` 先用 `hook_src.py` 生成补丁版 `aaa.exe`/`JCC.exe`，再编译 `offline_launcher_src.py` 并把 `bundle_zips/` 里的 9 个组件 zip 附加到 exe 尾部。 |
+| `build_all.py` | 早期联网下载版打包脚本（参考用）。 |
+| `inject_helper.cs` | 自研注入器 `inject_helper.exe` 源码（远程 `LoadLibraryW` 注入 + 去重）。 |
+| `DiagTool.cs` | 诊断工具 `TFT_Gwen_诊断.exe` 源码（检查 ccc 文件/进程注入/共享内存 `wanjiadata`、`kuaizhao`/`shop`/日志）。 |
+| `PatchTool.cs` | 早期测试用的内存 patch 工具（已被弃用，Themida 会校验代码段 CRC）。 |
+
+## 重打包前置准备（第一次在新机器上打包时）
+
+`build_offline_all.py` 里默认路径为 `/Volumes/Code/jcc-ai/re_tft_gwen`，在 Windows 或新路径下需要修改两个路径变量（`base` 和 `src`）：
+1. 下载原版的 `TFT_Gwen.exe`、`aaa.exe`（组件 `aaa`）、`JCC.exe`（组件 `aaa` 的 zip 里带）到本地，修改 `build_offline_all.py` 和 `patch_exe.py` 中的源 exe 路径。
+2. 准备 `bundle_zips/` 目录，放入 9 个组件 zip（`aaa.zip`、`aaa_1.zip`、`bbb.zip`、`ccc.zip`、`ddd.zip`、`_internal.zip`、`zr.zip`、`resource.zip`、`me.zip`）。组件 zip 可以从官方 OSS 清单 `https://tft14.oss-cn-beijing.aliyuncs.com/TFT/manifest.json` 的 `组件[].下载链接` 下载（注意 `zr` 的 OSS 旧哈希链接可能 404，用 `http://61.164.243.106:18158/f/zr`）。
+3. 在 **Windows x64**（不要用 ARM64 Windows 上的 .NET Framework csc，否则会编译成 ARM64 调不了 x64 kernel32 函数）上用 `csc.exe` 编译：
+   ```powershell
+   $fw='C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
+   & "$fw\csc.exe" /nologo /optimize+ /platform:anycpu /out:inject_helper.exe src\inject_helper.cs
+   & "$fw\csc.exe" /nologo /optimize+ /out:Diag.exe src\DiagTool.cs
+   ```
+4. 用 **Python 3.14** 运行 `python build_offline_all.py` 生成 `TFT_Gwen_离线免卡版.exe`（约 181 MB）。
+
+## 当前已知调试结论
+
+- 免卡登录、进入主界面、不连 `106.15.103.46:9009` 认证服务器均已验证通过。
+- **若在真机上界面打开但记牌器全 `0` / 商店空白**：先查 `C:\TFT_Gwen\ccc.exe` 是否被 Windows Defender 隔离删除（必须加排除项 `C:\TFT_Gwen`）；再以管理员身份运行软件（游戏是管理员权限时，非管理员无法 `OpenProcess` 注入）。
+- 原版 Python 侧有 1.5 秒一次的“窗口存在闸门”（`检测TFT窗口存在`，找标题为 `'TFT  '` 的窗口）与 `wanjiadata` 共享内存可读性检查，任一不过都会调 `清空共享数据缓存()` 把记牌器刷成 `0`。
+- `DiagTool.cs`（编译为 `TFT_Gwen_诊断.exe`）就是用来一键诊断上述 4 个环节的，运行后在同目录生成 `diagnose_result.txt`。

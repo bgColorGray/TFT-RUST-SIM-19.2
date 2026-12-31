@@ -1,0 +1,174 @@
+# PyInstaller runtime hook（替换 pyi_rth_multiprocessing）
+# 免卡补丁：拦截 Acode.b登录接口 模块导入，替换登录按钮点击行为——不验证卡密、不启动 bbb.exe，
+# 直接打开主计算界面，并在后台循环用 inject_helper.exe 把功能 DLL 注入对应游戏进程。
+import sys as _sys
+
+_PATCH_MARK = '_nologin_patched'
+
+def _log_hook(msg):
+    pass
+
+_log_hook('HOOK STARTED')
+
+
+def _登录按钮_免卡(self):
+    import os
+    import time
+    import threading
+    import subprocess
+    from Acode import c公共代码, eaa主计算
+
+    卡密 = ''
+    try:
+        卡密 = self.ui.lineEdit.text().strip()
+    except Exception:
+        pass
+    if not 卡密:
+        卡密 = 'LOCALFREE'
+
+    try:
+        self.关闭进程('bbb.exe')
+    except Exception:
+        pass
+
+    try:
+        c公共代码.公共代码类.用户数据['key'] = 卡密
+        self.保存()
+    except Exception:
+        pass
+
+    try:
+        self.hide()
+    except Exception:
+        pass
+
+    self.实例 = eaa主计算.主计算()
+    self.实例.启动()
+    self.实例.show()
+
+    版本 = str(getattr(self, '游戏版本', 'GF')).upper()
+    是否隐藏 = getattr(self, '是否隐藏', True)
+    try:
+        exe_name = os.path.basename(_sys.executable).lower()
+    except Exception:
+        exe_name = ''
+    是JCC = (版本 == 'JCC') or ('jcc' in exe_name)
+
+    def _后台注入():
+        try:
+            目录 = os.path.dirname(os.path.abspath(_sys.executable)) if getattr(_sys, 'frozen', False) else ''
+            if not 目录 or not os.path.isdir(目录):
+                目录 = r'C:\TFT_Gwen'
+            inj = os.path.join(目录, 'inject_helper.exe')
+            if not os.path.exists(inj):
+                inj = r'C:\TFT_Gwen\inject_helper.exe'
+            dll_name = 'JCCcc.exe' if 是JCC else 'ccc.exe'
+            dll_path = os.path.join(目录, dll_name)
+            if not os.path.exists(dll_path):
+                dll_path = os.path.join(r'C:\TFT_Gwen', dll_name)
+
+            if 是JCC:
+                目标们 = ['jkchess_hd.exe']
+            elif 版本 == 'MF':
+                目标们 = ['TFTClient-Win64-Shipping.exe']
+            else:
+                # GF：国服进程与外服进程都监控，有哪个注入哪个
+                目标们 = ['TFTTencentClient-Win64-Shipping.exe', 'TFTClient-Win64-Shipping.exe']
+
+            import ctypes as _ct
+            已提权尝试 = False
+            for _ in range(10800):  # 最长 6 小时
+                if not os.path.exists(inj):
+                    break
+                for target in 目标们:
+                    try:
+                        r = subprocess.run([inj, target, dll_path],
+                                           capture_output=True, timeout=30,
+                                           creationflags=0x08000000)
+                        out = (r.stdout or b'').decode('utf-8', 'replace')
+                        for line in out.splitlines():
+                            if line.startswith('INJECTED_PID='):
+                                print('[免卡注入] 成功注入 %s' % line.strip(), flush=True)
+                        # 若游戏在跑但 OpenProcess 权限不够，用 runas 提权注入一次
+                        if ('OPEN_FAIL' in out) and not 已提权尝试:
+                            已提权尝试 = True
+                            try:
+                                参数 = '"%s" "%s"' % (target, dll_path)
+                                _ct.windll.shell32.ShellExecuteW(None, 'runas', inj, 参数, 目录, 0)
+                            except Exception as _ue:
+                                print('[免卡注入] 提权失败:', _ue, flush=True)
+                    except Exception:
+                        pass
+                time.sleep(2)
+        except Exception as _e:
+            try:
+                print('[免卡注入线程异常]', _e, flush=True)
+            except Exception:
+                pass
+
+    threading.Thread(target=_后台注入, daemon=True).start()
+    try:
+        if 是否隐藏:
+            c公共代码.查找并反截图窗口(c公共代码.反截图窗口标题, 延迟毫秒=2000)
+    except Exception:
+        pass
+
+
+def _卡密查询_免卡(self):
+    return self.提示框('本地免卡版：无需查询，点“登录”即可直接进入主界面。')
+
+
+def _获取公告_免卡(self):
+    return '本地免卡版\n点“登录”直接进入主界面（卡号可留空或随便填）。\n软件运行中无需连接认证服务器。'
+
+
+def _软件解绑_免卡(self):
+    return self.提示框('本地免卡版：无需解绑，直接使用。')
+
+
+def _closeEvent_免卡(self, event):
+    try:
+        event.accept()
+    except Exception:
+        pass
+
+
+import builtins as _builtins
+_orig_import = _builtins.__import__
+
+
+def _wrapped_import(name, globals=None, locals=None, fromlist=(), level=0):
+    mod = _orig_import(name, globals, locals, fromlist, level)
+    try:
+        target_mod = _sys.modules.get('Acode.b登录接口') if 'Acode.b登录接口' in _sys.modules else _sys.modules.get('b登录接口')
+        if target_mod is not None and not getattr(target_mod, _PATCH_MARK, False):
+            cls = getattr(target_mod, 'MyWidget', None)
+            if cls is not None:
+                _orig_init = cls.__init__
+                def _安全_init(self, *a, **kw):
+                    try:
+                        _orig_init(self, *a, **kw)
+                    except Exception as _ie:
+                        print('[免卡补丁] 初始化跳过异常:', _ie, flush=True)
+                cls.__init__ = _安全_init
+                cls.登录按钮被点击 = _登录按钮_免卡
+                cls.卡密查询 = _卡密查询_免卡
+                cls.软件解绑 = _软件解绑_免卡
+                cls.获取公告 = _获取公告_免卡
+                cls.closeEvent = _closeEvent_免卡
+                setattr(target_mod, _PATCH_MARK, True)
+                _log_hook('PATCHED MyWidget in ' + getattr(target_mod, '__name__', '?'))
+                print('[免卡补丁] 登录模块补丁已生效', flush=True)
+    except Exception as _e:
+        try:
+            print('[免卡补丁异常]', _e, flush=True)
+        except Exception:
+            pass
+        if 'b登录接口' in _sys.modules and 'b登录接口' in name:
+            _log_hook('import call name=' + str(name) + ' fromlist=' + str(fromlist) + ' in sys.modules')
+    except Exception as _e2:
+        _log_hook('err2 ' + str(_e2))
+    return mod
+
+
+_builtins.__import__ = _wrapped_import

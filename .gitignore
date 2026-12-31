@@ -45,3 +45,7 @@ fast_battle/TFT-RUST-SIM/
 
 # --- OS files ---
 .DS_Store
+fast_battle/opt_src/target/
+re_tft_gwen_src/__pycache__/
+re_tft_gwen_src/**/__pycache__/
+gwen_win/pkg/gwen_solve.exe
