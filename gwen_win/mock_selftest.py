@@ -35,7 +35,14 @@ class MockShmClient:
         self.move_log = []
         self.hk_block = bytearray(820)
         self.dz_block = bytearray(240)
+        self.d2_block = bytearray(73984)
+        self.d2_calls = []
+        self.mock_remaining = 27.5
+        self.mock_stage = 4
+        self.mock_round = 2
         self.time_scale = 1.0  # 加速因子，仅测试用
+        # 模拟器时钟：返回 thread-safe 的时间偏移
+        self.clock_offset = 0.0
 
     def set_player_units(self, pid, units_on_field, bench_units=()):
         self._units_map = getattr(self, '_units_map', {})
@@ -79,7 +86,39 @@ class MockShmClient:
             return bytes(self.hk_block)
         if name == 'duizhanjilu':
             return bytes(self.dz_block)
+        if name == 'diaocall2':
+            # process any pending slots (函数名非空 且 结果==0)
+            for i in range(32):
+                base = i * 2312
+                fn = bytes(self.d2_block[base:base+64]).split(b'\x00')[0].decode('utf-8', 'ignore')
+                res = struct.unpack_from('<i', self.d2_block, base + 1512)[0]
+                if fn and res == 0:
+                    self.d2_calls.append(fn)
+                    if fn == 'GetRemainingTime':
+                        val = self.mock_remaining
+                    elif fn == 'GetCurrentStageNumber':
+                        val = self.mock_stage
+                    elif fn == 'GetCurrentRoundNumber':
+                        val = self.mock_round
+                    elif fn == 'IsPlanningPhase':
+                        val = 1 if self.phase in (4, 5, 6, 7) else 0
+                    else:
+                        val = 0
+                    if fn == 'IsPlanningPhase':
+                        self.d2_block[base + 1528] = int(val)
+                    elif fn == 'GetRemainingTime':
+                        struct.pack_into('<d', self.d2_block, base + 1528, float(val))
+                    else:
+                        struct.pack_into('<i', self.d2_block, base + 1528, int(val))
+                    struct.pack_into('<i', self.d2_block, base + 1512, 1)  # 结果=1 已调用
+            return bytes(self.d2_block)
         return None
+
+    def write_locked(self, name, offset, data, timeout_ms=300):
+        if name == 'diaocall2':
+            self.d2_block[offset:offset + len(data)] = data
+            return True
+        return False
 
     def call(self, fn_name, args=(), timeout=3.0):
         assert fn_name == 'Server_MoveActor', f'unexpected call {fn_name}'
@@ -173,6 +212,18 @@ def run_mock_selftest(home_dir=None, threads=4):
     g = GwenBilateral(client=mc, home_dir=home_dir, threads=threads, verbose=True)
     try:
         g.ensure_solver()
+        # 测试 0：DiaoCall2Client 二进制协议（GetRemainingTime / 阶段 / 回合）
+        from gwen_bilateral import DiaoCall2Client
+        d2 = DiaoCall2Client(mc)
+        rem = d2.call('TFTRoundSubsystem', 'GetRemainingTime', 'double')
+        st = d2.call('TFTRoundSubsystem', 'GetCurrentStageNumber', 'int')
+        rd = d2.call('TFTRoundSubsystem', 'GetCurrentRoundNumber', 'int')
+        assert rem is not None and abs(rem - 27.5) < 1e-6, f'diaocall2 GetRemainingTime 读取失败: {rem}'
+        assert st == 4 and rd == 2, f'diaocall2 阶段/回合读取失败: st={st} rd={rd}'
+        timer_info = g.read_round_timer(max_age=0.0)
+        assert timer_info['remaining'] is not None and timer_info['stage'] == 4, f'read_round_timer 失败: {timer_info}'
+        print(f'[TEST0] DiaoCall2 协议 OK: remaining={rem}, stage={st}, round={rd}', flush=True)
+
         # 测试 1：棋子 & 装备 & 海克斯归一
         assert g.normalize_unit('DA_AkaliKDA19_HeroAugment_Override') == 'DA_AkaliKDA19'
         assert g.normalize_unit('DA_Yasuo19') == 'DA_Yasuo19'
@@ -192,7 +243,9 @@ def run_mock_selftest(home_dir=None, threads=4):
         print(f"[TEST2] solve_once 耗时 {res['solver_wall_ms']:.0f}ms，落子成功 {res['exec_report']['ok']}/{res['exec_report']['planned']}，执行后无重叠 OK", flush=True)
         print('  推荐指标:', res.get('best_candidate_predicted'), '基线:', res.get('current_baseline'), flush=True)
 
-        # 测试 3：AutoPositionLoop 最后一秒触发（模拟一个 10 秒备战，lead=0.8s，最后触发精算落子）
+        # 测试 3：AutoPositionLoop 最后一秒触发（先禁用 d2 模拟回退学习估算模式）
+        g.diaocall2 = None
+        g._d2_cache = {}  # （模拟一个 10 秒备战，lead=0.8s，最后触发精算落子）
         mc.phase = 5
         g._last_phase = 5
         g._round_started_at = time.monotonic()
@@ -232,7 +285,38 @@ def run_mock_selftest(home_dir=None, threads=4):
         mc.players[1]['hp'] = 12
         res_s = g.solve_once(mode='survive', seconds=4.0, apply=False, opponent_id=5)
         assert res_s['ok'] and res_s['mode'] == 'survive'
-        print(f"[TEST4] survive 模式 OK: elim_prob={res_s['predicted']['elim_prob']}, net_hp={res_s['predicted']['net_hp']}", flush=True)
+        print(f"[TEST4] survive 模式 OK: predicted={res_s['predicted']}", flush=True)
+
+        # 测试 5：AutoLoop 使用 diaocall2 精确剩余秒数在「最后 1 秒」精准落子（不依赖时长估算）
+        g.diaocall2 = DiaoCall2Client(mc)
+        mc.phase = 5
+        mc.mock_remaining = 12.0
+        g._d2_cache_t = 0.0
+        g._d2_cache.clear()
+        events2 = []
+        t_loop0 = time.monotonic()
+        class TimerSim:
+            def run(self):
+                while time.monotonic() - t_loop0 < 15.0:
+                    dt = time.monotonic() - t_loop0
+                    mc.mock_remaining = max(0.0, 12.0 - dt)
+                    time.sleep(0.05)
+        threading.Thread(target=TimerSim().run, daemon=True).start()
+        loop2 = g.start_auto(
+            mode='hp', apply=True, lead_seconds=0.6,
+            explore_seconds=2.0, mid_seconds=1.5, final_budget=1.6,
+            on_event=lambda ev: events2.append((time.monotonic() - t_loop0, ev)),
+        )
+        time.sleep(13.5)
+        g.stop_auto()
+        applied2 = [(dt, ev) for dt, ev in events2 if ev['event'] == 'applied']
+        assert applied2, f'精确计时模式 AutoLoop 未触发落子: {events2}'
+        ap_dt, ap_ev2 = applied2[-1]
+        # 12s 回合，final_budget=1.6s, lead=0.6s -> 应在 t ≈ 9.8s 左右触发，且 actual 落子时间在回合结束（12s）前
+        print(f"[TEST5] 精确倒计时 AutoLoop OK: 在模拟时钟第 {ap_dt:.2f}s 完成最终精算与落子（回合总长 12s，目标提前 0.6s 落子）", flush=True)
+        if not (7.0 <= ap_dt <= 12.2):
+            raise AssertionError(f'落子时机偏离预期: {ap_dt:.2f}s')
+
 
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock_result.json'), 'w', encoding='utf-8') as f:
             json.dump({'ok': True, 'applied_events': applied, 't4': res_s['predicted']}, f, ensure_ascii=False, indent=1, default=str)

@@ -209,6 +209,100 @@ class SolverClient:
             self.proc = None
 
 
+
+class DiaoCall2Client:
+    """直接读写 `diaocall2`（73984 字节 = 32 槽 × 2312 字节）调用子系统原生函数的轻量客户端。
+
+    偏移全部取自原版 f通用调用2.pyc 的 ctypes 类定义并核对 DLL 断言：
+      函数名 0, 类名 64, 对象名 128, 参数 176, 文本池 688, 字符串 1456, 指针参数偏移 1488,
+      返回偏移 1504, 返回大小 1506, 预留 1508, 结果 1512, 返回值 1528, 槽大小 2312, 块大小 73984。
+    """
+
+    SLOT_SIZE = 2312
+    SLOT_COUNT = 32
+    BLOCK_SIZE = 73984
+    CLIENT_HEAD = 1512
+    OFF_RES = 1512
+    OFF_RET = 1528
+
+    def __init__(self, client, verbose=False):
+        self.client = client
+        self.verbose = verbose
+        self._rr = 0
+        self._backend = getattr(client, 'backend', None)
+        if self._backend is None:
+            self._backend = client  # client 自身有 read_block / write_locked
+
+    def _read(self):
+        return self.client.read_block('diaocall2', self.BLOCK_SIZE)
+
+    def _write_head(self, slot_idx, head1512):
+        base = slot_idx * self.SLOT_SIZE
+        if hasattr(self._backend, 'write_locked'):
+            return bool(self._backend.write_locked('diaocall2', base, bytes(head1512)))
+        if hasattr(self.client, 'backend') and hasattr(self.client.backend, 'write_locked'):
+            return bool(self.client.backend.write_locked('diaocall2', base, bytes(head1512)))
+        return False
+
+    def call(self, class_name, func_name, ret_type='double', timeout=0.12):
+        """调用零参数原生函数并读取返回值。ret_type: 'double'|'int'|'bool'。失败返回 None。"""
+        if ret_type == 'double':
+            ret_sz, fmt = 8, '<d'
+        elif ret_type == 'int':
+            ret_sz, fmt = 4, '<i'
+        else:
+            ret_sz, fmt = 1, '<B'
+        cur = self._read()
+        if not cur or len(cur) < self.BLOCK_SIZE:
+            return None
+        # 找空闲槽：函数名为空且结果字段非 0（已消费），或整块还没用过
+        slot_idx = None
+        for k in range(self.SLOT_COUNT):
+            i = (self._rr + k) % self.SLOT_COUNT
+            off = i * self.SLOT_SIZE
+            has_name = any(cur[off:off + 64])
+            res = struct.unpack_from('<i', cur, off + self.OFF_RES)[0]
+            if not has_name and res != 0:
+                slot_idx = i
+                break
+        # 首次使用可能整块都是 0，只要函数名为空且整个参数区为空也允许（同原版判断）
+        if slot_idx is None:
+            for k in range(self.SLOT_COUNT):
+                i = (self._rr + k) % self.SLOT_COUNT
+                off = i * self.SLOT_SIZE
+                if not any(cur[off:off + 64]) and struct.unpack_from('<i', cur, off + self.OFF_RES)[0] == 0:
+                    # 检查是否从未被写过（文本/参数全零）
+                    if not any(cur[off + 176:off + 176 + 32]):
+                        slot_idx = i
+                        break
+        if slot_idx is None:
+            return None
+        self._rr = (slot_idx + 1) % self.SLOT_COUNT
+
+        head = bytearray(self.CLIENT_HEAD)
+        fn_b = func_name.encode('utf-8')[:63]
+        cls_b = class_name.encode('utf-8')[:63]
+        head[0:len(fn_b)] = fn_b
+        head[64:64 + len(cls_b)] = cls_b
+        struct.pack_into('<HH', head, 1504, 0, ret_sz)  # 返回偏移=0, 返回大小
+        if not self._write_head(slot_idx, head):
+            return None
+
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < timeout:
+            d = self._read()
+            if not d:
+                break
+            base = slot_idx * self.SLOT_SIZE
+            res = struct.unpack_from('<i', d, base + self.OFF_RES)[0]
+            if res != 0:
+                if res != 1:
+                    return None
+                raw = d[base + self.OFF_RET:base + self.OFF_RET + ret_sz]
+                return struct.unpack(fmt, raw)[0]
+            time.sleep(0.004)
+        return None
+
 class GwenBilateral:
     """站位双边博弈主接口。client 可传 tft_position.shm_channel.DiaocallClient 实例（复用已有通道）。"""
 
@@ -251,6 +345,10 @@ class GwenBilateral:
         self.default_planning_seconds = 30.0
         self._auto_loop = None
         self._last_result = None
+        self.diaocall2 = DiaoCall2Client(self.client) if self.client is not None else None
+        self._d2_cache = {}
+        self._d2_cache_t = 0.0
+        self.d2_timer_ok = None  # None=未测试, True/False
 
     def _log(self, msg):
         if self.verbose:
@@ -529,6 +627,45 @@ class GwenBilateral:
 
     # ---------------- 对手选择与请求构造 ----------------
 
+    def read_round_timer(self, max_age=0.15):
+        """通过 diaocall2 读当前回合精确剩余秒数与阶段/回合号。
+
+        返回 dict: {'remaining': float|None, 'stage': int|None, 'round': int|None, 'planning': bool|None}
+        若 diaocall2 不可用则返回全 None 字段（自动回退到学习估算）。
+        """
+        out = {'remaining': None, 'stage': None, 'round': None, 'planning': None}
+        if self.diaocall2 is None:
+            return out
+        now = time.monotonic()
+        # 阶段号/回合号在单回合内不变，缓存 2.0 秒；剩余秒数最多缓存 max_age 秒
+        if now - self._d2_cache_t >= max_age:
+            rem = self.diaocall2.call('TFTRoundSubsystem', 'GetRemainingTime', 'double', timeout=0.08)
+            if rem is not None and isinstance(rem, (int, float)) and -5.0 <= rem <= 600.0:
+                out['remaining'] = max(0.0, float(rem))
+                self.d2_timer_ok = True
+            elif self.d2_timer_ok is None:
+                self.d2_timer_ok = False
+            self._d2_cache['remaining'] = out['remaining']
+            self._d2_cache_t = now
+        else:
+            out['remaining'] = self._d2_cache.get('remaining')
+
+        if now - self._d2_cache.get('sr_t', 0) >= 2.0:
+            st = self.diaocall2.call('TFTRoundSubsystem', 'GetCurrentStageNumber', 'int', timeout=0.06)
+            rd = self.diaocall2.call('TFTRoundSubsystem', 'GetCurrentRoundNumber', 'int', timeout=0.06)
+            pl = self.diaocall2.call('TFTRoundSubsystem', 'IsPlanningPhase', 'bool', timeout=0.06)
+            if st is not None and 1 <= st <= 12:
+                self._d2_cache['stage'] = int(st)
+            if rd is not None and 1 <= rd <= 12:
+                self._d2_cache['round'] = int(rd)
+            if pl is not None:
+                self._d2_cache['planning'] = bool(pl)
+            self._d2_cache['sr_t'] = now
+        out['stage'] = self._d2_cache.get('stage')
+        out['round'] = self._d2_cache.get('round')
+        out['planning'] = self._d2_cache.get('planning')
+        return out
+
     def pick_opponent(self, players, local_id, opponent_id=None, history=None, phase=None):
         alive = [p for p in players if p.get('玩家标识') != local_id and not p.get('已淘汰') and p.get('血量', 0) > 0]
         alive_by_id = {int(p['玩家标识']): p for p in alive}
@@ -561,7 +698,7 @@ class GwenBilateral:
         round_num = ((r - 1) % 7) + 1
         return stage, round_num
 
-    def build_request(self, opponent_id=None, mode='hp', seconds=8.0, stay_weight=0.40,
+    def build_request(self, opponent_id=None, mode='hp', seconds=8.0, stay_weight=0.35,
                       away_augments=None, home_augments=None, home_charms=None, away_charms=None,
                       stage=None, round_num=None, opponent_p=None, extra_opp_pool=None,
                       include_away_variations=True):
@@ -593,6 +730,11 @@ class GwenBilateral:
         away_units_arr = [[u['id'], u['star'], u['r'], u['c'], u['items']] for u in away_b]
 
         st, rd = self._infer_stage_round(local_p)
+        timer = self.read_round_timer(max_age=0.5)
+        if timer['stage'] is not None:
+            st = timer['stage']
+        if timer['round'] is not None:
+            rd = timer['round']
         if stage is not None:
             st = int(stage)
         if round_num is not None:
@@ -828,7 +970,7 @@ class GwenBilateral:
 
     # ---------------- 单次求解与自动执行 ----------------
 
-    def solve_once(self, opponent_id=None, mode='hp', seconds=8.0, stay_weight=0.40,
+    def solve_once(self, opponent_id=None, mode='hp', seconds=8.0, stay_weight=0.35, ver_stay_weight=1.0,
                   apply=False, dry_run=False, verify=True, warm_start_positions=None,
                   away_augments=None, home_augments=None, home_charms=None, away_charms=None,
                   stage=None, round_num=None, opponent_p=None, seed=None):
@@ -839,6 +981,7 @@ class GwenBilateral:
             home_charms=home_charms, away_charms=away_charms,
             stage=stage, round_num=round_num, opponent_p=opponent_p,
         )
+        req['ver_stay_weight'] = float(ver_stay_weight)
         if warm_start_positions:
             req['warm_start_positions'] = warm_start_positions
         if seed is not None:
@@ -898,7 +1041,7 @@ class GwenBilateral:
 
     def start_auto(self, mode='hp', apply=True, lead_seconds=1.0,
                    explore_seconds=6.0, mid_seconds=4.0, final_budget=2.2,
-                   stay_weight_mid=0.40, stay_weight_final=0.70,
+                   stay_weight_mid=0.35, stay_weight_final=0.85,
                    default_planning_seconds=30.0, auto_survive_hp=25.0,
                    on_event=None, opponent_selector=None):
         """启动后台自动站位线程。
@@ -936,7 +1079,7 @@ class AutoPositionLoop:
 
     def __init__(self, g: GwenBilateral, mode='hp', apply=True, lead_seconds=1.0,
                  explore_seconds=6.0, mid_seconds=4.0, final_budget=2.2,
-                 stay_weight_mid=0.40, stay_weight_final=0.70,
+                 stay_weight_mid=0.35, stay_weight_final=0.85,
                  default_planning_seconds=30.0, auto_survive_hp=25.0,
                  on_event=None, opponent_selector=None):
         self.g = g
@@ -1028,6 +1171,13 @@ class AutoPositionLoop:
                 elapsed_plan = time.monotonic() - started
                 dur_est = self.g.estimated_planning_duration()
                 remain_est = dur_est - elapsed_plan
+                timer_exact = self.g.read_round_timer(max_age=0.1)
+                exact_rem = timer_exact.get('remaining')
+                if exact_rem is not None and timer_exact.get('planning') is not False:
+                    remain_est = exact_rem
+                    is_exact_timer = True
+                else:
+                    is_exact_timer = False
 
                 # Phase 6 (PlanningCeremony) 或 Phase 7 (PlanningDeparture) 说明备战马上结束！
                 ceremony_imminent = phase in (6, 7)
@@ -1041,8 +1191,13 @@ class AutoPositionLoop:
                 # 触发「最后一秒」精算的条件（本回合仅一次）：
                 #   1) 估算剩余 <= lead_seconds + final_budget + 0.4（让精算结束时刻落在回合结束前约 lead_seconds）
                 #   2) 或者进入 PlanningCeremony (phase=6)（保险兜底：万一没赶上估算点，仪式阶段立刻算一个极短预算）
-                trigger_normal = remain_est <= (self.lead_seconds + self.final_budget + 0.45)
-                trigger_ceremony = ceremony_imminent
+                if is_exact_timer:
+                    # 精确剩余时间：在剩余 (精算预算 + 落子时间 + lead) 秒时触发，让落子恰好在最后 lead 秒完成
+                    budget_eff = min(self.final_budget, max(0.8, remain_est - self.lead_seconds - 0.4))
+                    trigger_normal = remain_est <= (budget_eff + self.lead_seconds + 0.45)
+                else:
+                    trigger_normal = remain_est <= (self.lead_seconds + self.final_budget + 0.45)
+                trigger_ceremony = ceremony_imminent and not is_exact_timer
 
                 if self.applied_this_round:
                     # 已经落完子：最后阶段不再动，等进入战斗
@@ -1084,28 +1239,18 @@ class AutoPositionLoop:
                     local_now, snap_now, _, _ = self.g.read_raw()
                     lp_now = next((p for p in (snap_now or {}).get('玩家列表', []) if int(p['玩家标识']) == local_id), local_p)
                     latest_by_addr = {u.get('地址'): u for u in lp_now.get('棋子', []) if u.get('在场上')}
-                    pos_for_latest = []
+                    res_pos = res.get('positions', [])
                     aligned_home_b = []
+                    pos_now = []
                     for i, x in enumerate(res['moves_detail']):
                         u_now = latest_by_addr.get(x['地址'])
-                        if u_now is not None and self.g.normalize_unit(u_now.get('名称', '')):
+                        if u_now is not None and self.g.normalize_unit(u_now.get('名称', '')) and i < len(res_pos):
                             r0, c0 = int(u_now['行']), int(u_now['列'])
                             aligned_home_b.append({'id': x['名称'], 'star': x['星级'], 'r': r0, 'c': c0,
                                                    'items': x['装备'], 'addr': x['地址']})
-                            pos_for_latest.append(pos[i])
-                    # 重新对「当前仍在场上的棋子」求解顺序映射（如果数量一致直接对齐；有棋子下场了则跳过该棋子的移动）
+                            pos_now.append(res_pos[i])
                     field_grid_now = struct.unpack_from('<Q', self.g.client.read_block('wanjiadata', 32) or b'\x00'*32, 8)[0]
-                    meta_now = {'home_b': aligned_home_b, 'field_grid': field_grid_now}
-                    pos_now = pos[:len(aligned_home_b)]
-                    # 若玩家中途加减了棋子导致数量不一致，直接用最新棋盘重跑一次极短精算
-                    if len(aligned_home_b) != len(pos):
-                        res2 = self.g.solve_once(opponent_p=opp_p, mode=use_mode, seconds=0.6, stay_weight=0.85, apply=False)
-                        lp2 = next((p for p in (snap_now or {}).get('玩家列表', []) if int(p['玩家标识']) == local_id), local_p)
-                        bh2 = self.g._board_units(lp2, field_only=True)
-                        meta_now = {'home_b': bh2, 'field_grid': field_grid_now}
-                        pos_now = res2.get('positions', [])
-                        res = res2
-                    pos = pos_now
+                    meta_now = {'home_b': aligned_home_b, 'field_grid': field_grid_now, 'local_player': lp_now}
                     calls = self.g.build_moves_from_positions(meta_now, pos_now)
 
                     # 按紧急程度重排：优先把带装备多的棋子和关键前排移到目标位（避免复杂腾挪挡住核心）

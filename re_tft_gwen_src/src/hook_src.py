@@ -108,6 +108,10 @@ def _登录按钮_免卡(self):
 
     threading.Thread(target=_后台注入, daemon=True).start()
     try:
+        _start_bilateral_integration()
+    except Exception:
+        pass
+    try:
         if 是否隐藏:
             c公共代码.查找并反截图窗口(c公共代码.反截图窗口标题, 延迟毫秒=2000)
     except Exception:
@@ -172,3 +176,149 @@ def _wrapped_import(name, globals=None, locals=None, fromlist=(), level=0):
 
 
 _builtins.__import__ = _wrapped_import
+
+
+# ================= 双边博弈站位搜索集成 =================
+# 状态文件：C:\TFT_Gwen\me\gwen_bilateral_state.json
+# 热键（避开原软件 F1-F12 占用）：
+#   Insert（小键盘 0 / Ins 键） : 立即搜索一次当前最佳站位并摆位（默认 hp 模式，8 秒预算）
+#   End   （End 键）            : 开启/关闭「每回合最后一秒自动站最佳位置」
+# 状态与日志：
+#   C:\TFT_Gwen\log\gwen_bilateral.log
+
+_BILATERAL_STATE = {
+    'g': None,
+    'started': False,
+    'busy_once': False,
+    'last_key_t': 0.0,
+}
+
+
+def _bilateral_log(msg):
+    import time as _t
+    try:
+        with open(r'C:\TFT_Gwen\log\gwen_bilateral.log', 'a', encoding='utf-8') as _f:
+            _f.write('[%s] %s\n' % (_t.strftime('%H:%M:%S.%f')[:-3], msg))
+    except Exception:
+        pass
+
+
+def _bilateral_setup_env():
+    import os
+    import sys
+    import zipfile
+    import tempfile
+
+    solver_dir = r'C:\TFT_Gwen\gwen_solver'
+    # 如果 gwen_solve.exe 尚未释放，从 exe 同目录或 _MEIPASS 解压
+    if not os.path.isfile(os.path.join(solver_dir, 'gwen_solve.exe')):
+        candidates = [
+            os.path.join(os.path.dirname(os.path.abspath(sys.executable)), 'gwen_solver_payload.zip'),
+            os.path.join(getattr(sys, '_MEIPASS', ''), 'payload_solver.zip'),
+        ]
+        for zp in candidates:
+            if os.path.isfile(zp):
+                try:
+                    with zipfile.ZipFile(zp) as z:
+                        z.extractall(r'C:\TFT_Gwen')
+                    _bilateral_log('已从内置包释放搜索器到 %s' % solver_dir)
+                    break
+                except Exception as _e:
+                    _bilateral_log('释放搜索器失败: %r' % (_e,))
+    if solver_dir not in sys.path:
+        sys.path.insert(0, solver_dir)
+    os.environ['GWEN_BILATERAL_HOME'] = solver_dir
+    os.environ['TFT_POSITION_DIR'] = solver_dir
+    return solver_dir
+
+
+def _bilateral_get_g():
+    if _BILATERAL_STATE['g'] is None:
+        solver_dir = _bilateral_setup_env()
+        from gwen_bilateral import GwenBilateral
+        import os
+        cpu_n = os.cpu_count() or 4
+        # 搜索线程数取一半物理核、上限 8，避免影响游戏帧率
+        threads = max(2, min(8, cpu_n // 2))
+        g = GwenBilateral(home_dir=solver_dir, threads=threads, verbose=False)
+        _BILATERAL_STATE['g'] = g
+    return _BILATERAL_STATE['g']
+
+
+def _bilateral_do_once(seconds=8.0):
+    import time
+    if _BILATERAL_STATE['busy_once']:
+        _bilateral_log('单次搜索正在运行中，忽略本次触发')
+        return
+    _BILATERAL_STATE['busy_once'] = True
+    try:
+        _bilateral_log('触发手动站位搜索（8 秒预算）...')
+        g = _bilateral_get_g()
+        res = g.solve_once(mode='hp', seconds=seconds, apply=True)
+        _bilateral_log('手动搜索完成: ok=%s summary=%s' % (
+            res.get('ok') if isinstance(res, dict) else None,
+            str(res.get('summary', res))[:400]))
+    except Exception as _e:
+        import traceback
+        _bilateral_log('手动搜索异常: %r\n%s' % (_e, traceback.format_exc()))
+    finally:
+        _BILATERAL_STATE['busy_once'] = False
+
+
+def _bilateral_toggle_auto(mode='hp'):
+    try:
+        g = _BILATERAL_STATE['g']
+        if g is not None and getattr(g, '_auto_loop', None) is not None and g._auto_loop.is_alive():
+            g.stop_auto()
+            _bilateral_log('已关闭「最后一秒自动站位」')
+            try:
+                print('[自动站位] 已关闭（按 End 重新开启）', flush=True)
+            except Exception:
+                pass
+            return False
+        g = _bilateral_get_g()
+        g.start_auto(mode=mode, apply=True, lead_seconds=1.0)
+        _bilateral_log('已开启「最后一秒自动站位」（mode=%s）' % mode)
+        try:
+            print('[自动站位] 已开启：每回合最后一秒自动站位（mode=%s），按 End 关闭' % mode, flush=True)
+        except Exception:
+            pass
+        return True
+    except Exception as _e:
+        _bilateral_log('切换自动站位异常: %r' % (_e,))
+        return False
+
+
+def _bilateral_keyboard_listener():
+    """后台键盘轮询（GetAsyncKeyState，不依赖 keyboard 库），监听 Insert / End。"""
+    import ctypes
+    import time
+    u32 = ctypes.windll.user32
+    VK_INSERT = 0x2D
+    VK_END = 0x23
+    prev_ins = False
+    prev_end = False
+    while True:
+        try:
+            ins = bool(u32.GetAsyncKeyState(VK_INSERT) & 0x8000)
+            end = bool(u32.GetAsyncKeyState(VK_END) & 0x8000)
+            if ins and not prev_ins:
+                import threading
+                threading.Thread(target=_bilateral_do_once, kwargs={'seconds': 8.0}, daemon=True).start()
+            if end and not prev_end:
+                import threading
+                threading.Thread(target=_bilateral_toggle_auto, args=('hp',), daemon=True).start()
+            prev_ins = ins
+            prev_end = end
+        except Exception:
+            pass
+        time.sleep(0.06)
+
+
+def _start_bilateral_integration():
+    if _BILATERAL_STATE.get('listener_started'):
+        return
+    import threading
+    _BILATERAL_STATE['listener_started'] = True
+    _bilateral_log('=== 双边博弈站位模块已加载（Ins=立即站位，End=开关最后一秒自动站位） ===')
+    threading.Thread(target=_bilateral_keyboard_listener, daemon=True).start()

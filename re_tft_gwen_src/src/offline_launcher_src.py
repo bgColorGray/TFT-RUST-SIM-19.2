@@ -218,6 +218,21 @@ def main():
                 time.sleep(0.5)
         log('已写入免卡文件 %s (%d 字节)' % (target, os.path.getsize(target)))
 
+    # 释放双边博弈站位搜索器到 C:\TFT_Gwen\gwen_solver
+    solver_zip = os.path.join(mp, 'payload_solver.zip')
+    if os.path.isfile(solver_zip):
+        try:
+            solver_dir = os.path.join(目标目录, 'gwen_solver')
+            solver_exe = os.path.join(solver_dir, 'gwen_solve.exe')
+            solver_py = os.path.join(solver_dir, 'gwen_bilateral.py')
+            # 若文件已存在则直接覆盖更新
+            import zipfile as _zf
+            with _zf.ZipFile(solver_zip) as z:
+                z.extractall(目标目录)
+            log('已释放双边博弈站位搜索器到 %s' % solver_dir)
+        except Exception as _se:
+            log('释放搜索器失败（不影响其他功能）: %s' % _se)
+
     ddd路径 = os.path.join(目标目录, 'ddd.exe')
     if not os.path.isfile(ddd路径):
         ddd路径 = os.path.join(目标目录, 'aaa.exe')

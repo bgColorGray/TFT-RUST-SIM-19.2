@@ -35,3 +35,17 @@
 - **若在真机上界面打开但记牌器全 `0` / 商店空白**：先查 `C:\TFT_Gwen\ccc.exe` 是否被 Windows Defender 隔离删除（必须加排除项 `C:\TFT_Gwen`）；再以管理员身份运行软件（游戏是管理员权限时，非管理员无法 `OpenProcess` 注入）。
 - 原版 Python 侧有 1.5 秒一次的“窗口存在闸门”（`检测TFT窗口存在`，找标题为 `'TFT  '` 的窗口）与 `wanjiadata` 共享内存可读性检查，任一不过都会调 `清空共享数据缓存()` 把记牌器刷成 `0`。
 - `DiagTool.cs`（编译为 `TFT_Gwen_诊断.exe`）就是用来一键诊断上述 4 个环节的，运行后在同目录生成 `diagnose_result.txt`。
+
+## 双边博弈站位搜索集成（已内置到离线免卡版）
+
+离线免卡版已内置 `gwen_solve.exe` 双边博弈搜索器与 `gwen_bilateral.py` 桥接层，登录进入主界面后自动开启热键监听（无需额外装 Python）：
+
+| 热键 | 功能 |
+| --- | --- |
+| **Insert（Ins）** | 立即搜索一次当前最佳站位并摆位（hp 模式，8 秒预算） |
+| **End** | 开启 / 关闭「每回合最后一秒自动站最佳位置」（滚动预搜索 + 最后一秒精算 + 自动落子） |
+
+- 日志：`C:\TFT_Gwen\log\gwen_bilateral.log`
+- 搜索器文件位置：`C:\TFT_Gwen\gwen_solver\`（由启动器自动从内置包释放）
+- 前提：游戏内 `ccc.exe` 注入成功、`kuaizhao` / `diaocall` 共享内存可读（被杀毒删 `ccc.exe` 或未用管理员运行会导致通道未就绪，搜索器会正常空转等待，不报错）。
+- 重打包时需要 `gwen_solver_payload.zip`（放在 `re_tft_gwen_src/` 根目录或 `re_tft_gwen_src/` 上级），它可从 Release 下载解压后获得（解压 `站位双边博弈Windows包.zip` 把 `gwen_solver` 目录打包成 `gwen_solver_payload.zip` 并加入 `shm_channel.py`），本仓库 Release 也直接附带了打好的 `gwen_solver_payload.zip`。
