@@ -86,9 +86,22 @@ def _登录按钮_免卡(self):
                                            capture_output=True, timeout=30,
                                            creationflags=0x08000000)
                         out = (r.stdout or b'').decode('utf-8', 'replace')
+                        状态集合 = set()
                         for line in out.splitlines():
+                            line = line.strip()
                             if line.startswith('INJECTED_PID='):
-                                print('[免卡注入] 成功注入 %s' % line.strip(), flush=True)
+                                print('[免卡注入] 成功注入 %s' % line, flush=True)
+                            elif line.startswith('ALREADY_LOADED'):
+                                状态集合.add('已加载模块')
+                            elif line.startswith('OPEN_FAIL'):
+                                状态集合.add('OpenProcess失败(权限不足)')
+                            elif line.startswith('INJECT_ZERO') or line.startswith('REMOTE_THREAD_FAIL'):
+                                状态集合.add('远程加载DLL被拒(可能被反作弊拦截)')
+                        if 状态集合:
+                            摘要 = '%s: %s' % (target, '/'.join(sorted(状态集合)))
+                            if 摘要 != getattr(_后台注入, '_last_st', ''):
+                                _后台注入._last_st = 摘要
+                                print('[免卡注入状态] ' + 摘要 + ('' if '已加载模块' in 摘要 and '/' not in 摘要 else '（若长时间不消除：请确认 ccc.exe 未被杀毒隔离、并以管理员运行软件）'), flush=True)
                         # 若游戏在跑但 OpenProcess 权限不够，用 runas 提权注入一次
                         if ('OPEN_FAIL' in out) and not 已提权尝试:
                             已提权尝试 = True
