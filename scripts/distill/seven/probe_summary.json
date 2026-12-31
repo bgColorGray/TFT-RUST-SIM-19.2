@@ -1,0 +1,123 @@
+[
+  {
+    "hp": 30.0,
+    "mode": "base",
+    "augment": "",
+    "pairs": 8,
+    "changed": 0,
+    "winner_changed": 0,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 30.0,
+    "mode": "home",
+    "augment": "DA_ComebackStory",
+    "pairs": 8,
+    "changed": 8,
+    "winner_changed": 5,
+    "home_initial_hp": [
+      14850.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "away",
+    "augment": "DA_GroupHugII",
+    "pairs": 8,
+    "changed": 8,
+    "winner_changed": 3,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "base",
+    "augment": "",
+    "pairs": 8,
+    "changed": 0,
+    "winner_changed": 0,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "home",
+    "augment": "DA_ComebackStory",
+    "pairs": 8,
+    "changed": 0,
+    "winner_changed": 0,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "home",
+    "augment": "DA_Corrosion",
+    "pairs": 8,
+    "changed": 8,
+    "winner_changed": 5,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "home",
+    "augment": "DA_ElectrochargeII",
+    "pairs": 8,
+    "changed": 8,
+    "winner_changed": 5,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "home",
+    "augment": "DA_GroupHugII",
+    "pairs": 8,
+    "changed": 8,
+    "winner_changed": 2,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "home",
+    "augment": "DA_TheTower",
+    "pairs": 8,
+    "changed": 0,
+    "winner_changed": 0,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "home",
+    "augment": "DA_TradeSector",
+    "pairs": 8,
+    "changed": 0,
+    "winner_changed": 0,
+    "home_initial_hp": [
+      12890.0
+    ]
+  },
+  {
+    "hp": 100.0,
+    "mode": "override_only",
+    "augment": "DA_GroupHugII",
+    "pairs": 8,
+    "changed": 0,
+    "winner_changed": 0,
+    "home_initial_hp": [
+      12890.0
+    ]
+  }
+]
