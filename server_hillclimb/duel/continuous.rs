@@ -1,6 +1,6 @@
 //! A single coordinator owns the current board and cache. Workers only see immutable jobs.
 use super::*;
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection};
 use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
 use std::path::Path;
@@ -35,27 +35,109 @@ fn fingerprint() -> io::Result<Key> {
     Ok(hash.finalize().into())
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct Fight {
+    context: Key,
+    home: Pos,
+    away: Pos,
+    seed: u64,
+}
+impl Fight {
+    fn key(&self) -> Key {
+        Sha256::new()
+            .chain_update(self.context)
+            .chain_update(self.home)
+            .chain_update(self.away)
+            .chain_update(self.seed.to_le_bytes())
+            .finalize()
+            .into()
+    }
+}
+#[derive(Default, Clone, Copy, Debug)]
+struct Cell {
+    n: u64,
+    win: f64,
+    margin: f64,
+}
+impl Cell {
+    fn add(&mut self, v: Outcome) {
+        self.n += 1;
+        self.win += v.0;
+        self.margin += v.1
+    }
+    fn mean(self) -> Outcome {
+        (self.win / self.n as f64, self.margin / self.n as f64)
+    }
+}
+type Column = std::collections::BTreeMap<Pos, Cell>;
 struct Cache(Connection);
 impl Cache {
     fn open(path: &Path) -> ResultOf<Self> {
         let db = Connection::open(path)?;
         db.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;
-       CREATE TABLE IF NOT EXISTS fights(key BLOB PRIMARY KEY, win REAL NOT NULL, margin REAL NOT NULL) WITHOUT ROWID;")?;
+     CREATE TABLE IF NOT EXISTS fights(key BLOB PRIMARY KEY,win REAL NOT NULL,margin REAL NOT NULL) WITHOUT ROWID;
+     CREATE TABLE IF NOT EXISTS payoff(context BLOB, away BLOB, home BLOB,
+       n INTEGER NOT NULL, win REAL NOT NULL, margin REAL NOT NULL,
+       PRIMARY KEY(context,away,home)) WITHOUT ROWID;
+     CREATE TABLE IF NOT EXISTS samples(context BLOB, away BLOB, home BLOB, seed INTEGER,
+       PRIMARY KEY(context,away,home,seed)) WITHOUT ROWID;")?;
         Ok(Self(db))
     }
-    fn read(&self, k: &Key) -> rusqlite::Result<Option<Outcome>> {
-        self.0
-            .prepare_cached("SELECT win,margin FROM fights WHERE key=?")?
-            .query_row([k], |r| Ok((r.get(0)?, r.get(1)?)))
-            .optional()
+    fn column(&self, ctx: &Key, a: &Pos) -> rusqlite::Result<Column> {
+        let mut st = self
+            .0
+            .prepare_cached("SELECT home,n,win,margin FROM payoff WHERE context=? AND away=?")?;
+        let rows = st.query_map(params![ctx, a], |r| {
+            Ok((
+                r.get(0)?,
+                Cell {
+                    n: r.get(1)?,
+                    win: r.get(2)?,
+                    margin: r.get(3)?,
+                },
+            ))
+        })?;
+        rows.collect()
     }
-    fn put(&self, k: &Key, v: Outcome) -> rusqlite::Result<()> {
+    fn has(&self, f: Fight) -> rusqlite::Result<bool> {
         self.0
-            .prepare_cached("INSERT OR IGNORE INTO fights VALUES (?,?,?)")?
-            .execute(params![k, v.0, v.1])?;
-        Ok(())
+            .prepare_cached(
+                "SELECT 1 FROM samples WHERE context=? AND away=? AND home=? AND seed=?",
+            )?
+            .exists(params![f.context, f.away, f.home, f.seed])
+    }
+    fn put(&self, f: Fight, v: Outcome) -> rusqlite::Result<bool> {
+        let tx = self.0.unchecked_transaction()?;
+        let fresh = tx
+            .prepare_cached("INSERT OR IGNORE INTO samples VALUES(?,?,?,?)")?
+            .execute(params![f.context, f.away, f.home, f.seed])?
+            == 1;
+        if fresh {
+            tx.prepare_cached("INSERT INTO fights VALUES(?,?,?)")?
+                .execute(params![f.key(), v.0, v.1])?;
+            tx.prepare_cached(
+                "INSERT INTO payoff VALUES(?,?,?,1,?,?) ON CONFLICT(context,away,home)
+          DO UPDATE SET n=n+1,win=win+excluded.win,margin=margin+excluded.margin",
+            )?
+            .execute(params![f.context, f.away, f.home, v.0, v.1])?;
+        }
+        tx.commit()?;
+        Ok(fresh)
+    }
+    fn next_wave(&self, rs: &[Rival]) -> rusqlite::Result<u64> {
+        let mut max = 0u64;
+        for r in rs {
+            let last: u64 = self.0.query_row(
+                "SELECT coalesce(max(seed),0) FROM samples WHERE context=?",
+                [r.context],
+                |r| r.get(0),
+            )?;
+            max = max.max(last.saturating_sub(SEED) / 7919 / 16);
+        }
+        Ok(max)
     }
 }
+const SEED: u64 = 1_000_003;
 
 struct Rival {
     id: String,
@@ -64,18 +146,6 @@ struct Rival {
     context: Key,
     away: Pos,
 }
-impl Rival {
-    fn key(&self, p: &Pos, a: &Pos, seed: u64) -> Key {
-        Sha256::new()
-            .chain_update(self.context)
-            .chain_update(p)
-            .chain_update(a)
-            .chain_update(seed.to_le_bytes())
-            .finalize()
-            .into()
-    }
-}
-
 // Positions are supplied separately. Player labels, search hints and weights are not fight inputs.
 fn context(engine: Key, s: &Spec) -> Key {
     let side = |units: &[Unit], level: i64, state: &BattleState| {
@@ -226,311 +296,254 @@ fn parse_update(v: &Value, rules: &Rules, engine: Key) -> Result<Vec<Rival>, Str
     Ok(rivals)
 }
 
-struct Panel {
-    rows: Vec<Pos>, // current board always first
-    // per opponent, then paired (enemy position, seed)
-    cols: Vec<Vec<(Pos, u64)>>,
-}
-struct Scores {
-    rows: Vec<Pos>,
-    by_rival: Vec<Vec<Outcome>>,
-    cols: Vec<Vec<(Pos, u64)>>,
-}
-fn winner(values: &[Outcome]) -> usize {
-    (1..values.len()).fold(0, |i, j| if values[j] > values[i] { j } else { i })
-}
-impl Scores {
-    fn combined(&self, rs: &[Rival]) -> Vec<Outcome> {
-        (0..self.rows.len())
-            .map(|i| {
-                rs.iter()
-                    .zip(&self.by_rival)
-                    .fold((0., 0.), |(w, m), (r, v)| {
-                        (w + r.weight * v[i].0, m + r.weight * v[i].1)
-                    })
-            })
-            .collect()
-    }
-    fn elite(&self, rs: &[Rival]) -> Vec<Pos> {
-        let mut out = vec![self.rows[winner(&self.combined(rs))]];
-        for x in &self.by_rival {
-            let p = self.rows[winner(x)];
-            if !out.contains(&p) {
-                out.push(p)
-            }
-        }
-        out
-    }
-}
-
 struct Search {
     rivals: Vec<Rival>,
     base: Pos,
     wave: u64,
     rng: Rng,
-    published: Option<Scores>,
-    panel: Panel,
-    pending: VecDeque<(Key, usize, Pos, Pos, u64)>,
-    values: HashMap<Key, Outcome>,
+    columns: Vec<Column>,
+    pending: VecDeque<(Fight, usize)>,
     hits: usize,
-    refreshing: bool,
-    fallback: HashMap<String, Value>,
+    recovered: u64,
+    rows: Vec<Pos>,
+    initial_missing: usize,
+    refill: bool,
+    changes: Vec<u64>,
+    best: Vec<Option<Pos>>,
+    combined: Option<Pos>,
 }
 impl Search {
-    fn new(rs: Vec<Rival>, prev: Option<&Self>) -> Self {
+    fn new(rs: Vec<Rival>, prev: Option<&Self>, db: &Cache) -> ResultOf<Self> {
         let s = &rs[0].spec;
         let base = layout(&s.home_base);
-        let mut rows = vec![base, mirror_x(&base, s.n_home)];
+        let columns: Vec<_> = rs
+            .iter()
+            .map(|r| db.column(&r.context, &r.away))
+            .collect::<Result<_, _>>()?;
+        let recovered = columns.iter().flat_map(|c| c.values()).map(|c| c.n).sum();
+        let mut rows = vec![base];
+        let mut changes = vec![0; rs.len()];
         if let Some(old) = prev {
-            // Preserve warm layouts only when slots still identify the same pieces.
-            let parts = |s: &Spec| s.home_base.iter().map(|u| u.0.clone()).collect::<Vec<_>>();
-            if parts(s) == parts(&old.rivals[0].spec) {
-                if let Some(sc) = &old.published {
-                    rows.extend(sc.elite(&old.rivals));
+            if old.rivals[0].spec.round.stage == s.round.stage
+                && old.rivals[0].spec.round.number == s.round.number
+            {
+                for (i, r) in rs.iter().enumerate() {
+                    if let Some(j) = old.rivals.iter().position(|o| o.id == r.id) {
+                        changes[i] = old.changes[j] + u64::from(old.rivals[j].away != r.away);
+                    }
                 }
-                rows.extend(&old.panel.rows);
+            }
+            if old.rivals[0]
+                .spec
+                .home_base
+                .iter()
+                .map(|u| &u.0)
+                .eq(s.home_base.iter().map(|u| &u.0))
+            {
+                rows.extend(old.combined);
+                rows.extend(old.best.iter().flatten().copied());
+                rows.extend(&old.rows);
             }
         }
-        let mut seen = HashSet::new();
-        rows.retain(|p| seen.insert(*p));
-        rows.truncate(8);
-        let mut rng = Rng(424242);
-        if rows.len() < 4 {
-            rows = breed(s, &rows, 4, &mut rng);
-        }
-        let cols = rs
-            .iter()
-            .map(|r| vec![(r.away, 1_000_003), (r.away, 1_007_922)])
-            .collect();
-        Self {
+        let wave = db.next_wave(&rs)?;
+        let mut x = Self {
             rivals: rs,
             base,
-            wave: 0,
-            rng,
-            published: None,
-            panel: Panel { rows, cols },
+            wave,
+            rng: Rng(424242 + wave),
+            columns,
             pending: VecDeque::new(),
-            values: HashMap::new(),
             hits: 0,
-            refreshing: false,
-            fallback: HashMap::new(),
-        }
-    }
-    // Recheck the last fully published comparison, retaining its common seeds.
-    // A scout update for one rival must not force fresh cells for other rivals.
-    fn refresh(&mut self, old: &Self) {
-        let s = &self.rivals[0].spec;
-        if s.home_base
-            .iter()
-            .map(|u| &u.0)
-            .ne(old.rivals[0].spec.home_base.iter().map(|u| &u.0))
-        {
-            return;
-        }
-        // Keep recommendations only for opponents whose complete input is unchanged.
-        if old.base == self.base {
-            let previous = old.snapshot();
-            for (i, o) in old.rivals.iter().enumerate() {
-                if previous["opponents"][i]["verified"] == true
-                    && self
-                        .rivals
-                        .iter()
-                        .any(|r| r.id == o.id && r.context == o.context && r.away == o.away)
-                {
-                    self.fallback
-                        .insert(o.id.clone(), previous["opponents"][i].clone());
-                }
-            }
-        }
-        // A second update may arrive before the first refresh completes.
-        // Keep the same seed grid so its completed and in-flight cells remain useful.
-        let (old_rows, old_cols) = match &old.published {
-            Some(sc) => (&sc.rows, &sc.cols),
-            None if old.refreshing => (&old.panel.rows, &old.panel.cols),
-            None => return,
+            recovered,
+            rows: vec![],
+            initial_missing: 0,
+            refill: true,
+            changes,
+            best: vec![],
+            combined: None,
         };
-        let mut rows = vec![self.base];
-        for &p in old_rows {
-            if !rows.contains(&p) && rows.len() < 16 {
-                rows.push(p)
+        x.rank();
+        let mut priority = vec![base];
+        priority.extend(x.combined);
+        priority.extend(x.best.iter().flatten().copied());
+        priority.extend(rows);
+        priority.push(mirror_x(&base, x.rivals[0].spec.n_home));
+        let mut seen = HashSet::new();
+        priority.retain(|p| seen.insert(*p));
+        priority.truncate(12);
+        x.rows = breed(
+            &x.rivals[0].spec,
+            &priority,
+            priority.len().max(4),
+            &mut x.rng,
+        );
+        x.schedule(db, true)?;
+        x.initial_missing = x.pending.len();
+        Ok(x)
+    }
+    fn score(&self, i: usize, p: &Pos) -> Option<Outcome> {
+        let cell = self.columns[i].get(p)?;
+        if cell.n < 2 {
+            return None;
+        }
+        Some(cell.mean())
+    }
+    fn weighted(&self, p: &Pos) -> Option<Outcome> {
+        let mut sum = (0., 0.);
+        for (i, r) in self.rivals.iter().enumerate() {
+            if r.weight == 0. {
+                continue;
+            }
+            let v = self.score(i, p)?;
+            sum.0 += v.0 * r.weight;
+            sum.1 += v.1 * r.weight;
+        }
+        Some(sum)
+    }
+    fn rank(&mut self) {
+        self.rerank(None);
+    }
+    fn rerank(&mut self, changed: Option<Pos>) {
+        let pick = |col: &Column, i: Option<usize>| {
+            let score = |p: &Pos| match i {
+                Some(j) => self.score(j, p),
+                None => self.weighted(p),
+            };
+            let incumbent = match i {
+                Some(j) => self.best.get(j).copied().flatten(),
+                None => self.combined,
+            };
+            // A changed challenger can only overtake the incumbent. If the incumbent
+            // itself changed, any historical runner-up can now win.
+            if let (Some(p), Some(old)) = (changed, incumbent) {
+                if p != old {
+                    let before = score(&old)?;
+                    return Some(
+                        if score(&p).is_some_and(|v| {
+                            v > before
+                                || (v == before
+                                    && (p == self.base || (old != self.base && p < old)))
+                        }) {
+                            p
+                        } else {
+                            old
+                        },
+                    );
+                }
+            }
+            let mut best = self.base;
+            let mut top = score(&best)?;
+            for p in col.keys() {
+                if let Some(v) = score(p) {
+                    if v > top {
+                        best = *p;
+                        top = v
+                    }
+                }
+            }
+            Some(best)
+        };
+        let best = self
+            .columns
+            .iter()
+            .enumerate()
+            .map(|(i, c)| pick(c, Some(i)))
+            .collect();
+        let first = self.rivals.iter().position(|r| r.weight > 0.).unwrap();
+        self.combined = pick(&self.columns[first], None);
+        self.best = best;
+    }
+    fn record(&mut self, f: Fight, v: Outcome) {
+        if let Some(idx) = self.pending.iter().position(|t| t.0 == f) {
+            self.pending.remove(idx);
+        }
+        let mut dirty = false;
+        for (i, r) in self.rivals.iter().enumerate() {
+            if r.context == f.context && r.away == f.away {
+                self.columns[i].entry(f.home).or_default().add(v);
+                dirty = true;
             }
         }
-        self.wave = old.wave;
-        self.rng = Rng(old.rng.0);
-        let cols = self
-            .rivals
-            .iter()
-            .map(|r| {
-                if let Some(i) = old.rivals.iter().position(|o| {
-                    o.id == r.id
-                        && o.away == r.away
-                        && o.spec.away_base.len() == r.spec.away_base.len()
-                }) {
-                    return old_cols[i].clone();
-                }
-                let variants = opponents(&r.spec, &[], 3, &mut self.rng);
-                old_cols[0]
-                    .iter()
-                    .enumerate()
-                    .map(|(j, &(_, seed))| {
-                        let a = if old_cols[0].len() <= 2 || j % 2 == 0 {
-                            r.away
-                        } else {
-                            variants[1 + (j / 2) % (variants.len() - 1)]
-                        };
-                        (a, seed)
-                    })
-                    .collect()
-            })
-            .collect();
-        self.panel = Panel { rows, cols };
-        self.refreshing = true;
+        if dirty {
+            self.rerank(Some(f.home))
+        }
     }
-    fn prepare(&mut self, db: &Cache) -> ResultOf<()> {
-        self.values.clear();
-        self.pending.clear();
+    fn schedule(&mut self, db: &Cache, initial: bool) -> ResultOf<()> {
         let mut seen = HashSet::new();
-        for j in 0..self.panel.cols[0].len() {
-            for &p in &self.panel.rows {
+        for j in 0..if initial { 2 } else { 4 } {
+            for &home in &self.rows {
                 for (i, r) in self.rivals.iter().enumerate() {
-                    let (a, seed) = self.panel.cols[i][j];
-                    let k = r.key(&p, &a, seed);
-                    if !seen.insert(k) {
+                    let away = if !initial && j == 3 {
+                        mirror_x(&r.away, r.spec.away_base.len())
+                    } else {
+                        r.away
+                    };
+                    // Common anchor seeds connect new layouts to all earlier comparisons.
+                    let index = if j < 2 { j } else { self.wave * 16 + j };
+                    let f = Fight {
+                        context: r.context,
+                        home,
+                        away,
+                        seed: SEED + index * 7919,
+                    };
+                    if !seen.insert(f) {
                         continue;
                     }
-                    if let Some(v) = db.read(&k)? {
-                        self.values.insert(k, v);
-                        self.hits += 1;
+                    if db.has(f)? {
+                        self.hits += 1
                     } else {
-                        self.pending.push_back((k, i, p, a, seed));
+                        self.pending.push_back((f, i))
                     }
                 }
             }
         }
         Ok(())
     }
-    fn score(&self) -> Scores {
-        let samples = self.panel.cols[0].len();
-        let by_rival = self
-            .rivals
-            .iter()
-            .enumerate()
-            .map(|(i, r)| {
-                self.panel
-                    .rows
-                    .iter()
-                    .map(|p| {
-                        let mut out = (0., 0.);
-                        for &(a, seed) in &self.panel.cols[i] {
-                            let v = self.values[&r.key(p, &a, seed)];
-                            out.0 += v.0;
-                            out.1 += v.1;
-                        }
-                        (out.0 / samples as f64, out.1 / samples as f64)
-                    })
-                    .collect()
-            })
-            .collect();
-        Scores {
-            rows: self.panel.rows.clone(),
-            by_rival,
-            cols: self.panel.cols.clone(),
-        }
-    }
-    fn advance(&mut self) {
-        let scores = self.score();
+    fn advance(&mut self, db: &Cache) -> ResultOf<()> {
+        self.wave += 1;
+        self.refill = false;
         let mut parents = vec![self.base];
-        parents.extend(scores.elite(&self.rivals));
-        if let Some(last) = &self.published {
-            parents.extend(last.elite(&self.rivals))
-        }
+        parents.extend(self.combined);
+        parents.extend(self.best.iter().flatten().copied());
         let mut seen = HashSet::new();
         parents.retain(|p| seen.insert(*p));
-        if self.refreshing {
-            // Publish only after every changed column is complete. Resume exploration next.
-            self.wave += self.wave % 2;
-            self.refreshing = false;
-        } else {
-            self.wave += 1
-        }
-        // Odd waves confirm the challengers on fresh common seeds before publication.
-        let confirm = self.wave % 2 == 1;
-        if !confirm || self.published.is_none() {
-            self.fallback.clear();
-            self.published = Some(scores)
-        }
-        let s = &self.rivals[0].spec;
-        let rows = if confirm && parents.len() >= 2 {
-            parents
-        } else {
-            breed(
-                s,
-                &parents,
-                if confirm { 2 } else { parents.len().max(3) + 3 },
-                &mut self.rng,
-            )
-        };
-        let count = if confirm {
-            (4 + self.wave / 4).min(12)
-        } else {
-            2
-        };
-        let cols = self
-            .rivals
-            .iter()
-            .map(|r| {
-                let variants = opponents(&r.spec, &[], 3, &mut self.rng);
-                (0..count)
-                    .map(|j| {
-                        let a = if j % 2 == 0 || variants.len() == 1 {
-                            r.away
-                        } else {
-                            variants[1 + (j as usize / 2) % (variants.len() - 1)]
-                        };
-                        (a, 1_000_003 + (self.wave * 16 + j) * 7919)
-                    })
-                    .collect()
-            })
-            .collect();
-        self.panel = Panel { rows, cols };
+        self.rows = breed(
+            &self.rivals[0].spec,
+            &parents,
+            parents.len() + 3,
+            &mut self.rng,
+        );
+        self.schedule(db, false)
     }
     fn snapshot(&self) -> Value {
         let n = self.rivals[0].spec.n_home;
-        let mut out = json!({
-            "verified":false,"positions":pos_json(&self.base,n),"wave":self.wave,
-            "cache_hits":self.hits,"panel_samples":self.values.len(),
-            "panel_remaining":self.pending.len(),
-            "opponents":self.rivals.iter().map(|r|json!({"id":r.id,"weight":r.weight})).collect::<Vec<_>>()
-        });
+        let mut out = json!({"verified":self.combined.is_some(),"positions":pos_json(&self.combined.unwrap_or(self.base),n),
+       "wave":self.wave,"cache_hits":self.hits,"history_samples":self.recovered,
+       "initial_missing":self.initial_missing,"refreshing":self.refill,
+       "panel_remaining":self.pending.len(),"candidates":self.rows.len()});
+        if let Some(p) = self.combined {
+            out["score"] = json!(self.weighted(&p).unwrap().0);
+            out["baseline"] = json!(self.weighted(&self.base).unwrap().0);
+        }
+        let mut list = vec![];
         for (i, r) in self.rivals.iter().enumerate() {
-            let row = &mut out["opponents"][i];
-            if let Some(prev) = self.fallback.get(&r.id) {
-                *row = prev.clone();
-                row["weight"] = json!(r.weight);
-                row.as_object_mut().unwrap().remove("combined_pick_score");
-            } else {
-                row["verified"] = json!(false);
+            let mut v = json!({"id":r.id,"weight":r.weight,"verified":self.best[i].is_some(),
+        "observed":pos_json(&r.away,r.spec.away_base.len()),"changes":self.changes[i],
+        "layouts":self.columns[i].len(),"samples":self.columns[i].values().map(|v|v.n).sum::<u64>()});
+            if let Some(p) = self.best[i] {
+                v["positions"] = pos_json(&p, n);
+                v["score"] = json!(self.score(i, &p).unwrap().0);
+                v["baseline"] = json!(self.score(i, &self.base).unwrap().0);
+                v["pick_samples"] = json!(self.columns[i][&p].n);
             }
-        }
-        if let Some(sc) = &self.published {
-            let combined = sc.combined(&self.rivals);
-            let i = winner(&combined);
-            out["positions"] = pos_json(&sc.rows[i], n);
-            out["verified"] = json!(true);
-            out["paired_per_opponent"] = json!(sc.cols[0].len());
-            out["candidates"] = json!(sc.rows.len());
-            out["score"] = json!(combined[i].0);
-            out["baseline"] = json!(combined[0].0);
-            for (k, v) in sc.by_rival.iter().enumerate() {
-                let j = winner(v);
-                let row = &mut out["opponents"][k];
-                row["verified"] = json!(true);
-                row["positions"] = pos_json(&sc.rows[j], n);
-                row["score"] = json!(v[j].0);
-                row["combined_pick_score"] = json!(v[i].0);
-                row["baseline"] = json!(v[0].0);
+            if let Some(p) = self.combined {
+                if let Some(score) = self.score(i, &p) {
+                    v["combined_pick_score"] = json!(score.0);
+                }
             }
+            list.push(v)
         }
+        out["opponents"] = json!(list);
         out
     }
 }
@@ -546,7 +559,7 @@ struct Coordinator {
     completed: u64,
     tx: mpsc::Sender<(usize, Outcome)>,
     rx: mpsc::Receiver<(usize, Outcome)>,
-    active: HashMap<usize, Key>,
+    active: HashMap<usize, Fight>,
     serial: usize,
 }
 impl Coordinator {
@@ -577,12 +590,10 @@ impl Coordinator {
                             old.spec = new.spec;
                         }
                     }
+                    s.rank();
                 } else {
-                    let mut s = Search::new(rs, self.search.as_ref());
-                    if let Some(old) = &self.search {
-                        s.refresh(old)
-                    }
-                    s.prepare(&self.db).map_err(|e| e.to_string())?;
+                    let s = Search::new(rs, self.search.as_ref(), &self.db)
+                        .map_err(|e| e.to_string())?;
                     self.search = Some(s);
                     self.revision += 1;
                 }
@@ -602,12 +613,10 @@ impl Coordinator {
     fn tick(&mut self) -> ResultOf<()> {
         while let Ok((slot, v)) = self.rx.try_recv() {
             let key = self.active.remove(&slot).unwrap();
-            self.db.put(&key, v)?;
             self.completed += 1;
-            if let Some(s) = self.search.as_mut() {
-                if let Some(index) = s.pending.iter().position(|t| t.0 == key) {
-                    s.pending.remove(index);
-                    s.values.insert(key, v);
+            if self.db.put(key, v)? {
+                if let Some(s) = self.search.as_mut() {
+                    s.record(key, v)
                 }
             }
         }
@@ -618,13 +627,12 @@ impl Coordinator {
             return Ok(());
         };
         if s.pending.is_empty() {
-            s.advance();
-            s.prepare(&self.db)?;
+            s.advance(&self.db)?;
         }
         if self.paused {
             return Ok(());
         }
-        for &(key, i, home, away, seed) in &s.pending {
+        for &(key, i) in &s.pending {
             if self.active.len() == self.pool.width {
                 break;
             }
@@ -635,9 +643,9 @@ impl Coordinator {
             self.active.insert(self.serial, key);
             self.pool.send.send(Job {
                 spec: s.rivals[i].spec.clone(),
-                home,
-                away,
-                seed,
+                home: key.home,
+                away: key.away,
+                seed: key.seed,
                 slot: self.serial,
                 reply: self.tx.clone(),
                 until: None,
@@ -759,7 +767,13 @@ mod tests {
         let v = request();
         let key = |x: &Value, engine: u8, seed: u64| {
             let r = parse_update(x, &rules, [engine; 32]).unwrap().remove(0);
-            r.key(&layout(&r.spec.home_base), &r.away, seed)
+            Fight {
+                context: r.context,
+                home: layout(&r.spec.home_base),
+                away: r.away,
+                seed,
+            }
+            .key()
         };
         let base = key(&v, 0, 42);
         assert_ne!(base, key(&v, 1, 42));
@@ -806,9 +820,12 @@ mod tests {
         let mut other = v["opponents"][0].clone();
         other["id"] = json!("b");
         v["opponents"].as_array_mut().unwrap().push(other);
-        let mut s = Search::new(parse_update(&v, &rules, [0; 32]).unwrap(), None);
-        s.prepare(&Cache::open(Path::new(":memory:")).unwrap())
-            .unwrap();
+        let s = Search::new(
+            parse_update(&v, &rules, [0; 32]).unwrap(),
+            None,
+            &Cache::open(Path::new(":memory:")).unwrap(),
+        )
+        .unwrap();
         assert_eq!(s.pending.len(), 8);
         for (ptr, val) in [
             ("/opponents/1/id", json!("a")),
@@ -820,5 +837,38 @@ mod tests {
             *x.pointer_mut(ptr).unwrap() = val;
             assert!(parse_update(&x, &rules, [0; 32]).is_err());
         }
+    }
+
+    #[test]
+    fn distinct_seeds_move_the_incumbent_and_restore_a_non_panel_layout() {
+        let db = Cache::open(Path::new(":memory:")).unwrap();
+        let rules = Rules::load_default();
+        let rivals = || parse_update(&request(), &rules, [7; 32]).unwrap();
+        let mut s = Search::new(rivals(), None, &db).unwrap();
+        let alt = relocate(s.base, 8, 0, 5);
+        assert!(!s.rows.contains(&alt));
+        for (p, values) in [(s.base, vec![1., 0.]), (alt, vec![1., 1., 0., 0., 0.])] {
+            for (i, w) in values.into_iter().enumerate() {
+                let f = Fight {
+                    context: s.rivals[0].context,
+                    home: p,
+                    away: s.rivals[0].away,
+                    seed: SEED + i as u64 * 7919,
+                };
+                assert!(db.put(f, (w, 0.)).unwrap());
+                assert!(!db.put(f, (1. - w, 1.)).unwrap());
+                s.record(f, (w, 0.));
+                if p == alt && i == 1 {
+                    assert_eq!(s.combined, Some(alt));
+                }
+                let before = s.combined;
+                s.rank();
+                assert_eq!(before, s.combined);
+            }
+        }
+        let restored = Search::new(rivals(), None, &db).unwrap();
+        assert_eq!(restored.combined, Some(s.base));
+        assert_eq!(restored.score(0, &alt), Some((0.4, 0.)));
+        assert_eq!(restored.recovered, 7);
     }
 }

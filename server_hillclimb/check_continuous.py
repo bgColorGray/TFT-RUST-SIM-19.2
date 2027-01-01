@@ -34,7 +34,12 @@ def check(d, n):
         assert all(0 <= r < 4 and 0 <= c < 7 for r, c in cells)
         assert item["score"] >= item["baseline"] - 1e-10
     assert math.isclose(
-        d["score"], sum(x["weight"] * x["combined_pick_score"] for x in d["opponents"])
+        d["score"],
+        sum(
+            x["weight"] * x["combined_pick_score"]
+            for x in d["opponents"]
+            if x["weight"]
+        ),
     )
 
 
@@ -88,19 +93,50 @@ def run(db):
         except ValueError:
             pass
         assert s.call({"op": "snapshot"})["revision"] == hot["revision"]
-        # In-flight old jobs must not populate a changed opponent's column.
+
+        # A -> B -> C -> A within one round. Count completed samples independently.
+        def drain():
+            s.call({"op": "pause"})
+            return wait(s, lambda x: not x["in_flight"])
+
+        drain()
+        for row in changed["opponents"]:
+            row["weight"] = 1
+        original = copy.deepcopy(changed)
+        before = drain()
+        for i in [1, 2]:
+            x = changed["opponents"][1]["away"]
+            x[0][2:4], x[i][2:4] = x[i][2:4], x[0][2:4]
+            update = s.call(changed)
+            assert update["opponents"][1]["changes"] == i
+            assert not update["verified"]
+            assert [o["verified"] for o in update["opponents"]] == [True, False, True]
+            check(wait(s, lambda d: d["verified"] and not d["refreshing"]), len(home))
+        drain()
+        restored = s.call(original)
+        check(restored, len(home))
+        assert restored["opponents"][1]["changes"] == 3
+        assert restored["history_samples"] >= sum(
+            o["samples"] for o in before["opponents"]
+        )
+        metrics.update(
+            restored_samples=restored["history_samples"],
+            restore_missing=restored["initial_missing"],
+        )
+        drain()
+        changed = copy.deepcopy(original)
         changed["opponents"][1]["away"][0][4] = ["DA_WarmogsArmor"]
-        assert changed["opponents"][1]["away"] != req["opponents"][1]["away"]
         updated = s.call(changed)
         assert not updated["verified"]
         assert [o["verified"] for o in updated["opponents"]] == [True, False, True]
-        cells = hot["paired_per_opponent"] * hot["candidates"]
+        assert updated["opponents"][1]["samples"] == 0
         metrics.update(
-            retained=updated["cache_hits"], missing=updated["panel_remaining"]
+            retained=updated["cache_hits"], missing=updated["initial_missing"]
         )
         assert (
-            updated["cache_hits"] == 2 * cells and updated["panel_remaining"] == cells
-        ), metrics
+            updated["cache_hits"] + updated["initial_missing"]
+            == 6 * updated["candidates"]
+        )
         check(wait(s, lambda d: d["verified"]), len(home))
         # A home change invalidates every column. Reset while battles are still running.
         changed["spec"]["home"][0][1] = 3
@@ -116,16 +152,19 @@ def run(db):
         s.call({"op": "pause"})
         total = wait(s, lambda d: not d["in_flight"])["completed"]
     with sqlite3.connect(db) as conn:
-        assert conn.execute("select count(*) from fights").fetchone()[0] == total
+        for query in [
+            "count(*) from fights",
+            "count(*) from samples",
+            "sum(n) from payoff",
+        ]:
+            assert conn.execute("select " + query).fetchone()[0] == total
     with Solver(db) as s:
         restored = s.call(req)
         assert restored["verified"] and restored["completed"] == 0
-        assert (
-            restored["positions"] == first["positions"]
-            and restored["score"] == first["score"]
-        )
-        metrics["restart_hits"] = restored["cache_hits"]
-        assert restored["cache_hits"] >= 24
+        check(restored, len(home))
+        metrics["restart_samples"] = restored["history_samples"]
+        assert restored["history_samples"] >= metrics["restored_samples"]
+        assert restored["opponents"][0]["samples"] > first["opponents"][0]["samples"]
         s.call({"op": "pause"})
     print(json.dumps(metrics, indent=2))
 
