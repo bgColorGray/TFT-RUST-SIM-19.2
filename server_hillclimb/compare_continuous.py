@@ -15,7 +15,7 @@ SCENES = [
 ]
 
 
-def replay(binary, clock):
+def replay(binary, clock, coarse):
     api.BIN = binary
     out = {}
     with api.Solver(":memory:") as s:
@@ -31,12 +31,18 @@ def replay(binary, clock):
             t = time.monotonic()
             for offset, x in [(0, req), (4, alt), (7, req)]:
                 time.sleep(max(0, t + offset - time.monotonic()))
-                s.call(dict(x, remaining_ms=(10 - offset) * 1000) if clock else x)
+                command = dict(x)
+                if clock:
+                    command["remaining_ms"] = (10 - offset) * 1000
+                if coarse:
+                    command["coarse"] = True
+                s.call(command)
             time.sleep(max(0, t + 10 - time.monotonic()))
             d = s.call({"op": "pause"})
             ms = round((time.monotonic() - t) * 1000, 1)
             assert ms < 10050
             out[scene] = dict(
+                coarse_games=d.get("coarse_games", 0),
                 ms=ms,
                 positions=d["positions"],
                 verified=d["verified"],
@@ -49,7 +55,10 @@ def replay(binary, clock):
             )
             print(scene, out[scene], flush=True)
     return dict(
-        clock=clock, sha256=hashlib.sha256(binary.read_bytes()).hexdigest(), rows=out
+        coarse=coarse,
+        clock=clock,
+        sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+        rows=out,
     )
 
 
@@ -89,6 +98,7 @@ def evaluate(files, binary):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", type=Path, default=api.BIN)
+    ap.add_argument("--coarse", action="store_true")
     ap.add_argument("--clock", action="store_true")
     ap.add_argument("--eval", action="store_true")
     ap.add_argument("files", type=Path, nargs="+")
@@ -97,5 +107,6 @@ if __name__ == "__main__":
         evaluate(args.files, args.bin.resolve())
     else:
         args.files[0].write_text(
-            json.dumps(replay(args.bin.resolve(), args.clock), indent=1) + "\n"
+            json.dumps(replay(args.bin.resolve(), args.clock, args.coarse), indent=1)
+            + "\n"
         )

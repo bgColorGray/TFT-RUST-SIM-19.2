@@ -4,6 +4,8 @@ use rusqlite::{params, Connection, OptionalExtension};
 #[path = "response.rs"]
 mod response;
 use response::Response;
+#[path = "coarse.rs"]
+mod coarse;
 use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
 use std::path::Path;
@@ -190,7 +192,7 @@ fn parse_update(v: &Value, rules: &Rules, engine: Key) -> Result<Vec<Rival>, Str
         obj.keys().any(|k| {
             !matches!(
                 k.as_str(),
-                "op" | "spec" | "opponents" | "id" | "remaining_ms"
+                "op" | "spec" | "opponents" | "id" | "remaining_ms" | "coarse"
             )
         })
     }) {
@@ -322,6 +324,9 @@ struct Search {
     probed: Vec<Option<Pos>>,
     phase: u8,
     deadline: Option<Instant>,
+    coarse: bool,
+    coarse_games: u64,
+    proposals: u64,
 }
 impl Search {
     fn new(rs: Vec<Rival>, prev: Option<&Self>, db: &Cache) -> ResultOf<Self> {
@@ -362,6 +367,9 @@ impl Search {
             responses: rs.iter().map(|_| None).collect(),
             phase: 0,
             deadline: None,
+            coarse: false,
+            coarse_games: prev.map_or(0, |s| s.coarse_games),
+            proposals: prev.map_or(0, |s| s.proposals),
             rivals: rs,
             base,
             wave,
@@ -545,6 +553,14 @@ impl Search {
             parents.len() + 3,
             &mut self.rng,
         );
+        if self.coarse && self.phase < 2 {
+            if let Some(p) = coarse::propose(self, &parents) {
+                if self.rows.len() > parents.len() {
+                    *self.rows.last_mut().unwrap() = p;
+                    self.proposals += 1;
+                }
+            }
+        }
         self.plan(db)
     }
     fn snapshot(&self) -> Value {
@@ -557,6 +573,8 @@ impl Search {
             out["score"] = json!(self.weighted(&p).unwrap().0);
             out["baseline"] = json!(self.weighted(&self.base).unwrap().0);
         }
+        out["coarse_games"] = json!(self.coarse_games);
+        out["coarse_proposals"] = json!(self.proposals);
         let mut list = vec![];
         for (i, r) in self.rivals.iter().enumerate() {
             let mut v = json!({"id":r.id,"weight":r.weight,"verified":self.best[i].is_some(),
@@ -604,6 +622,10 @@ impl Coordinator {
     fn request(&mut self, v: &Value) -> Result<(), String> {
         match v["op"].as_str() {
             Some("update") => {
+                let coarse = v
+                    .get("coarse")
+                    .map_or(Some(false), Value::as_bool)
+                    .ok_or("expected boolean coarse")?;
                 let deadline = match v.get("remaining_ms") {
                     Some(x) => Some(
                         Instant::now()
@@ -647,6 +669,7 @@ impl Coordinator {
                     self.revision += 1;
                 }
                 let s = self.search.as_mut().unwrap();
+                s.coarse = coarse;
                 s.update_time(deadline);
                 s.prioritize();
                 self.paused = false;
@@ -679,7 +702,7 @@ impl Coordinator {
             return Ok(());
         };
         s.update_time(s.deadline);
-        if s.pending.is_empty() {
+        if s.pending.is_empty() && self.active.is_empty() && !self.paused {
             s.advance(&self.db)?;
         }
         if self.paused {
@@ -892,6 +915,30 @@ mod tests {
         }
     }
 
+    #[test]
+    fn coarse_proposals_do_not_count_as_exact_samples() {
+        let rules = Rules::load_default();
+        let db = Cache::open(Path::new(":memory:")).unwrap();
+        let mut s = Search::new(
+            parse_update(&request(), &rules, [0; 32]).unwrap(),
+            None,
+            &db,
+        )
+        .unwrap();
+        s.coarse = true;
+        s.pending.clear();
+        s.advance(&db).unwrap();
+        assert!(s.coarse_games > 0 && s.proposals == 1);
+        assert!(s.combined.is_none());
+        let p = s.rows.last().unwrap();
+        assert!(s.pending.iter().any(|(f, _)| &f.home == p));
+        assert_eq!(
+            db.column(&s.rivals[0].context, &s.rivals[0].away)
+                .unwrap()
+                .len(),
+            0
+        );
+    }
     #[test]
     fn distinct_seeds_move_the_incumbent_and_restore_a_non_panel_layout() {
         let db = Cache::open(Path::new(":memory:")).unwrap();

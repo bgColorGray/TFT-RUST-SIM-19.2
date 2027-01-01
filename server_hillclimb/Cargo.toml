@@ -9,6 +9,7 @@ name = "duel"
 path = "summit1000.rs"
 
 [dependencies]
+sim_fast = {path="../fast_battle/sim_fast",optional=true}
 tft-engine = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-engine" }
 tft-match = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-match" }
 tft-rng = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-rng" }
@@ -18,4 +19,4 @@ rusqlite = { version = "0.32", features = ["bundled"], optional = true }
 
 [features]
 default = ["continuous"]
-continuous = ["dep:rusqlite", "dep:sha2"]
+continuous = ["dep:rusqlite", "dep:sha2","dep:sim_fast"]
