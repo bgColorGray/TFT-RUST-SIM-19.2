@@ -1201,6 +1201,7 @@ class AutoPositionLoop:
                     is_exact_timer = False
 
                 # Phase 6 (PlanningCeremony) 或 Phase 7 (PlanningDeparture) 说明备战马上结束！
+                # 实测 phase7 之后约 1.8~2.0 秒就进入战斗（phase8），是「最后两秒」最可靠的锚点
                 ceremony_imminent = phase in (6, 7)
 
                 # 当前模式选择
@@ -1210,14 +1211,15 @@ class AutoPositionLoop:
                     use_mode = 'survive' if my_hp <= self.auto_survive_hp else 'hp'
 
                 # 触发「最后一秒」精算的条件（本回合仅一次）：
-                #   1) 估算剩余 <= lead_seconds + final_budget + 0.4（让精算结束时刻落在回合结束前约 lead_seconds）
-                #   2) 或者进入 PlanningCeremony (phase=6)（保险兜底：万一没赶上估算点，仪式阶段立刻算一个极短预算）
+                #   1) 估算剩余 <= lead_seconds + final_budget + 0.45（让精算结束时刻落在回合结束前约 lead_seconds）
+                #   2) 或者进入 PlanningCeremony/Departure (phase=6/7)（可靠锚点：phase7 之后约 2 秒就开战）
                 if is_exact_timer:
                     # 精确剩余时间：在剩余 (精算预算 + 落子时间 + lead) 秒时触发，让落子恰好在最后 lead 秒完成
                     budget_eff = min(self.final_budget, max(0.8, remain_est - self.lead_seconds - 0.4))
-                    trigger_normal = remain_est <= (budget_eff + self.lead_seconds + 0.45)
+                    trigger_threshold = budget_eff + self.lead_seconds + 0.45
                 else:
-                    trigger_normal = remain_est <= (self.lead_seconds + self.final_budget + 0.45)
+                    trigger_threshold = self.lead_seconds + self.final_budget + 0.45
+                trigger_normal = remain_est <= trigger_threshold
                 trigger_ceremony = ceremony_imminent and not is_exact_timer
 
                 if self.applied_this_round:
@@ -1228,7 +1230,8 @@ class AutoPositionLoop:
                 if trigger_normal or trigger_ceremony:
                     t_fin0 = time.monotonic()
                     if trigger_ceremony and not trigger_normal:
-                        budget = min(1.2, self.final_budget)
+                        # phase 7 (PlanningDeparture) 之后约 1.8~2.0 秒就开战：预算收紧到 0.8 秒，给下发换位留时间
+                        budget = min(0.8 if phase == 7 else 1.2, self.final_budget)
                         stay_w = 0.85
                     else:
                         # 精算时间预算：控制在距回合结束 lead_seconds 时完成
@@ -1258,6 +1261,8 @@ class AutoPositionLoop:
                     # 重新读取最新棋盘，防止预搜索期间玩家手动拖动了棋子导致旧坐标错配：
                     # 以 Actor 地址为键把最新场上位置填进对应的推荐目标位置。
                     local_now, snap_now, _, _ = self.g.read_raw()
+                    # 用精算返回后的最新相位判断是否还来得及落子（此前用的是精算前的旧 phase）
+                    phase_now = (snap_now or {}).get('游戏状态', phase)
                     lp_now = next((p for p in (snap_now or {}).get('玩家列表', []) if int(p['玩家标识']) == local_id), local_p)
                     latest_by_addr = {u.get('地址'): u for u in lp_now.get('棋子', []) if u.get('在场上')}
                     res_pos = res.get('positions', [])
@@ -1285,7 +1290,7 @@ class AutoPositionLoop:
                         self._emit('aborted', reason='auto_stopped_by_user')
                         time.sleep(0.2)
                         continue
-                    if self.apply and calls and phase in PLANNING_PHASES:
+                    if self.apply and calls and phase_now in PLANNING_PHASES:
                         # 时间太紧时只发前 N 条（例如最多按 0.18s/条估算能发完的数量）
                         max_sendable = max(1, int(remaining_before_end / max(0.06, per_timeout * 0.35)))
                         if len(calls) > max_sendable:
@@ -1306,6 +1311,15 @@ class AutoPositionLoop:
                 else:
                     b = self.mid_seconds
                     sw = min(0.55, self.stay_weight_mid + 0.1)
+                # 关键：预搜索是阻塞的，不能让它吃掉「最后一秒」窗口（否则预搜索返回时只剩 ~1 秒 / 已开战，
+                # 最终精算来不及——这是"经常来不及完成搜索"的主因）。保证预搜索结束后至少还剩
+                # trigger_threshold + 0.35 秒；不够就把本次预搜索预算压短（最短 0.5 秒，下一轮循环重新判断）。
+                if remain_est - b < trigger_threshold + 0.35:
+                    b = max(0.5, remain_est - trigger_threshold - 0.35)
+                # 估算剩余 ≤ 8 秒时轮询必须更密（单次预搜索 ≤ 0.6 秒）：
+                # 这样即使估算偏大，也能在 phase 7 出现后的 1.8~2.0 秒窗口内看到它并立即触发最终精算。
+                if remain_est <= 8.0:
+                    b = min(b, 0.6)
                 # 若中途玩家自己改了站位，warm_start 仍可作为参考种子，不强制依赖
                 try:
                     res = self.g.solve_once(

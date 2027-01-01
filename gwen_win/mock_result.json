@@ -1,0 +1,123 @@
+{
+ "ok": true,
+ "applied_events": [
+  {
+   "event": "applied",
+   "time": "11:55:38",
+   "round_seq": 1,
+   "trigger": "timer",
+   "predicted": {
+    "paired_net_hp_gain_vs_base": 0.0,
+    "win_draw_rate": 0.98,
+    "elim_prob": 0.0,
+    "n_common": 0
+   },
+   "baseline": null,
+   "change": false,
+   "moves": [
+    {
+     "名称": "DA_Yasuo19",
+     "中文名": "亚索",
+     "原位置": [
+      3,
+      3
+     ],
+     "目标位置": [
+      3,
+      3
+     ],
+     "移动": false,
+     "星级": 2,
+     "装备": [
+      "DA_InfinityEdge",
+      "DA_Bloodthirster",
+      "DA_Quicksilver"
+     ],
+     "地址": 40961
+    },
+    {
+     "名称": "DA_Jhin19",
+     "中文名": "烬",
+     "原位置": [
+      0,
+      3
+     ],
+     "目标位置": [
+      0,
+      3
+     ],
+     "移动": false,
+     "星级": 2,
+     "装备": [
+      "DA_GuinsoosRageblade",
+      "DA_LastWhisper"
+     ],
+     "地址": 40962
+    },
+    {
+     "名称": "DA_Ahri19",
+     "中文名": "阿狸",
+     "原位置": [
+      1,
+      4
+     ],
+     "目标位置": [
+      1,
+      4
+     ],
+     "移动": false,
+     "星级": 2,
+     "装备": [
+      "DA_BlueBuff"
+     ],
+     "地址": 40965
+    },
+    {
+     "名称": "DA_AkaliKDA19",
+     "中文名": "阿卡丽",
+     "原位置": [
+      2,
+      0
+     ],
+     "目标位置": [
+      2,
+      0
+     ],
+     "移动": false,
+     "星级": 2,
+     "装备": [],
+     "地址": 40966
+    },
+    {
+     "名称": "DA_Sett19",
+     "中文名": "瑟提",
+     "原位置": [
+      3,
+      1
+     ],
+     "目标位置": [
+      3,
+      1
+     ],
+     "移动": false,
+     "星级": 2,
+     "装备": [
+      "DA_WarmogsArmor"
+     ],
+     "地址": 40967
+    }
+   ],
+   "exec_report": null,
+   "budget": 1.637000000034459,
+   "budget_mode": "hp",
+   "opp_id": 5,
+   "remain_est": 2.69
+  }
+ ],
+ "t4": {
+  "paired_net_hp_gain_vs_base": 0.0,
+  "win_draw_rate": 0.981,
+  "elim_prob": 0.0,
+  "n_common": 0
+ }
+}
