@@ -1,0 +1,21 @@
+[package]
+name = "gwen_solve"
+version = "0.1.0"
+edition = "2021"
+
+# 双边博弈站位搜索器：源码 src/gwen_solve.rs，依赖 third_party/TFT-RUST-SIM-19.2 的 tft-engine / tft-match。
+# 构建：cargo build --release （产物 target/release/gwen_solve.exe，可替换 gwen_solver/gwen_solve.exe）
+[[bin]]
+name = "gwen_solve"
+path = "src/gwen_solve.rs"
+
+[dependencies]
+tft-engine = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-engine", features = ["system-alloc"] }
+tft-match = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-match" }
+tft-rng = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-rng" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
