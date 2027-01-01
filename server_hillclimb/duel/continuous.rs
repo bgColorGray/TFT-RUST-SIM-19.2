@@ -685,7 +685,7 @@ impl Coordinator {
             Some("update") => {
                 let coarse = v
                     .get("coarse")
-                    .map_or(Some(true), Value::as_bool)
+                    .map_or(Some(false), Value::as_bool)
                     .ok_or("expected boolean coarse")?;
                 let deadline = match v.get("remaining_ms") {
                     Some(x) => Some(

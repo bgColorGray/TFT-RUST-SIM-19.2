@@ -75,7 +75,7 @@ def run(db):
         old = wait(s, lambda x: not x["in_flight"])
         time.sleep(0.1)
         assert s.call({"op": "snapshot"})["completed"] == old["completed"]
-        assert old["coarse_games"] > 0 and old["coarse_proposals"] > 0
+        assert old["coarse_games"] == old["coarse_proposals"] == 0
         assert any("counter" in o for o in old["opponents"])
         late = s.call(dict(req, remaining_ms=2000))
         assert all(o["stay_weight"] > 0.9 for o in late["opponents"])
@@ -154,6 +154,11 @@ def run(db):
         assert "positions" not in s.call({"op": "reset"})
         settled = wait(s, lambda d: not d["in_flight"])
         assert not settled["verified"] and not settled["running"]
+        s.call(dict(req, coarse=True))
+        enabled = wait(s, lambda d: d["coarse_proposals"] > 0)
+        assert enabled["coarse_games"] > 0
+        s.call({"op": "reset"})
+        wait(s, lambda d: not d["in_flight"])
         seven = from_specs([ROOT / "results_data/count_first/seven_synthetic.json"])
         s.call(seven)
         check(wait(s, lambda d: d["verified"]), 7)

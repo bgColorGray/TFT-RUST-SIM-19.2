@@ -1,0 +1,606 @@
+{
+ "binary": "1fac714acb459b20218cd42c3fcd0577c3b2652de87b9712db5e110c71714c42",
+ "source_sha256": "349c88db2586051e6215739d82195be22a0ab04e01cd16dd9aa67b14f9c41ff3",
+ "rows": [
+  {
+   "id": "KR_8486113519",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8486135054",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486560953",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484290671",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484690373",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485470043",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485226481",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8483167282",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8483225543",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486561112",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8483605376",
+   "winner_home": 0.625,
+   "runner_up_home": 0.375,
+   "score": 0.625
+  },
+  {
+   "id": "KR_8485462307",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484477991",
+   "winner_home": 0.5,
+   "runner_up_home": 0.625,
+   "score": 0.4375
+  },
+  {
+   "id": "KR_8483824427",
+   "winner_home": 0.75,
+   "runner_up_home": 0.875,
+   "score": 0.4375
+  },
+  {
+   "id": "KR_8484556366",
+   "winner_home": 0.375,
+   "runner_up_home": 1.0,
+   "score": 0.1875
+  },
+  {
+   "id": "KR_8484873741",
+   "winner_home": 1.0,
+   "runner_up_home": 0.25,
+   "score": 0.875
+  },
+  {
+   "id": "KR_8483919187",
+   "winner_home": 0.125,
+   "runner_up_home": 0.875,
+   "score": 0.125
+  },
+  {
+   "id": "KR_8483214725",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8482828229",
+   "winner_home": 0.875,
+   "runner_up_home": 0.0,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8485391380",
+   "winner_home": 1.0,
+   "runner_up_home": 0.5,
+   "score": 0.75
+  },
+  {
+   "id": "KR_8484714199",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484811916",
+   "winner_home": 0.25,
+   "runner_up_home": 0.75,
+   "score": 0.25
+  },
+  {
+   "id": "KR_8482562052",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484467326",
+   "winner_home": 0.375,
+   "runner_up_home": 0.625,
+   "score": 0.375
+  },
+  {
+   "id": "KR_8484800443",
+   "winner_home": 1.0,
+   "runner_up_home": 0.125,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8484587357",
+   "winner_home": 0.5625,
+   "runner_up_home": 0.75,
+   "score": 0.40625
+  },
+  {
+   "id": "KR_8484870324",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8483917452",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484751127",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485445610",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485655791",
+   "winner_home": 0.625,
+   "runner_up_home": 0.375,
+   "score": 0.625
+  },
+  {
+   "id": "KR_8483620048",
+   "winner_home": 1.0,
+   "runner_up_home": 0.125,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8484400871",
+   "winner_home": 0.875,
+   "runner_up_home": 0.0,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8483371975",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484849358",
+   "winner_home": 0.5,
+   "runner_up_home": 0.125,
+   "score": 0.6875
+  },
+  {
+   "id": "KR_8486340887",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485116099",
+   "winner_home": 0.125,
+   "runner_up_home": 0.5,
+   "score": 0.3125
+  },
+  {
+   "id": "KR_8486628982",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484363572",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485065165",
+   "winner_home": 0.875,
+   "runner_up_home": 0.0,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8483536377",
+   "winner_home": 0.625,
+   "runner_up_home": 0.375,
+   "score": 0.625
+  },
+  {
+   "id": "KR_8486284359",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484653166",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486096055",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484785924",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484025319",
+   "winner_home": 0.75,
+   "runner_up_home": 0.625,
+   "score": 0.5625
+  },
+  {
+   "id": "KR_8486284480",
+   "winner_home": 0.125,
+   "runner_up_home": 0.75,
+   "score": 0.1875
+  },
+  {
+   "id": "KR_8483460361",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485179325",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486249997",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484857922",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485538185",
+   "winner_home": 0.75,
+   "runner_up_home": 0.125,
+   "score": 0.8125
+  },
+  {
+   "id": "KR_8483990091",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8483388717",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486305875",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485805680",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484316430",
+   "winner_home": 0.125,
+   "runner_up_home": 1.0,
+   "score": 0.0625
+  },
+  {
+   "id": "KR_8482143615",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484574085",
+   "winner_home": 1.0,
+   "runner_up_home": 0.125,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8485716549",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8483845948",
+   "winner_home": 0.375,
+   "runner_up_home": 0.6875,
+   "score": 0.34375
+  },
+  {
+   "id": "KR_8485060617",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8483901139",
+   "winner_home": 0.625,
+   "runner_up_home": 0.6875,
+   "score": 0.46875
+  },
+  {
+   "id": "KR_8483845146",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484293891",
+   "winner_home": 1.0,
+   "runner_up_home": 0.625,
+   "score": 0.6875
+  },
+  {
+   "id": "KR_8485807878",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8485375408",
+   "winner_home": 0.75,
+   "runner_up_home": 0.5,
+   "score": 0.625
+  },
+  {
+   "id": "KR_8484561447",
+   "winner_home": 0.875,
+   "runner_up_home": 0.0,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8482059257",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8485613506",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486110418",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486267908",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8482999684",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484669847",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484653246",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8483454820",
+   "winner_home": 0.3125,
+   "runner_up_home": 0.75,
+   "score": 0.28125
+  },
+  {
+   "id": "KR_8484849226",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484214406",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8483480964",
+   "winner_home": 1.0,
+   "runner_up_home": 0.125,
+   "score": 0.9375
+  },
+  {
+   "id": "KR_8486547244",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485250289",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484656836",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8484140917",
+   "winner_home": 0.5,
+   "runner_up_home": 0.5625,
+   "score": 0.46875
+  },
+  {
+   "id": "KR_8485267489",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484712230",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8482474779",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485438832",
+   "winner_home": 0.875,
+   "runner_up_home": 0.375,
+   "score": 0.75
+  },
+  {
+   "id": "KR_8483025628",
+   "winner_home": 0.375,
+   "runner_up_home": 0.75,
+   "score": 0.3125
+  },
+  {
+   "id": "KR_8483916052",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8484681085",
+   "winner_home": 0.25,
+   "runner_up_home": 0.625,
+   "score": 0.3125
+  },
+  {
+   "id": "KR_8484279285",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486380793",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485024884",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8486496164",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485928598",
+   "winner_home": 1.0,
+   "runner_up_home": 0.25,
+   "score": 0.875
+  },
+  {
+   "id": "KR_8486256431",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8485586316",
+   "winner_home": 0.0,
+   "runner_up_home": 0.75,
+   "score": 0.125
+  },
+  {
+   "id": "KR_8484799252",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  },
+  {
+   "id": "KR_8482281108",
+   "winner_home": 0.0,
+   "runner_up_home": 1.0,
+   "score": 0.0
+  },
+  {
+   "id": "KR_8485401894",
+   "winner_home": 1.0,
+   "runner_up_home": 0.0,
+   "score": 1.0
+  }
+ ]
+}
