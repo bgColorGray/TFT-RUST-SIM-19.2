@@ -1,6 +1,9 @@
 //! A single coordinator owns the current board and cache. Workers only see immutable jobs.
 use super::*;
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
+#[path = "response.rs"]
+mod response;
+use response::Response;
 use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
 use std::path::Path;
@@ -184,8 +187,12 @@ fn parse_update(v: &Value, rules: &Rules, engine: Key) -> Result<Vec<Rival>, Str
     });
     let known = |kind: &str, name: &str| ids[kind].as_array().unwrap().iter().any(|x| x == name);
     if v.as_object().is_none_or(|obj| {
-        obj.keys()
-            .any(|k| !matches!(k.as_str(), "op" | "spec" | "opponents" | "id"))
+        obj.keys().any(|k| {
+            !matches!(
+                k.as_str(),
+                "op" | "spec" | "opponents" | "id" | "remaining_ms"
+            )
+        })
     }) {
         return Err("expected op, spec, opponents and optional id".into());
     }
@@ -311,6 +318,10 @@ struct Search {
     changes: Vec<u64>,
     best: Vec<Option<Pos>>,
     combined: Option<Pos>,
+    responses: Vec<Option<Response>>,
+    probed: Vec<Option<Pos>>,
+    phase: u8,
+    deadline: Option<Instant>,
 }
 impl Search {
     fn new(rs: Vec<Rival>, prev: Option<&Self>, db: &Cache) -> ResultOf<Self> {
@@ -347,6 +358,10 @@ impl Search {
         }
         let wave = db.next_wave(&rs)?;
         let mut x = Self {
+            probed: vec![None; rs.len()],
+            responses: rs.iter().map(|_| None).collect(),
+            phase: 0,
+            deadline: None,
             rivals: rs,
             base,
             wave,
@@ -363,6 +378,10 @@ impl Search {
             combined: None,
         };
         x.rank();
+        for (i, r) in x.rivals.iter().enumerate() {
+            x.responses[i] = Response::load(db, r, &x.combined.unwrap_or(base))?;
+        }
+        x.rank();
         let mut priority = vec![base];
         priority.extend(x.combined);
         priority.extend(x.best.iter().flatten().copied());
@@ -377,7 +396,7 @@ impl Search {
             priority.len().max(4),
             &mut x.rng,
         );
-        x.schedule(db, true)?;
+        x.fill(db)?;
         x.initial_missing = x.pending.len();
         Ok(x)
     }
@@ -386,7 +405,17 @@ impl Search {
         if cell.n < 2 {
             return None;
         }
-        Some(cell.mean())
+        let current = cell.mean();
+        let Some(counter) = &self.responses[i] else {
+            return Some(current);
+        };
+        // Unknown responses get a conservative lower bound until measured.
+        let other = counter.column.get(p).map(|c| c.mean()).unwrap_or((0., -1.));
+        let w = self.stay(i);
+        Some((
+            w * current.0 + (1. - w) * other.0,
+            w * current.1 + (1. - w) * other.1,
+        ))
     }
     fn weighted(&self, p: &Pos) -> Option<Outcome> {
         let mut sum = (0., 0.);
@@ -463,23 +492,26 @@ impl Search {
                 self.columns[i].entry(f.home).or_default().add(v);
                 dirty = true;
             }
+            if r.context == f.context {
+                if let Some(c) = &mut self.responses[i] {
+                    if c.away == f.away {
+                        c.column.entry(f.home).or_default().add(v);
+                        dirty = true;
+                    }
+                }
+            }
         }
         if dirty {
             self.rerank(Some(f.home))
         }
     }
-    fn schedule(&mut self, db: &Cache, initial: bool) -> ResultOf<()> {
+    fn fill(&mut self, db: &Cache) -> ResultOf<()> {
         let mut seen = HashSet::new();
-        for j in 0..if initial { 2 } else { 4 } {
+        for j in 0..2 {
             for &home in &self.rows {
                 for (i, r) in self.rivals.iter().enumerate() {
-                    let away = if !initial && j == 3 {
-                        mirror_x(&r.away, r.spec.away_base.len())
-                    } else {
-                        r.away
-                    };
-                    // Common anchor seeds connect new layouts to all earlier comparisons.
-                    let index = if j < 2 { j } else { self.wave * 16 + j };
+                    let away = r.away;
+                    let index = j;
                     let f = Fight {
                         context: r.context,
                         home,
@@ -513,7 +545,7 @@ impl Search {
             parents.len() + 3,
             &mut self.rng,
         );
-        self.schedule(db, false)
+        self.plan(db)
     }
     fn snapshot(&self) -> Value {
         let n = self.rivals[0].spec.n_home;
@@ -530,6 +562,12 @@ impl Search {
             let mut v = json!({"id":r.id,"weight":r.weight,"verified":self.best[i].is_some(),
         "observed":pos_json(&r.away,r.spec.away_base.len()),"changes":self.changes[i],
         "layouts":self.columns[i].len(),"samples":self.columns[i].values().map(|v|v.n).sum::<u64>()});
+            v["stay_weight"] = json!(self.stay(i));
+            if let Some(c) = &self.responses[i] {
+                v["counter"] = pos_json(&c.away, r.spec.away_base.len());
+                v["counter_target"] = pos_json(&c.target, n);
+                v["counter_probe_seeds"] = json!(c.probes);
+            }
             if let Some(p) = self.best[i] {
                 v["positions"] = pos_json(&p, n);
                 v["score"] = json!(self.score(i, &p).unwrap().0);
@@ -566,6 +604,17 @@ impl Coordinator {
     fn request(&mut self, v: &Value) -> Result<(), String> {
         match v["op"].as_str() {
             Some("update") => {
+                let deadline = match v.get("remaining_ms") {
+                    Some(x) => Some(
+                        Instant::now()
+                            + Duration::from_millis(
+                                x.as_u64()
+                                    .filter(|x| *x <= 3600000)
+                                    .ok_or("invalid remaining_ms")?,
+                            ),
+                    ),
+                    None => None,
+                };
                 let rs = parse_update(v, &self.rules, self.engine)?;
                 let unchanged = self.search.as_ref().is_some_and(|s| {
                     s.base == layout(&rs[0].spec.home_base)
@@ -597,6 +646,9 @@ impl Coordinator {
                     self.search = Some(s);
                     self.revision += 1;
                 }
+                let s = self.search.as_mut().unwrap();
+                s.update_time(deadline);
+                s.prioritize();
                 self.paused = false;
             }
             Some("pause") => self.paused = true,
@@ -626,6 +678,7 @@ impl Coordinator {
         let Some(s) = self.search.as_mut() else {
             return Ok(());
         };
+        s.update_time(s.deadline);
         if s.pending.is_empty() {
             s.advance(&self.db)?;
         }

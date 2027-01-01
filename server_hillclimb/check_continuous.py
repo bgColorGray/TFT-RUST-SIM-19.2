@@ -75,6 +75,13 @@ def run(db):
         old = wait(s, lambda x: not x["in_flight"])
         time.sleep(0.1)
         assert s.call({"op": "snapshot"})["completed"] == old["completed"]
+        assert any("counter" in o for o in old["opponents"])
+        late = s.call(dict(req, remaining_ms=2000))
+        assert all(o["stay_weight"] > 0.9 for o in late["opponents"])
+        early = s.call(dict(req, remaining_ms=25000))
+        assert all(o["stay_weight"] < 0.7 for o in early["opponents"])
+        s.call({"op": "pause"})
+        old = wait(s, lambda x: not x["in_flight"])
         # Weights alone re-score without waiting for another fight.
         changed = copy.deepcopy(req)
         for i, row in enumerate(changed["opponents"]):

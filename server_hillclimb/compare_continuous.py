@@ -15,7 +15,7 @@ SCENES = [
 ]
 
 
-def replay(binary):
+def replay(binary, clock):
     api.BIN = binary
     out = {}
     with api.Solver(":memory:") as s:
@@ -31,7 +31,7 @@ def replay(binary):
             t = time.monotonic()
             for offset, x in [(0, req), (4, alt), (7, req)]:
                 time.sleep(max(0, t + offset - time.monotonic()))
-                s.call(x)
+                s.call(dict(x, remaining_ms=(10 - offset) * 1000) if clock else x)
             time.sleep(max(0, t + 10 - time.monotonic()))
             d = s.call({"op": "pause"})
             ms = round((time.monotonic() - t) * 1000, 1)
@@ -48,7 +48,9 @@ def replay(binary):
                 a.get("charged", 0) for a in out.values()
             )
             print(scene, out[scene], flush=True)
-    return dict(sha256=hashlib.sha256(binary.read_bytes()).hexdigest(), rows=out)
+    return dict(
+        clock=clock, sha256=hashlib.sha256(binary.read_bytes()).hexdigest(), rows=out
+    )
 
 
 def evaluate(files, binary):
@@ -87,6 +89,7 @@ def evaluate(files, binary):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", type=Path, default=api.BIN)
+    ap.add_argument("--clock", action="store_true")
     ap.add_argument("--eval", action="store_true")
     ap.add_argument("files", type=Path, nargs="+")
     args = ap.parse_args()
@@ -94,5 +97,5 @@ if __name__ == "__main__":
         evaluate(args.files, args.bin.resolve())
     else:
         args.files[0].write_text(
-            json.dumps(replay(args.bin.resolve()), indent=1) + "\n"
+            json.dumps(replay(args.bin.resolve(), args.clock), indent=1) + "\n"
         )
