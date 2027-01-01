@@ -49,3 +49,9 @@ fast_battle/opt_src/target/
 re_tft_gwen_src/__pycache__/
 re_tft_gwen_src/**/__pycache__/
 gwen_win/pkg/gwen_solve.exe
+
+# --- Packaging outputs & embedded runtime binaries ---
+gwen_win/*.zip
+tft_position/release_pkg/
+tft_position/package/ccc.exe
+tft_position/package/py/

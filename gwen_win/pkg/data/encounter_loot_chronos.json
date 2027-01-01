@@ -1,0 +1,20 @@
+{
+ "chronos": {
+  "CD_19_ItemForge_GrantLoot": {
+   "phase_seconds": 2.1002345085144043,
+   "spawn_loot_offset": 0.6776136159896851
+  },
+  "CD_19_RadiantItemEncounter_GrantLoot": {
+   "phase_seconds": 1.9333332777023315,
+   "spawn_loot_offset": 0.20406483113765717
+  },
+  "CD_19_SalvagerEncounter_GrantLoot": {
+   "phase_seconds": 2.1002349853515625,
+   "spawn_loot_offset": 0.5396426916122437
+  },
+  "CD_19_StimmyEncounter_GrantLoot": {
+   "phase_seconds": 2.1002349853515625,
+   "spawn_loot_offset": 0.520648181438446
+  }
+ }
+}

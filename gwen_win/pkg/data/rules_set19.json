@@ -1,0 +1,3634 @@
+{
+ "enums": {
+  "ETFTRoundType": {
+   "0": "None",
+   "1": "Carousel",
+   "2": "Encounter",
+   "3": "Combat",
+   "4": "Count",
+   "5": "ETFTRoundType_MAX"
+  },
+  "ETFTRoundState": {
+   "0": "None",
+   "1": "Active",
+   "2": "Complete",
+   "3": "Count",
+   "4": "ETFTRoundState_MAX"
+  },
+  "ETFTRoundResult": {
+   "0": "None",
+   "1": "Win",
+   "2": "Loss",
+   "3": "Draw",
+   "4": "Count",
+   "5": "ETFTRoundResult_MAX"
+  },
+  "ETFTPhaseType": {
+   "0": "Init",
+   "1": "DraftArrival",
+   "2": "Draft",
+   "3": "DraftDeparture",
+   "4": "PlanningArrival",
+   "5": "Planning",
+   "6": "PlanningCeremony",
+   "7": "PlanningDeparture",
+   "8": "CombatArrival",
+   "9": "Combat",
+   "10": "CombatCeremony",
+   "11": "CombatCleanup",
+   "12": "CombatDeparture",
+   "13": "Done",
+   "14": "Never",
+   "15": "Count",
+   "16": "ETFTPhaseType_MAX"
+  }
+ },
+ "rounds": {
+  "stage_list": {
+   "value": "/Set_19/Rounds/DA_StageList19_Standard.DA_StageList19_Standard"
+  },
+  "countdown_early_finish_secs": {
+   "value": 0.25
+  },
+  "stages": [
+   {
+    "stage": 1,
+    "asset": "/Set_19/Rounds/DA_Stage_1.DA_Stage_1",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Encounter.DA_Round_Encounter",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Intro1.DA_Round_Intro1",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Intro2.DA_Round_Intro2",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Intro3.DA_Round_Intro3",
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "stage": 2,
+    "asset": "/Set_19/Rounds/DA_Stage_2.DA_Stage_2",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Augment.DA_Round_Augment",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel",
+      "modifiers": []
+     },
+     {
+      "round": 5,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": [
+       {
+        "class": "TFTDisableShopPhaseRoundModifier",
+        "name": "TFTDisableShopPhaseRoundModifier_0",
+        "DisabledPhases": [
+         "PlanningArrival"
+        ]
+       }
+      ]
+     },
+     {
+      "round": 6,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 7,
+      "Round": "/Set_19/Rounds/DA_Round_Krugs.DA_Round_Krugs",
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "stage": 3,
+    "asset": "/Set_19/Rounds/DA_Stage_3.DA_Stage_3",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Augment.DA_Round_Augment",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel",
+      "modifiers": []
+     },
+     {
+      "round": 5,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": [
+       {
+        "class": "TFTDisableShopPhaseRoundModifier",
+        "name": "TFTDisableShopPhaseRoundModifier_0",
+        "DisabledPhases": [
+         "PlanningArrival"
+        ]
+       }
+      ]
+     },
+     {
+      "round": 6,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 7,
+      "Round": "/Set_19/Rounds/DA_Round_Wolves.DA_Round_Wolves",
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "stage": 4,
+    "asset": "/Set_19/Rounds/DA_Stage_4.DA_Stage_4",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Augment.DA_Round_Augment",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel",
+      "modifiers": []
+     },
+     {
+      "round": 5,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": [
+       {
+        "class": "TFTDisableShopPhaseRoundModifier",
+        "name": "TFTDisableShopPhaseRoundModifier_0",
+        "DisabledPhases": [
+         "PlanningArrival"
+        ]
+       }
+      ]
+     },
+     {
+      "round": 6,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 7,
+      "Round": "/Set_19/Rounds/DA_Round_Raptors.DA_Round_Raptors",
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "stage": 5,
+    "asset": "/Set_19/Rounds/DA_Stage_5.DA_Stage_5",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel",
+      "modifiers": []
+     },
+     {
+      "round": 5,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": [
+       {
+        "class": "TFTDisableShopPhaseRoundModifier",
+        "name": "TFTDisableShopPhaseRoundModifier_0",
+        "DisabledPhases": [
+         "PlanningArrival"
+        ]
+       }
+      ]
+     },
+     {
+      "round": 6,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 7,
+      "Round": "/Set_19/Rounds/DA_Round_Boss_Stage5.DA_Round_Boss_Stage5",
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "stage": 6,
+    "asset": "/Set_19/Rounds/DA_Stage_LateGame.DA_Stage_LateGame",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel",
+      "modifiers": []
+     },
+     {
+      "round": 5,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": [
+       {
+        "class": "TFTDisableShopPhaseRoundModifier",
+        "name": "TFTDisableShopPhaseRoundModifier_0",
+        "DisabledPhases": [
+         "PlanningArrival"
+        ]
+       }
+      ]
+     },
+     {
+      "round": 6,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 7,
+      "Round": "/Set_19/Rounds/DA_Round_Boss_Stage6+.DA_Round_Boss_Stage6+",
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "stage": 7,
+    "asset": "/Set_19/Rounds/DA_Stage_LateGame.DA_Stage_LateGame",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel",
+      "modifiers": []
+     },
+     {
+      "round": 5,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": [
+       {
+        "class": "TFTDisableShopPhaseRoundModifier",
+        "name": "TFTDisableShopPhaseRoundModifier_0",
+        "DisabledPhases": [
+         "PlanningArrival"
+        ]
+       }
+      ]
+     },
+     {
+      "round": 6,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 7,
+      "Round": "/Set_19/Rounds/DA_Round_Boss_Stage6+.DA_Round_Boss_Stage6+",
+      "modifiers": []
+     }
+    ]
+   },
+   {
+    "stage": 8,
+    "asset": "/Set_19/Rounds/DA_Stage_LateGame.DA_Stage_LateGame",
+    "stage_modifiers": [],
+    "rounds": [
+     {
+      "round": 1,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 2,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 3,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 4,
+      "Round": "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel",
+      "modifiers": []
+     },
+     {
+      "round": 5,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": [
+       {
+        "class": "TFTDisableShopPhaseRoundModifier",
+        "name": "TFTDisableShopPhaseRoundModifier_0",
+        "DisabledPhases": [
+         "PlanningArrival"
+        ]
+       }
+      ]
+     },
+     {
+      "round": 6,
+      "Round": "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat",
+      "modifiers": []
+     },
+     {
+      "round": 7,
+      "Round": "/Set_19/Rounds/DA_Round_Boss_Stage6+.DA_Round_Boss_Stage6+",
+      "modifiers": []
+     }
+    ]
+   }
+  ],
+  "round_assets": {
+   "/Set_19/Rounds/DA_Round_Encounter.DA_Round_Encounter": {
+    "Type": "Encounter",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Encounter.DA_Phases_Encounter",
+    "army": null,
+    "modifiers": [
+     {
+      "class": "TFTDisableShopRoundModifier",
+      "name": "TFTDisableShopRoundModifier_0"
+     },
+     {
+      "class": "TFTScoutingRoundModifier",
+      "name": "TFTScoutingRoundModifier_0"
+     },
+     {
+      "class": "TFTHideTraitTrackerRoundModifier",
+      "name": "TFTHideTraitTrackerRoundModifier_0"
+     },
+     {
+      "class": "TFTTacticianGreetingRoundModifier",
+      "name": "TFTTacticianGreetingRoundModifier_0"
+     },
+     {
+      "class": "TFTPhaseViewStateRoundModifier",
+      "name": "TFTPhaseViewStateRoundModifier_0",
+      "PhaseViewStateOverride": [
+       [
+        "DraftArrival",
+        "ViewState.Playing.Rounds.CarouselForeground"
+       ],
+       [
+        "Draft",
+        "ViewState.Playing.Rounds.CarouselForeground"
+       ],
+       [
+        "DraftDeparture",
+        "ViewState.Playing.Rounds.CarouselForeground"
+       ]
+      ]
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Intro1.DA_Round_Intro1": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions1.DA_Phases_Minions1",
+    "army": "/Set_19/Armies/DA_Intro1Army19.DA_Intro1Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     },
+     {
+      "class": "TFTLootItemPoolRoundModifier",
+      "name": "TFTLootItemPoolRoundModifier_0",
+      "PlayerLootItemPoolUpdates": [
+       {
+        "ItemTagFilter": "TFTItemTagDataTableFilter:TFTItemTagDataTableFilter_0",
+        "Count": 1
+       }
+      ]
+     },
+     {
+      "class": "TFTDisableShopRoundModifier",
+      "name": "TFTDisableShopRoundModifier_0"
+     },
+     {
+      "class": "TFTShopConfigRoundModifier",
+      "name": "TFTShopConfigRoundModifier_0",
+      "RoundConfig": {
+       "bShouldReroll": false,
+       "bGrantExp": false,
+       "bGrantGold": true,
+       "AutoOpenShopOnPlanning": 0,
+       "bDisableRerollAction": false,
+       "bDisableBuyXPAction": false,
+       "bDisableSellAction": false,
+       "bDisableShopLockAction": false
+      }
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Intro2.DA_Round_Intro2": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions2.DA_Phases_Minions2",
+    "army": "/Set_19/Armies/DA_Intro2Army19.DA_Intro2Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Intro3.DA_Round_Intro3": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Armies/DA_Intro3Army19.DA_Intro3Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Augment.DA_Round_Augment": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_AugmentSelect.DA_Phases_AugmentSelect",
+    "army": null,
+    "modifiers": [
+     {
+      "class": "TFTWeightedPlayerMatchingModifier",
+      "name": "TFTWeightedPlayerMatchingModifier_0",
+      "MatchupScorePerRoundsNotPlayed": {
+       "CurveTable": "CurveTable:CT_Round_MatchupScores",
+       "RowName": "ScoresPerRoundNotPlayed"
+      },
+      "MinPvPMatchupScore": 3.0
+     },
+     {
+      "class": "TFTAugmentRoundModifier",
+      "name": "TFTAugmentRoundModifier_0"
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Combat.DA_Round_Combat": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Combat.DA_Phases_Combat",
+    "army": null,
+    "modifiers": [
+     {
+      "class": "TFTWeightedPlayerMatchingModifier",
+      "name": "TFTWeightedPlayerMatchingModifier_0",
+      "MatchupScorePerRoundsNotPlayed": {
+       "CurveTable": "CurveTable:CT_Round_MatchupScores",
+       "RowName": "ScoresPerRoundNotPlayed"
+      },
+      "MinPvPMatchupScore": 3.0
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Carousel.DA_Round_Carousel": {
+    "Type": "Carousel",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Carousel.DA_Phases_Carousel",
+    "army": null,
+    "modifiers": [
+     {
+      "class": "TFTLootItemPoolRoundModifier",
+      "name": "TFTLootItemPoolRoundModifier_0",
+      "PlayerLootItemPoolUpdates": [
+       {
+        "ItemTagFilter": "TFTItemTagDataTableFilter:TFTItemTagDataTableFilter_0",
+        "Count": 1
+       }
+      ]
+     },
+     {
+      "class": "TFTDisableShopRoundModifier",
+      "name": "TFTDisableShopRoundModifier_0"
+     },
+     {
+      "class": "TFTPhaseViewStateRoundModifier",
+      "name": "TFTPhaseViewStateRoundModifier_0",
+      "PhaseViewStateOverride": [
+       [
+        "DraftArrival",
+        "ViewState.Playing.Rounds.CarouselForeground"
+       ],
+       [
+        "Draft",
+        "ViewState.Playing.Rounds.CarouselForeground"
+       ],
+       [
+        "DraftDeparture",
+        "ViewState.Playing.Rounds.CarouselForeground"
+       ]
+      ]
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Krugs.DA_Round_Krugs": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Armies/DA_KrugsArmy19.DA_KrugsArmy19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Wolves.DA_Round_Wolves": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Armies/DA_WolvesArmy19.DA_WolvesArmy19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Raptors.DA_Round_Raptors": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Armies/DA_RaptorsArmy19.DA_RaptorsArmy19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Boss_Stage5.DA_Round_Boss_Stage5": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Armies/DA_BossStage5Army19.DA_BossStage5Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootArmyAggregateHealthRoundModifier",
+      "name": "TFTLootArmyHealthThresholdRoundModifier_0",
+      "Rewards": [
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_SilverOrb_Stage3+.DA_SilverOrb_Stage3+",
+        "HealthThresholdPercent": 66.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_BlueOrb_Stage4+.DA_BlueOrb_Stage4+",
+        "HealthThresholdPercent": 33.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_ItemAnvilCompletedItemsOrb.DA_ItemAnvilCompletedItemsOrb",
+        "HealthThresholdPercent": 0.0
+       }
+      ]
+     },
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": true,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Rounds/DA_Round_Boss_Stage6+.DA_Round_Boss_Stage6+": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Armies/DA_BossStage6+Army19.DA_BossStage6+Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootArmyAggregateHealthRoundModifier",
+      "name": "TFTLootArmyHealthThresholdRoundModifier_0",
+      "Rewards": [
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_SilverOrb_Stage3+.DA_SilverOrb_Stage3+",
+        "HealthThresholdPercent": 66.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_BlueOrb_Stage4+.DA_BlueOrb_Stage4+",
+        "HealthThresholdPercent": 33.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_ItemAnvilCompletedItemsOrb.DA_ItemAnvilCompletedItemsOrb",
+        "HealthThresholdPercent": 0.0
+       }
+      ]
+     },
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": true,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_Scuttle1.DA_Round_Scuttle1": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions1.DA_Phases_Minions1",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_Scuttle1Army19.DA_Scuttle1Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover",
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     },
+     {
+      "class": "TFTLootItemPoolRoundModifier",
+      "name": "TFTLootItemPoolRoundModifier_0",
+      "PlayerLootItemPoolUpdates": [
+       {
+        "ItemTagFilter": "TFTItemTagDataTableFilter:TFTItemTagDataTableFilter_0",
+        "Count": 1
+       }
+      ]
+     },
+     {
+      "class": "TFTDisableShopRoundModifier",
+      "name": "TFTDisableShopRoundModifier_0"
+     },
+     {
+      "class": "TFTShopConfigRoundModifier",
+      "name": "TFTShopConfigRoundModifier_0",
+      "RoundConfig": {
+       "bShouldReroll": false,
+       "bGrantExp": false,
+       "bGrantGold": true,
+       "AutoOpenShopOnPlanning": 0,
+       "bDisableRerollAction": false,
+       "bDisableBuyXPAction": false,
+       "bDisableSellAction": false,
+       "bDisableShopLockAction": false
+      }
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_Scuttle2.DA_Round_Scuttle2": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions2.DA_Phases_Minions2",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_Scuttle2Army19.DA_Scuttle2Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_Scuttle3.DA_Round_Scuttle3": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_Scuttle3Army19.DA_Scuttle3Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_ScuttleKrugs.DA_Round_ScuttleKrugs": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleKrugsArmy19.DA_ScuttleKrugsArmy19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_ScuttleWolves.DA_Round_ScuttleWolves": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleWolvesArmy19.DA_ScuttleWolvesArmy19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_ScuttleRaptors.DA_Round_ScuttleRaptors": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleRaptorsArmy19.DA_ScuttleRaptorsArmy19",
+    "modifiers": [
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": false,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_BigScuttle_Stage5.DA_Round_BigScuttle_Stage5": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleBossStage5Army19.DA_ScuttleBossStage5Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootArmyAggregateHealthRoundModifier",
+      "name": "TFTLootArmyHealthThresholdRoundModifier_0",
+      "Rewards": [
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_SilverOrb_Stage3+.DA_SilverOrb_Stage3+",
+        "HealthThresholdPercent": 66.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_BlueOrb_Stage4+.DA_BlueOrb_Stage4+",
+        "HealthThresholdPercent": 33.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_ItemAnvilCompletedItemsOrb.DA_ItemAnvilCompletedItemsOrb",
+        "HealthThresholdPercent": 0.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_ItemAnvilCompletedItemsOrb.DA_ItemAnvilCompletedItemsOrb",
+        "HealthThresholdPercent": 0.0
+       }
+      ]
+     },
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": true,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_BigScuttle_Stage6+.DA_Round_BigScuttle_Stage6+": {
+    "Type": "Combat",
+    "phases_asset": "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3",
+    "army": "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleBossStage6+Army19.DA_ScuttleBossStage6+Army19",
+    "modifiers": [
+     {
+      "class": "TFTLootArmyAggregateHealthRoundModifier",
+      "name": "TFTLootArmyHealthThresholdRoundModifier_0",
+      "Rewards": [
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_SilverOrb_Stage3+.DA_SilverOrb_Stage3+",
+        "HealthThresholdPercent": 66.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_BlueOrb_Stage4+.DA_BlueOrb_Stage4+",
+        "HealthThresholdPercent": 33.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_ItemAnvilCompletedItemsOrb.DA_ItemAnvilCompletedItemsOrb",
+        "HealthThresholdPercent": 0.0
+       },
+       {
+        "Loot": "/Set_19/Loot/StageOrbs/DA_ItemAnvilCompletedItemsOrb.DA_ItemAnvilCompletedItemsOrb",
+        "HealthThresholdPercent": 0.0
+       }
+      ]
+     },
+     {
+      "class": "TFTLootRoundModifier",
+      "name": "TFTMinionLootRoundModifier_0",
+      "bDropStageLootOnHealthThreshold": true,
+      "IncludedRoundRewards": [
+       "/Item_Shared/Item/Consumable_ItemRemover/DA_Consumable_ItemRemover.DA_Consumable_ItemRemover"
+      ]
+     }
+    ]
+   }
+  },
+  "phase_assets": {
+   "/Set_19/Rounds/Phases/DA_Phases_Encounter.DA_Phases_Encounter": {
+    "phases": [
+     {
+      "phase": "DraftArrival",
+      "Duration": 5.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": true
+     },
+     {
+      "phase": "Draft",
+      "Duration": 9.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": true
+     },
+     {
+      "phase": "DraftDeparture",
+      "Duration": 1.5,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/Phases/DA_Phases_Minions1.DA_Phases_Minions1": {
+    "phases": [
+     {
+      "phase": "PlanningArrival",
+      "Duration": 0.05,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Planning",
+      "Duration": 5.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "PlanningDeparture",
+      "Duration": 1.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": true
+     },
+     {
+      "phase": "CombatArrival",
+      "Duration": 3.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Combat",
+      "Duration": 30.0,
+      "OvertimeDuration": 15.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCeremony",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCleanup",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatDeparture",
+      "Duration": 3.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/Phases/DA_Phases_Minions2.DA_Phases_Minions2": {
+    "phases": [
+     {
+      "phase": "PlanningArrival",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Planning",
+      "Duration": 15.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "PlanningDeparture",
+      "Duration": 1.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": true
+     },
+     {
+      "phase": "CombatArrival",
+      "Duration": 3.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Combat",
+      "Duration": 30.0,
+      "OvertimeDuration": 15.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCeremony",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCleanup",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatDeparture",
+      "Duration": 1.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/Phases/DA_Phases_Minions3.DA_Phases_Minions3": {
+    "phases": [
+     {
+      "phase": "PlanningArrival",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Planning",
+      "Duration": 20.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "PlanningDeparture",
+      "Duration": 1.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": true
+     },
+     {
+      "phase": "CombatArrival",
+      "Duration": 3.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Combat",
+      "Duration": 30.0,
+      "OvertimeDuration": 15.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCeremony",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCleanup",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatDeparture",
+      "Duration": 3.5,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/Phases/DA_Phases_AugmentSelect.DA_Phases_AugmentSelect": {
+    "phases": [
+     {
+      "phase": "PlanningArrival",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Planning",
+      "Duration": 50.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "PlanningDeparture",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": true
+     },
+     {
+      "phase": "CombatArrival",
+      "Duration": 3.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Combat",
+      "Duration": 30.0,
+      "OvertimeDuration": 15.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCeremony",
+      "Duration": 1.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCleanup",
+      "Duration": 1.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatDeparture",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/Phases/DA_Phases_Combat.DA_Phases_Combat": {
+    "phases": [
+     {
+      "phase": "PlanningArrival",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Planning",
+      "Duration": 30.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "PlanningDeparture",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": true
+     },
+     {
+      "phase": "CombatArrival",
+      "Duration": 3.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Combat",
+      "Duration": 30.0,
+      "OvertimeDuration": 15.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCeremony",
+      "Duration": 0.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatCleanup",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "CombatDeparture",
+      "Duration": 2.0,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     }
+    ]
+   },
+   "/Set_19/Rounds/Phases/DA_Phases_Carousel.DA_Phases_Carousel": {
+    "phases": [
+     {
+      "phase": "DraftArrival",
+      "Duration": 1.75,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "Draft",
+      "Duration": 0.5,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     },
+     {
+      "phase": "DraftDeparture",
+      "Duration": 1.5,
+      "OvertimeDuration": 0.0,
+      "ProgressionType": 0,
+      "bCombineDisplayTimeWithNextPhase": false
+     }
+    ]
+   }
+  },
+  "pve_armies": {
+   "/Set_19/Armies/DA_Intro1Army19.DA_Intro1Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+      "Location": 1,
+      "Slot": 16
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+      "Location": 1,
+      "Slot": 18
+     }
+    ]
+   },
+   "/Set_19/Armies/DA_Intro2Army19.DA_Intro2Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+      "Location": 1,
+      "Slot": 16
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+      "Location": 1,
+      "Slot": 18
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Ranged/DA_Minion_Ranged19.DA_Minion_Ranged19",
+      "Location": 1,
+      "Slot": 12
+     }
+    ]
+   },
+   "/Set_19/Armies/DA_Intro3Army19.DA_Intro3Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+      "Location": 1,
+      "Slot": 18
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+      "Location": 1,
+      "Slot": 16
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Ranged/DA_Minion_Ranged19.DA_Minion_Ranged19",
+      "Location": 1,
+      "Slot": 9
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Ranged/DA_Minion_Ranged19.DA_Minion_Ranged19",
+      "Location": 1,
+      "Slot": 12
+     }
+    ]
+   },
+   "/Set_19/Armies/DA_KrugsArmy19.DA_KrugsArmy19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Krug19/DA_Minion_Krug19.DA_Minion_Krug19",
+      "Location": 1,
+      "Slot": 22
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Krug19/DA_Minion_Krug19.DA_Minion_Krug19",
+      "Location": 1,
+      "Slot": 27
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Krug19/DA_Minion_Krug19.DA_Minion_Krug19",
+      "Location": 1,
+      "Slot": 12
+     }
+    ]
+   },
+   "/Set_19/Armies/DA_WolvesArmy19.DA_WolvesArmy19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Wolves19/DA_Minion_Wolf19.DA_Minion_Wolf19",
+      "Location": 1,
+      "Slot": 4
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Wolves19/DA_Minion_Wolf19.DA_Minion_Wolf19",
+      "Location": 1,
+      "Slot": 1
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Wolves19/DA_Minion_Wolf19.DA_Minion_Wolf19",
+      "Location": 1,
+      "Slot": 2
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Wolves19/DA_Minion_Wolf19.DA_Minion_Wolf19",
+      "Location": 1,
+      "Slot": 5
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Wolves19/DA_Minion_Wolf19.DA_Minion_Wolf19",
+      "Location": 1,
+      "Slot": 17
+     }
+    ]
+   },
+   "/Set_19/Armies/DA_RaptorsArmy19.DA_RaptorsArmy19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Raptor19/DA_Minion_Raptor19.DA_Minion_Raptor19",
+      "Location": 1,
+      "Slot": 3
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_RaptorMini19/DA_Minion_RaptorMini19.DA_Minion_RaptorMini19",
+      "Location": 1,
+      "Slot": 15
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_RaptorMini19/DA_Minion_RaptorMini19.DA_Minion_RaptorMini19",
+      "Location": 1,
+      "Slot": 12
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_RaptorMini19/DA_Minion_RaptorMini19.DA_Minion_RaptorMini19",
+      "Location": 1,
+      "Slot": 19
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_RaptorMini19/DA_Minion_RaptorMini19.DA_Minion_RaptorMini19",
+      "Location": 1,
+      "Slot": 9
+     }
+    ]
+   },
+   "/Set_19/Armies/DA_BossStage5Army19.DA_BossStage5Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Dragon19/DA_Minion_Dragon19.DA_Minion_Dragon19",
+      "Location": 1,
+      "Slot": 17
+     }
+    ]
+   },
+   "/Set_19/Armies/DA_BossStage6+Army19.DA_BossStage6+Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_ElderDragon19/DA_Minion_ElderDragon19.DA_Minion_ElderDragon19",
+      "Location": 1,
+      "Slot": 17
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_Scuttle1Army19.DA_Scuttle1Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 16
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 18
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_Scuttle2Army19.DA_Scuttle2Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 16
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 18
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 12
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_Scuttle3Army19.DA_Scuttle3Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 18
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 16
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 9
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 12
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleKrugsArmy19.DA_ScuttleKrugsArmy19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 22
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 27
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 12
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleWolvesArmy19.DA_ScuttleWolvesArmy19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 4
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 1
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 2
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 5
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 17
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleRaptorsArmy19.DA_ScuttleRaptorsArmy19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 3
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 15
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 16
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 19
+     },
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 18
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleBossStage5Army19.DA_ScuttleBossStage5Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 10
+     }
+    ]
+   },
+   "/Set_19/Encounters/ScuttleParty/ScuttleActorData/DA_ScuttleBossStage6+Army19.DA_ScuttleBossStage6+Army19": {
+    "ArmyTypeTags": [
+     "Army.Type.PVE"
+    ],
+    "units": [
+     {
+      "Actor": "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+      "Location": 1,
+      "Slot": 10
+     }
+    ]
+   }
+  },
+  "stage_modifier_rounds": [
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_Scuttle1.DA_Round_Scuttle1",
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_Scuttle2.DA_Round_Scuttle2",
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_Scuttle3.DA_Round_Scuttle3",
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_ScuttleKrugs.DA_Round_ScuttleKrugs",
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_ScuttleWolves.DA_Round_ScuttleWolves",
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_ScuttleRaptors.DA_Round_ScuttleRaptors",
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_BigScuttle_Stage5.DA_Round_BigScuttle_Stage5",
+   "/Set_19/Encounters/ScuttleParty/ScuttlePartyStages/DA_Round_BigScuttle_Stage6+.DA_Round_BigScuttle_Stage6+"
+  ],
+  "expanded": {
+   "rounds": [
+    {
+     "stage": 1,
+     "round": 1,
+     "index": 0,
+     "data": "DA_Round_Encounter",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 1,
+     "round": 2,
+     "index": 1,
+     "data": "DA_Round_Intro1",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 1,
+     "round": 3,
+     "index": 2,
+     "data": "DA_Round_Intro2",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 1,
+     "round": 4,
+     "index": 3,
+     "data": "DA_Round_Intro3",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 2,
+     "round": 1,
+     "index": 4,
+     "data": "DA_Round_Augment",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 2,
+     "round": 2,
+     "index": 5,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 2,
+     "round": 3,
+     "index": 6,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 2,
+     "round": 4,
+     "index": 7,
+     "data": "DA_Round_Carousel",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 2,
+     "round": 5,
+     "index": 8,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 2,
+     "round": 6,
+     "index": 9,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 2,
+     "round": 7,
+     "index": 10,
+     "data": "DA_Round_Krugs",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 3,
+     "round": 1,
+     "index": 11,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 3,
+     "round": 2,
+     "index": 12,
+     "data": "DA_Round_Augment",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 3,
+     "round": 3,
+     "index": 13,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 3,
+     "round": 4,
+     "index": 14,
+     "data": "DA_Round_Carousel",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 3,
+     "round": 5,
+     "index": 15,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 3,
+     "round": 6,
+     "index": 16,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 3,
+     "round": 7,
+     "index": 17,
+     "data": "DA_Round_Wolves",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 4,
+     "round": 1,
+     "index": 18,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 4,
+     "round": 2,
+     "index": 19,
+     "data": "DA_Round_Augment",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 4,
+     "round": 3,
+     "index": 20,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 4,
+     "round": 4,
+     "index": 21,
+     "data": "DA_Round_Carousel",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 4,
+     "round": 5,
+     "index": 22,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 4,
+     "round": 6,
+     "index": 23,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 4,
+     "round": 7,
+     "index": 24,
+     "data": "DA_Round_Raptors",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 5,
+     "round": 1,
+     "index": 25,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 5,
+     "round": 2,
+     "index": 26,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 5,
+     "round": 3,
+     "index": 27,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 5,
+     "round": 4,
+     "index": 28,
+     "data": "DA_Round_Carousel",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 5,
+     "round": 5,
+     "index": 29,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 5,
+     "round": 6,
+     "index": 30,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 5,
+     "round": 7,
+     "index": 31,
+     "data": "DA_Round_Boss_Stage5",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 6,
+     "round": 1,
+     "index": 32,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 6,
+     "round": 2,
+     "index": 33,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 6,
+     "round": 3,
+     "index": 34,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 6,
+     "round": 4,
+     "index": 35,
+     "data": "DA_Round_Carousel",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 6,
+     "round": 5,
+     "index": 36,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 6,
+     "round": 6,
+     "index": 37,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 6,
+     "round": 7,
+     "index": 38,
+     "data": "DA_Round_Boss_Stage6+",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 7,
+     "round": 1,
+     "index": 39,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 7,
+     "round": 2,
+     "index": 40,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 7,
+     "round": 3,
+     "index": 41,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 7,
+     "round": 4,
+     "index": 42,
+     "data": "DA_Round_Carousel",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 7,
+     "round": 5,
+     "index": 43,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 7,
+     "round": 6,
+     "index": 44,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 7,
+     "round": 7,
+     "index": 45,
+     "data": "DA_Round_Boss_Stage6+",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 8,
+     "round": 1,
+     "index": 46,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 8,
+     "round": 2,
+     "index": 47,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 8,
+     "round": 3,
+     "index": 48,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 8,
+     "round": 4,
+     "index": 49,
+     "data": "DA_Round_Carousel",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 8,
+     "round": 5,
+     "index": 50,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 8,
+     "round": 6,
+     "index": 51,
+     "data": "DA_Round_Combat",
+     "matchmade": true,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "stage": 8,
+     "round": 7,
+     "index": 52,
+     "data": "DA_Round_Boss_Stage6+",
+     "matchmade": false,
+     "modifiers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   ]
+  }
+ },
+ "planning_grants": {
+  "default": {
+   "bShouldReroll": true,
+   "bGrantExp": true,
+   "bGrantGold": true,
+   "AutoOpenShopOnPlanning": 0,
+   "bDisableRerollAction": false,
+   "bDisableBuyXPAction": false,
+   "bDisableSellAction": false,
+   "bDisableShopLockAction": false
+  },
+  "note": "a round whose data carries a TFTShopConfigRoundModifier uses that modifier's RoundConfig instead (see rounds.round_assets); rounds without a Planning phase grant nothing"
+ },
+ "player_army": {
+  "bench_size": {
+   "value": 9
+  },
+  "board_size": {
+   "value": 28
+  },
+  "attributes": {
+   "LevelMax": 10.0,
+   "HealthMax": 100.0,
+   "HealthMin": -1000.0,
+   "WinStreak": 0.0,
+   "LossStreak": 0.0,
+   "ExpPerLevelMin": 2.0,
+   "RerollCost": 2.0,
+   "ShopSellCostMultiplier": 1.0,
+   "ExpCost": 4.0,
+   "ExpPerPurchase": 4.0,
+   "ExpPerRound": 2.0,
+   "MaxTeamSizeBonus": 0.0,
+   "MinimumTeamSize": 0.0,
+   "Gold": 0.0,
+   "MinGoldSpendPrevention": 0.0,
+   "TotalPossibleIncome": 0.0,
+   "Interest": 0.0,
+   "InterestThreshold": 10.0,
+   "PassiveIncome": 0.0,
+   "NextRoundPassiveIncome": 0.0,
+   "StreakIncome": 0.0,
+   "GoldPerPVPWin": 1.0,
+   "MaxInterest": 5.0,
+   "TotalInterestEarned": 0.0,
+   "AlternateArmyResource": 0.0,
+   "AlternateArmyResourceMax": 5.0,
+   "Stack": 0.0,
+   "Stack2": 0.0,
+   "DamageDealtThisCombat": 0.0,
+   "DamageTakenThisCombat": 0.0,
+   "HealthHealedThisCombat": 0.0,
+   "ShieldGainedThisCombat": 0.0,
+   "IncomingDamage": 0.0,
+   "OutgoingDamage": 0.0
+  },
+  "meta_attributes": {
+   "ExpPerLevel": {
+    "MagnitudeCalculationType": 0,
+    "ScalableFloatMagnitude": {
+     "Value": 1.0,
+     "Curve": {
+      "CurveTable": "CurveTable:CT_ExpPerLevel",
+      "RowName": "ExpBreakpoints"
+     }
+    }
+   },
+   "OneCostShopOddsWeight": {
+    "MagnitudeCalculationType": 0,
+    "ScalableFloatMagnitude": {
+     "Value": 1.0,
+     "Curve": {
+      "CurveTable": "CurveTable:CT_ShopOdds",
+      "RowName": "OneCostOdds"
+     }
+    }
+   },
+   "TwoCostShopOddsWeight": {
+    "MagnitudeCalculationType": 0,
+    "ScalableFloatMagnitude": {
+     "Value": 1.0,
+     "Curve": {
+      "CurveTable": "CurveTable:CT_ShopOdds",
+      "RowName": "TwoCostOdds"
+     }
+    }
+   },
+   "ThreeCostShopOddsWeight": {
+    "MagnitudeCalculationType": 0,
+    "ScalableFloatMagnitude": {
+     "Value": 1.0,
+     "Curve": {
+      "CurveTable": "CurveTable:CT_ShopOdds",
+      "RowName": "ThreeCostOdds"
+     }
+    }
+   },
+   "FourCostShopOddsWeight": {
+    "MagnitudeCalculationType": 0,
+    "ScalableFloatMagnitude": {
+     "Value": 1.0,
+     "Curve": {
+      "CurveTable": "CurveTable:CT_ShopOdds",
+      "RowName": "FourCostOdds"
+     }
+    }
+   },
+   "FiveCostShopOddsWeight": {
+    "MagnitudeCalculationType": 0,
+    "ScalableFloatMagnitude": {
+     "Value": 1.0,
+     "Curve": {
+      "CurveTable": "CurveTable:CT_ShopOdds",
+      "RowName": "FiveCostOdds"
+     }
+    }
+   }
+  },
+  "level_attributes_class_default": {
+   "LevelMax": {
+    "base": 4.0,
+    "current": 4.0
+   },
+   "Level": {
+    "base": 1.0,
+    "current": 1.0
+   }
+  },
+  "effects": {
+   "list": [
+    "GE_ArmyInitialization_C",
+    "GE_CalculateArmyInterestIncome_C",
+    "GE_CalculateArmyPassiveIncome_C",
+    "GE_CalculateArmyStreakIncome_C",
+    "GE_Army_Invulnerable_Toggle_C"
+   ]
+  },
+  "effect_definitions": {
+   "GE_ArmyInitialization_C": {
+    "DurationPolicy": 0,
+    "modifiers": [
+     {
+      "attribute": "Health",
+      "op": 3,
+      "magnitude": {
+       "MagnitudeCalculationType": 1,
+       "AttributeBasedMagnitude": {
+        "Coefficient": {
+         "Value": 1.0
+        },
+        "PreMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "PostMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "BackingAttribute": {
+         "AttributeToCapture": "None.HealthMax",
+         "AttributeSource": 0,
+         "bSnapshot": false
+        },
+        "AttributeCalculationType": 0,
+        "FinalChannel": 0
+       }
+      }
+     }
+    ]
+   },
+   "GE_CalculateArmyInterestIncome_C": {
+    "DurationPolicy": 1,
+    "modifiers": [
+     {
+      "attribute": "Interest",
+      "op": 0,
+      "magnitude": {
+       "MagnitudeCalculationType": 2,
+       "CustomMagnitude": {
+        "CalculationClassMagnitude": "Class:TFTArmyInterestMagnitude",
+        "Coefficient": {
+         "Value": 1.0
+        },
+        "PreMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "PostMultiplyAdditiveValue": {
+         "Value": 0.0
+        }
+       }
+      }
+     }
+    ]
+   },
+   "GE_CalculateArmyPassiveIncome_C": {
+    "DurationPolicy": 1,
+    "modifiers": [
+     {
+      "attribute": "PassiveIncome",
+      "op": 0,
+      "magnitude": {
+       "MagnitudeCalculationType": 2,
+       "CustomMagnitude": {
+        "CalculationClassMagnitude": "Class:TFTRoundIndexMagnitude",
+        "Coefficient": {
+         "Value": 1.0
+        },
+        "PreMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "PostMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "FinalLookupCurve": {
+         "CurveTable": "CurveTable:CT_CalculateArmyPassiveIncome",
+         "RowName": "IncomeBasedOnRoundIndex"
+        }
+       }
+      }
+     },
+     {
+      "attribute": "NextRoundPassiveIncome",
+      "op": 0,
+      "magnitude": {
+       "MagnitudeCalculationType": 2,
+       "CustomMagnitude": {
+        "CalculationClassMagnitude": "Class:TFTNextRoundIndexMagnitude",
+        "Coefficient": {
+         "Value": 1.0
+        },
+        "PreMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "PostMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "FinalLookupCurve": {
+         "CurveTable": "CurveTable:CT_CalculateArmyPassiveIncome",
+         "RowName": "IncomeBasedOnRoundIndex"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "GE_CalculateArmyStreakIncome_C": {
+    "DurationPolicy": 1,
+    "modifiers": [
+     {
+      "attribute": "StreakIncome",
+      "op": 0,
+      "magnitude": {
+       "MagnitudeCalculationType": 1,
+       "AttributeBasedMagnitude": {
+        "Coefficient": {
+         "Value": 1.0
+        },
+        "PreMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "PostMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "BackingAttribute": {
+         "AttributeToCapture": "None.WinStreak",
+         "AttributeSource": 0,
+         "bSnapshot": false
+        },
+        "AttributeCurve": {
+         "CurveTable": "CurveTable:CT_CalculateArmyWinStreakIncome",
+         "RowName": "WinStreakCount"
+        },
+        "AttributeCalculationType": 0,
+        "FinalChannel": 0
+       }
+      }
+     },
+     {
+      "attribute": "StreakIncome",
+      "op": 0,
+      "magnitude": {
+       "MagnitudeCalculationType": 1,
+       "AttributeBasedMagnitude": {
+        "Coefficient": {
+         "Value": 1.0
+        },
+        "PreMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "PostMultiplyAdditiveValue": {
+         "Value": 0.0
+        },
+        "BackingAttribute": {
+         "AttributeToCapture": "None.LossStreak",
+         "AttributeSource": 0,
+         "bSnapshot": false
+        },
+        "AttributeCurve": {
+         "CurveTable": "CurveTable:CT_CalculateArmyLossStreakIncome",
+         "RowName": "LossStreakCount"
+        },
+        "AttributeCalculationType": 0,
+        "FinalChannel": 0
+       }
+      }
+     }
+    ]
+   },
+   "GE_Army_Invulnerable_Toggle_C": {
+    "DurationPolicy": 1,
+    "modifiers": [
+     {
+      "attribute": "HealthMin",
+      "op": 3,
+      "magnitude": {
+       "MagnitudeCalculationType": 0,
+       "ScalableFloatMagnitude": {
+        "Value": 1.0
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "curves": {
+  "CT_CalculateArmyPassiveIncome": {
+   "path": "/Set_Shared/ArmyInitialization/CT_CalculateArmyPassiveIncome.CT_CalculateArmyPassiveIncome",
+   "rows": {
+    "IncomeBasedOnRoundIndex": {
+     "interp": "constant",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       2.0,
+       2.0
+      ],
+      [
+       4.0,
+       3.0
+      ],
+      [
+       5.0,
+       4.0
+      ],
+      [
+       6.0,
+       5.0
+      ]
+     ]
+    }
+   }
+  },
+  "CT_CalculateArmyWinStreakIncome": {
+   "path": "/Set_Shared/ArmyInitialization/CT_CalculateArmyWinStreakIncome.CT_CalculateArmyWinStreakIncome",
+   "rows": {
+    "WinStreakCount": {
+     "interp": "linear",
+     "keys": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       2.0,
+       1.0
+      ],
+      [
+       4.0,
+       1.0
+      ],
+      [
+       6.0,
+       3.0
+      ]
+     ]
+    }
+   }
+  },
+  "CT_CalculateArmyLossStreakIncome": {
+   "path": "/Set_Shared/ArmyInitialization/CT_CalculateArmyLossStreakIncome.CT_CalculateArmyLossStreakIncome",
+   "rows": {
+    "LossStreakCount": {
+     "interp": "linear",
+     "keys": [
+      [
+       1.0,
+       0.0
+      ],
+      [
+       2.0,
+       1.0
+      ],
+      [
+       4.0,
+       1.0
+      ],
+      [
+       6.0,
+       3.0
+      ]
+     ]
+    }
+   }
+  },
+  "CT_Round_MatchupScores": {
+   "path": "/Set_Shared/Rounds/CT_Round_MatchupScores.CT_Round_MatchupScores",
+   "rows": {
+    "ScoresPerRoundNotPlayed": {
+     "interp": "constant",
+     "keys": [
+      [
+       1.0,
+       1.0
+      ],
+      [
+       2.0,
+       2.0
+      ],
+      [
+       3.0,
+       3.0
+      ],
+      [
+       4.0,
+       4.0
+      ],
+      [
+       5.0,
+       5.0
+      ]
+     ]
+    }
+   }
+  },
+  "CT_ExpPerLevel": {
+   "path": "/Set_Shared/Config/CT_ExpPerLevel.CT_ExpPerLevel",
+   "rows": {
+    "ExpBreakpoints": {
+     "interp": "constant",
+     "keys": [
+      [
+       1.0,
+       2.0
+      ],
+      [
+       3.0,
+       6.0
+      ],
+      [
+       4.0,
+       10.0
+      ],
+      [
+       5.0,
+       20.0
+      ],
+      [
+       6.0,
+       36.0
+      ],
+      [
+       7.0,
+       60.0
+      ],
+      [
+       8.0,
+       68.0
+      ],
+      [
+       10.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "player_damage": {
+  "base_per_stage": {
+   "value": [
+    0,
+    0,
+    2,
+    6,
+    7,
+    10,
+    12,
+    17,
+    150
+   ]
+  },
+  "remaining_units_deal_damage": {
+   "value": true
+  },
+  "eliminate_on_disconnect": {
+   "value": false
+  },
+  "unit_values": [
+   {
+    "values": {
+     "TacticianDamage": 1.0,
+     "TeamSizeContribution": 1.0
+    },
+    "data": [
+     "/Script/TFTChampion.Default__TFTChampionData",
+     "/Script/TFTMinion.Default__TFTMinionData",
+     "/Set_19/Champions/Ahri/DA_Ahri19.DA_Ahri19",
+     "/Set_19/Champions/Akali_KDA/DA_AkaliKDA19.DA_AkaliKDA19",
+     "/Set_19/Champions/Akali_TrueDamage/DA_Akali_TrueDamage19.DA_Akali_TrueDamage19",
+     "/Set_19/Champions/Akali_TrueDamage/DA_Akali_TrueDamage19_3StarCopy.DA_Akali_TrueDamage19_3StarCopy",
+     "/Set_19/Champions/Alistar/DA_Alistar19.DA_Alistar19",
+     "/Set_19/Champions/Alune/DA_Alune19.DA_Alune19",
+     "/Set_19/Champions/Amumu/DA_Amumu19.DA_Amumu19",
+     "/Set_19/Champions/Annie/DA_Annie19.DA_Annie19",
+     "/Set_19/Champions/Annie/DA_Annie19_HeroAugment_Override.DA_Annie19_HeroAugment_Override",
+     "/Set_19/Champions/Aphelios/DA_Aphelios19.DA_Aphelios19",
+     "/Set_19/Champions/Ashe/DA_Ashe19.DA_Ashe19",
+     "/Set_19/Champions/Aurora/DA_Aurora19.DA_Aurora19",
+     "/Set_19/Champions/Bard/DA_Bard19.DA_Bard19",
+     "/Set_19/Champions/Bard/DataAssets/DA_Bard19_Meeps.DA_Bard19_Meeps",
+     "/Set_19/Champions/Braum/DA_Braum19.DA_Braum19",
+     "/Set_19/Champions/Briar/DA_Briar19.DA_Briar19",
+     "/Set_19/Champions/Camille_/DA_Camille19.DA_Camille19",
+     "/Set_19/Champions/Chogath/DA_Chogath19.DA_Chogath19",
+     "/Set_19/Champions/DrMundo/DA_DrMundo19.DA_DrMundo19",
+     "/Set_19/Champions/Draven/DA_Draven19.DA_Draven19",
+     "/Set_19/Champions/Ekko/DA_Ekko19.DA_Ekko19",
+     "/Set_19/Champions/Elise/DA_Elise19.DA_Elise19",
+     "/Set_19/Champions/Elise/DA_Elise19_HeroAugment_Override.DA_Elise19_HeroAugment_Override",
+     "/Set_19/Champions/Elise/old/DA_Elise19_Spider.DA_Elise19_Spider",
+     "/Set_19/Champions/Evelynn/DA_Evelynn19.DA_Evelynn19",
+     "/Set_19/Champions/Ezreal/DA_Ezreal19.DA_Ezreal19",
+     "/Set_19/Champions/Galio/DA_Galio19.DA_Galio19",
+     "/Set_19/Champions/Garen/DA_Garen19.DA_Garen19",
+     "/Set_19/Champions/Gnar/DA_Gnar19.DA_Gnar19",
+     "/Set_19/Champions/Gragas/DA_Gragas19.DA_Gragas19",
+     "/Set_19/Champions/Graves/DA_Graves19.DA_Graves19",
+     "/Set_19/Champions/Gwen/DA_Gwen19.DA_Gwen19",
+     "/Set_19/Champions/Illaoi/DA_Illaoi19.DA_Illaoi19",
+     "/Set_19/Champions/Janna/DA_Janna19.DA_Janna19",
+     "/Set_19/Champions/Jax/DA_Jax19.DA_Jax19",
+     "/Set_19/Champions/Jhin/DA_Jhin19.DA_Jhin19",
+     "/Set_19/Champions/Jinx/DA_Jinx19.DA_Jinx19",
+     "/Set_19/Champions/KSante/DA_KSante19.DA_KSante19",
+     "/Set_19/Champions/Kaisa/DA_Kaisa19.DA_Kaisa19",
+     "/Set_19/Champions/Karthus/DA_Karthus19.DA_Karthus19",
+     "/Set_19/Champions/Katarina/DA_Katarina19.DA_Katarina19",
+     "/Set_19/Champions/Kayle/DA_Kayle19.DA_Kayle19",
+     "/Set_19/Champions/Kayn/DA_Kayn19.DA_Kayn19",
+     "/Set_19/Champions/Kennen/DA_Kennen19.DA_Kennen19",
+     "/Set_19/Champions/Kennen/DA_Kennen19_HeroAugment_Override.DA_Kennen19_HeroAugment_Override",
+     "/Set_19/Champions/Kobuko/DA_Kobuko19.DA_Kobuko19",
+     "/Set_19/Champions/LeeSin/DA_LeeSin19.DA_LeeSin19",
+     "/Set_19/Champions/Leona/DA_Leona19.DA_Leona19",
+     "/Set_19/Champions/Lillia/DA_Lillia19.DA_Lillia19",
+     "/Set_19/Champions/Lillia/HeroAugment/DA_Lillia19_HeroAugmentOverride.DA_Lillia19_HeroAugmentOverride",
+     "/Set_19/Champions/Locke/DA_Locke19.DA_Locke19",
+     "/Set_19/Champions/Lucian/DA_Lucian19.DA_Lucian19",
+     "/Set_19/Champions/Lulu/DA_Lulu19.DA_Lulu19",
+     "/Set_19/Champions/Lux/DA_Lux19.DA_Lux19",
+     "/Set_19/Champions/Malzahar/DA_Malzahar19.DA_Malzahar19",
+     "/Set_19/Champions/Mel/DA_Mel19.DA_Mel19",
+     "/Set_19/Champions/MissFortune/DA_MissFortune19.DA_MissFortune19",
+     "/Set_19/Champions/Mordekaiser/DA_Mordekaiser19.DA_Mordekaiser19",
+     "/Set_19/Champions/Nasus/DA_Nasus19.DA_Nasus19",
+     "/Set_19/Champions/Neeko/DA_Neeko19.DA_Neeko19",
+     "/Set_19/Champions/Nidalee/DA_Nidalee19.DA_Nidalee19",
+     "/Set_19/Champions/Nidalee/Unused/DA_Nidalee19_Cougar.DA_Nidalee19_Cougar",
+     "/Set_19/Champions/Nunu/DA_Nunu19.DA_Nunu19",
+     "/Set_19/Champions/Olaf/DA_Olaf19.DA_Olaf19",
+     "/Set_19/Champions/Olaf/DA_Olaf19_HeroAugment_Override.DA_Olaf19_HeroAugment_Override",
+     "/Set_19/Champions/Pyke/DA_Pyke19.DA_Pyke19",
+     "/Set_19/Champions/Qiyana/DA_Qiyana19.DA_Qiyana19",
+     "/Set_19/Champions/Rakan/DA_Rakan19.DA_Rakan19",
+     "/Set_19/Champions/Rakan/UniqueTrait/DA_Rakan19_UniqueTraitHistoryOverride.DA_Rakan19_UniqueTraitHistoryOverride",
+     "/Set_19/Champions/Rell/DA_Rell19.DA_Rell19",
+     "/Set_19/Champions/Rell/DA_Rell19_3StarHorse.DA_Rell19_3StarHorse",
+     "/Set_19/Champions/RenataGlasc/DA_RenataGlasc19.DA_RenataGlasc19",
+     "/Set_19/Champions/Renekton/DA_Renekton19.DA_Renekton19",
+     "/Set_19/Champions/Renekton/HeroAugment/DA_Renekton19_HeroAugment_Override.DA_Renekton19_HeroAugment_Override",
+     "/Set_19/Champions/Samira/DA_Samira19.DA_Samira19",
+     "/Set_19/Champions/Senna/DA_Senna19.DA_Senna19",
+     "/Set_19/Champions/Seraphine/DA_SeraphineIndie19.DA_SeraphineIndie19",
+     "/Set_19/Champions/Seraphine/DA_SeraphineRisingStar19.DA_SeraphineRisingStar19",
+     "/Set_19/Champions/Seraphine/DA_SeraphineSuperstar19.DA_SeraphineSuperstar19",
+     "/Set_19/Champions/Sett/DA_Sett19.DA_Sett19",
+     "/Set_19/Champions/Sett/DA_Sett19_HeroAugment_Override.DA_Sett19_HeroAugment_Override",
+     "/Set_19/Champions/Shyvana/DA_Shyvana19.DA_Shyvana19",
+     "/Set_19/Champions/Shyvana/old/DA_Shyvana19_Dragon.DA_Shyvana19_Dragon",
+     "/Set_19/Champions/Smeech/DA_Smeech19.DA_Smeech19",
+     "/Set_19/Champions/Sona/Champion/DA_Sona19.DA_Sona19",
+     "/Set_19/Champions/Sona/Champion/DA_Sona19_Heartsteel.DA_Sona19_Heartsteel",
+     "/Set_19/Champions/Sona/Champion/DA_Sona19_IonicSpark.DA_Sona19_IonicSpark",
+     "/Set_19/Champions/Sona/Champion/DA_Sona19_KDA.DA_Sona19_KDA",
+     "/Set_19/Champions/Sona/Champion/DA_Sona19_Pentakill.DA_Sona19_Pentakill",
+     "/Set_19/Champions/Sona/Champion/DA_Sona19_TrueDamage.DA_Sona19_TrueDamage",
+     "/Set_19/Champions/Sona/Champion/DA_Sona19_UniqueTraitHistoryOverride.DA_Sona19_UniqueTraitHistoryOverride",
+     "/Set_19/Champions/Swain/DA_Swain19.DA_Swain19",
+     "/Set_19/Champions/Syndra/DA_Syndra19.DA_Syndra19",
+     "/Set_19/Champions/Taliyah/DA_Taliyah19.DA_Taliyah19",
+     "/Set_19/Champions/Taric/DA_Taric19.DA_Taric19",
+     "/Set_19/Champions/Teemo/Champion/DA_Teemo19.DA_Teemo19",
+     "/Set_19/Champions/Thresh/DA_Thresh19.DA_Thresh19",
+     "/Set_19/Champions/Tibbers/DA_Tibbers19.DA_Tibbers19",
+     "/Set_19/Champions/Tristana/DA_Tristana19.DA_Tristana19",
+     "/Set_19/Champions/Twisted_Fate/DA_TwistedFate19.DA_TwistedFate19",
+     "/Set_19/Champions/Varus/DA_Varus19.DA_Varus19",
+     "/Set_19/Champions/Vayne/DA_Vayne19.DA_Vayne19",
+     "/Set_19/Champions/Vi/DA_Vi19.DA_Vi19",
+     "/Set_19/Champions/Viego/DA_Viego19.DA_Viego19",
+     "/Set_19/Champions/Vladimir/DA_Vladimir19.DA_Vladimir19",
+     "/Set_19/Champions/Wukong/DA_Wukong19.DA_Wukong19",
+     "/Set_19/Champions/Xayah/DA_Xayah19.DA_Xayah19",
+     "/Set_19/Champions/Yasuo/DA_Yasuo19.DA_Yasuo19",
+     "/Set_19/Champions/Yone/DA_Yone19.DA_Yone19",
+     "/Set_19/Champions/Yorick/DA_Yorick19.DA_Yorick19",
+     "/Set_19/Champions/Yunara/DA_Yunara19.DA_Yunara19",
+     "/Set_19/Champions/Yuumi/DA_Yuumi19.DA_Yuumi19",
+     "/Set_19/Champions/Zac/DA_Zac19.DA_Zac19",
+     "/Set_19/Champions/Zeri/DA_Zeri19.DA_Zeri19",
+     "/Set_19/Champions/Ziggs/DA_Ziggs19.DA_Ziggs19",
+     "/Set_19/Champions/Zoe/DA_Zoe19.DA_Zoe19",
+     "/Set_Shared/Champions/TemplateMeleeChampion/DA_18_TemplateMelee.DA_18_TemplateMelee"
+    ]
+   },
+   {
+    "values": {
+     "TacticianDamage": 0.0,
+     "TeamSizeContribution": 0.0
+    },
+    "data": [
+     "/Character_TFT_VoidSpawn_Base/DA_VoidSpawn.DA_VoidSpawn",
+     "/Item_Shared/Augment/TheTower/DA_TheTower_TrainingDummy.DA_TheTower_TrainingDummy",
+     "/Item_Shared/Character/TrainingDummy/DA_TrainingDummy.DA_TrainingDummy",
+     "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_Accordian.DA_BaronNashor19_Accordian",
+     "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_AccordianCombat.DA_BaronNashor19_AccordianCombat",
+     "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_Banjo.DA_BaronNashor19_Banjo",
+     "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_BanjoCombat.DA_BaronNashor19_BanjoCombat",
+     "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_Drum.DA_BaronNashor19_Drum",
+     "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_DrumCombat.DA_BaronNashor19_DrumCombat",
+     "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHerald.DA_BaronNashor19_RiftHerald",
+     "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHeraldCombat.DA_BaronNashor19_RiftHeraldCombat",
+     "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_Trumpet.DA_BaronNashor19_Trumpet",
+     "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_TrumpetCombat.DA_BaronNashor19_TrumpetCombat",
+     "/Set_19/Champions/Pyke/3Star/DA_3StarPyke_InfernalIdol.DA_3StarPyke_InfernalIdol",
+     "/Set_19/Traits/DemonVision/Trait/Summon/DA_Demonvision19_InfernalIdol.DA_Demonvision19_InfernalIdol",
+     "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase.DA_IonicSpark19_FanBase",
+     "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase_B.DA_IonicSpark19_FanBase_B",
+     "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase_C.DA_IonicSpark19_FanBase_C",
+     "/Set_19/Traits/IonicSpark/IonicSparkFans/DA_IonicSpark19_FanBase_D.DA_IonicSpark19_FanBase_D",
+     "/Set_19/Traits/Pentakill/Trait/Ghoul/DA_Pentakill19_Ghoul.DA_Pentakill19_Ghoul",
+     "/Set_19/Traits/Pentakill/Trait/Maiden/DA_Pentakill19_Maiden.DA_Pentakill19_Maiden",
+     "/Set_19/Traits/Pentakill/Trait/PrismaticQuest/MoshPit/DA_Pentakill19_Ghoul_Moshpit.DA_Pentakill19_Ghoul_Moshpit",
+     "/Set_19/Traits/Pentakill/Trait/PrismaticQuest/MoshPit/DA_Pentakill19_Maiden_Moshpit.DA_Pentakill19_Maiden_Moshpit",
+     "/Set_Shared/CheatAndDebug/DebugDummy/DA_DebugDummy.DA_DebugDummy"
+    ]
+   },
+   {
+    "values": {
+     "TacticianDamage": 1.0,
+     "TeamSizeContribution": 0.0
+    },
+    "data": [
+     "/Item_Shared/Character/Golem/DA_Golem.DA_Golem",
+     "/Set_19/Minions/Minion_Dragon19/DA_Minion_Dragon19.DA_Minion_Dragon19",
+     "/Set_19/Minions/Minion_ElderDragon19/DA_Minion_ElderDragon19.DA_Minion_ElderDragon19",
+     "/Set_19/Minions/Minion_Krug19/DA_Minion_Krug19.DA_Minion_Krug19",
+     "/Set_19/Minions/Minion_Melee19/DA_Minion_Melee19.DA_Minion_Melee19",
+     "/Set_19/Minions/Minion_Ranged/DA_Minion_Ranged19.DA_Minion_Ranged19",
+     "/Set_19/Minions/Minion_Raptor19/DA_Minion_Raptor19.DA_Minion_Raptor19",
+     "/Set_19/Minions/Minion_RaptorMini19/DA_Minion_RaptorMini19.DA_Minion_RaptorMini19",
+     "/Set_19/Minions/Minion_Scuttle19/DA_Minion_Scuttle19.DA_Minion_Scuttle19",
+     "/Set_19/Minions/Minion_Wolves19/DA_Minion_Wolf19.DA_Minion_Wolf19",
+     "/Set_19/Traits/OceanSong/Trait/Bongos/DA_OceanSong19_Bongos.DA_OceanSong19_Bongos",
+     "/Set_19/Traits/OceanSong/Trait/Maracas/DA_OceanSong19_Maracas.DA_OceanSong19_Maracas",
+     "/Set_19/Traits/OceanSong/Trait/Panflute/DA_OceanSong19_Panflute.DA_OceanSong19_Panflute",
+     "/Set_19/Traits/OceanSong/Trait/Rainstick/DA_OceanSong19_Rainstick.DA_OceanSong19_Rainstick",
+     "/Set_19/Traits/OceanSong/Trait/Steeldrum/DA_OceanSong19_Steeldrum.DA_OceanSong19_Steeldrum",
+     "/Set_19/Traits/OceanSong/Trait/Ukelele/DA_OceanSong19_Ukelele.DA_OceanSong19_Ukelele",
+     "/Set_Shared/Minions/Minion_Melee/DA_Minion_Melee.DA_Minion_Melee",
+     "/Set_Shared/Minions/Minion_Ranged/DA_Minion_Ranged.DA_Minion_Ranged"
+    ]
+   },
+   {
+    "values": {
+     "TacticianDamage": null,
+     "TeamSizeContribution": 1.0
+    },
+    "data": [
+     "/Script/TFTTesting.Default__TFTActorCloneTestData",
+     "/Script/TFTTesting.Default__TFTActorPoolTestData"
+    ]
+   },
+   {
+    "values": {
+     "TacticianDamage": 1.0,
+     "TeamSizeContribution": 2.0
+    },
+    "data": [
+     "/Set_19/Champions/BaronNashor/BaronNashor/DA_BaronNashor19.DA_BaronNashor19"
+    ]
+   },
+   {
+    "values": {
+     "TacticianDamage": 0.0,
+     "TeamSizeContribution": 100.0
+    },
+    "data": [
+     "/Item_Shared/Augment/MagicRoll/MagicRoll/Egg/DA_MagicEggCharacter.DA_MagicEggCharacter"
+    ]
+   },
+   {
+    "values": {
+     "TacticianDamage": 0.0,
+     "TeamSizeContribution": 1.0
+    },
+    "data": [
+     "/Item_Shared/Augment/GoldenEgg/DA_GoldenEggCharacter.DA_GoldenEggCharacter"
+    ]
+   }
+  ]
+ },
+ "army_actor_data": {
+  "restricted": {
+   "/Character_TFT_VoidSpawn_Base/DA_VoidSpawn.DA_VoidSpawn": 10,
+   "/Item_Shared/Augment/GoldenEgg/DA_GoldenEggCharacter.DA_GoldenEggCharacter": 1,
+   "/Item_Shared/Augment/TheTower/DA_TheTower_TrainingDummy.DA_TheTower_TrainingDummy": 2,
+   "/Item_Shared/Character/TFT_ArmoryKeyArtifact/DA_AnvilArtifact.DA_AnvilArtifact": 1,
+   "/Item_Shared/Character/TFT_ArmoryKeyCompletedItems/DA_AnvilCompletedItems.DA_AnvilCompletedItems": 1,
+   "/Item_Shared/Character/TFT_ArmoryKeyComponent/DA_AnvilComponent.DA_AnvilComponent": 1,
+   "/Item_Shared/Character/TrainingDummy/DA_TrainingDummy.DA_TrainingDummy": 2,
+   "/Script/TFTTeamCannon.Default__TFTTeamCannonData": 1,
+   "/Set_19/Champions/Bard/DataAssets/DA_Bard19_Meeps.DA_Bard19_Meeps": 1,
+   "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_Accordian.DA_BaronNashor19_Accordian": 1,
+   "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_AccordianCombat.DA_BaronNashor19_AccordianCombat": 1,
+   "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_Banjo.DA_BaronNashor19_Banjo": 1,
+   "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_BanjoCombat.DA_BaronNashor19_BanjoCombat": 1,
+   "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_Drum.DA_BaronNashor19_Drum": 1,
+   "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_DrumCombat.DA_BaronNashor19_DrumCombat": 1,
+   "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHerald.DA_BaronNashor19_RiftHerald": 1,
+   "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHeraldCombat.DA_BaronNashor19_RiftHeraldCombat": 1,
+   "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_Trumpet.DA_BaronNashor19_Trumpet": 1,
+   "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_TrumpetCombat.DA_BaronNashor19_TrumpetCombat": 1,
+   "/Set_19/Traits/DemonVision/Trait/Summon/DA_Demonvision19_InfernalIdol.DA_Demonvision19_InfernalIdol": 10
+  },
+  "board_only": [
+   "/Character_TFT_VoidSpawn_Base/DA_VoidSpawn.DA_VoidSpawn",
+   "/Item_Shared/Augment/TheTower/DA_TheTower_TrainingDummy.DA_TheTower_TrainingDummy",
+   "/Item_Shared/Character/Golem/DA_Golem.DA_Golem",
+   "/Item_Shared/Character/TrainingDummy/DA_TrainingDummy.DA_TrainingDummy",
+   "/Set_19/Champions/Pyke/3Star/DA_3StarPyke_InfernalIdol.DA_3StarPyke_InfernalIdol",
+   "/Set_19/Traits/DemonVision/Trait/Summon/DA_Demonvision19_InfernalIdol.DA_Demonvision19_InfernalIdol",
+   "/Set_19/Traits/OceanSong/Trait/Bongos/DA_OceanSong19_Bongos.DA_OceanSong19_Bongos",
+   "/Set_19/Traits/OceanSong/Trait/Maracas/DA_OceanSong19_Maracas.DA_OceanSong19_Maracas",
+   "/Set_19/Traits/OceanSong/Trait/Panflute/DA_OceanSong19_Panflute.DA_OceanSong19_Panflute",
+   "/Set_19/Traits/OceanSong/Trait/Rainstick/DA_OceanSong19_Rainstick.DA_OceanSong19_Rainstick",
+   "/Set_19/Traits/OceanSong/Trait/Steeldrum/DA_OceanSong19_Steeldrum.DA_OceanSong19_Steeldrum",
+   "/Set_19/Traits/OceanSong/Trait/Ukelele/DA_OceanSong19_Ukelele.DA_OceanSong19_Ukelele",
+   "/Set_19/Traits/Pentakill/Trait/Ghoul/DA_Pentakill19_Ghoul.DA_Pentakill19_Ghoul",
+   "/Set_19/Traits/Pentakill/Trait/Maiden/DA_Pentakill19_Maiden.DA_Pentakill19_Maiden"
+  ],
+  "bench_only": [
+   "/Item_Shared/Augment/GoldenEgg/DA_GoldenEggCharacter.DA_GoldenEggCharacter",
+   "/Item_Shared/Character/TFT_ArmoryKeyArtifact/DA_AnvilArtifact.DA_AnvilArtifact",
+   "/Item_Shared/Character/TFT_ArmoryKeyCompletedItems/DA_AnvilCompletedItems.DA_AnvilCompletedItems",
+   "/Item_Shared/Character/TFT_ArmoryKeyComponent/DA_AnvilComponent.DA_AnvilComponent",
+   "/Set_19/Champions/Bard/DataAssets/DA_Bard19_Meeps.DA_Bard19_Meeps",
+   "/Set_19/Champions/BaronNashor/Accordian/DA_BaronNashor19_Accordian.DA_BaronNashor19_Accordian",
+   "/Set_19/Champions/BaronNashor/Banjo/DA_BaronNashor19_Banjo.DA_BaronNashor19_Banjo",
+   "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_Drum.DA_BaronNashor19_Drum",
+   "/Set_19/Champions/BaronNashor/Drum/DA_BaronNashor19_DrumCombat.DA_BaronNashor19_DrumCombat",
+   "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHerald.DA_BaronNashor19_RiftHerald",
+   "/Set_19/Champions/BaronNashor/RiftHerald/DA_BaronNashor19_RiftHeraldCombat.DA_BaronNashor19_RiftHeraldCombat",
+   "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_Trumpet.DA_BaronNashor19_Trumpet",
+   "/Set_19/Champions/BaronNashor/Trumpet/DA_BaronNashor19_TrumpetCombat.DA_BaronNashor19_TrumpetCombat"
+  ],
+  "cannot_be_sold": [
+   "/Character_TFT_VoidSpawn_Base/DA_VoidSpawn.DA_VoidSpawn",
+   "/Item_Shared/Augment/GoldenEgg/DA_GoldenEggCharacter.DA_GoldenEggCharacter",
+   "/Item_Shared/Augment/MagicRoll/MagicRoll/Egg/DA_MagicEggCharacter.DA_MagicEggCharacter",
+   "/Item_Shared/Augment/TheTower/DA_TheTower_TrainingDummy.DA_TheTower_TrainingDummy",
+   "/Item_Shared/Character/Golem/DA_Golem.DA_Golem",
+   "/Item_Shared/Character/TrainingDummy/DA_TrainingDummy.DA_TrainingDummy",
+   "/Set_19/Champions/Pyke/3Star/DA_3StarPyke_InfernalIdol.DA_3StarPyke_InfernalIdol",
+   "/Set_19/Traits/DemonVision/Trait/Summon/DA_Demonvision19_InfernalIdol.DA_Demonvision19_InfernalIdol",
+   "/Set_19/Traits/OceanSong/Trait/Bongos/DA_OceanSong19_Bongos.DA_OceanSong19_Bongos",
+   "/Set_19/Traits/OceanSong/Trait/Maracas/DA_OceanSong19_Maracas.DA_OceanSong19_Maracas",
+   "/Set_19/Traits/OceanSong/Trait/Panflute/DA_OceanSong19_Panflute.DA_OceanSong19_Panflute",
+   "/Set_19/Traits/OceanSong/Trait/Rainstick/DA_OceanSong19_Rainstick.DA_OceanSong19_Rainstick",
+   "/Set_19/Traits/OceanSong/Trait/Steeldrum/DA_OceanSong19_Steeldrum.DA_OceanSong19_Steeldrum",
+   "/Set_19/Traits/OceanSong/Trait/Ukelele/DA_OceanSong19_Ukelele.DA_OceanSong19_Ukelele"
+  ]
+ },
+ "matchmaking": {
+  "MatchupScorePerRoundsNotPlayed": {
+   "CurveTable": "CurveTable:CT_Round_MatchupScores",
+   "RowName": "ScoresPerRoundNotPlayed"
+  },
+  "MinPvPMatchupScore": 3.0,
+  "max_score_probe_x": {
+   "value": 1000.0
+  }
+ },
+ "configs": {
+  "BP_Config_Elimination": {
+   "PlacementTextData": "/Mode_Shared/Config/SharedText/DA_LobbySharedText.DA_LobbySharedText",
+   "VictoryViewState": "ViewState.Victory",
+   "bUseSpecialEliminationRules": false
+  },
+  "BP_Config_PlayerAFK": {
+   "bEnableAFKChecks": true,
+   "AFKThresholdForMissionProgressionAbility": "TFTGameplayAbilityRef:AFKCheckerForMissionThresholdReference",
+   "AFKDelay": 90.0,
+   "AFKEliminationDelay": 0.0,
+   "EliminationWarningToast": "/UI_Toast/ToastData/DA_Breadcrumb_DU_AFKSurrenderWarning.DA_Breadcrumb_DU_AFKSurrenderWarning"
+  },
+  "BP_Config_Carousel": {
+   "bEnabled": true,
+   "VisibilityDistance": 200000.0,
+   "CarouselPrisonRadius": 200.0,
+   "PrisonActorClass": "/Carousel_Shared/Prison/BP_Carousel_Prison.BP_Carousel_Prison_C",
+   "PrisonReleaseIntervalSecs": 6.0,
+   "CustomReleaseGroupOrders": [],
+   "TimeExtensionForFinalGroup": 9.0,
+   "FirstReleaseDelay": 0.25,
+   "FirstScoutableStage": 1,
+   "AttachSpringStiffness": 6.0,
+   "AttachSpringOffset": {
+    "X": -130.0,
+    "Y": 0.0,
+    "Z": 0.0
+   },
+   "OrbitalMoveSpeed": 0.054999999701976776,
+   "OrbitalRadius": 350.0,
+   "OrbitalRadiusIncreasePerAdditionalChampion": 28.0,
+   "DefaultNumberOfChampionRewardsToSpawn": 9,
+   "ChampionSpawnCountDataTable": "/Set_19/Carousel/Champions/DT_19_CarouselChampSpawnCount.DT_19_CarouselChampSpawnCount",
+   "ChampionDataTablesByStage": [
+    {
+     "StageNumber": 1,
+     "DataTable": "/Set_19/Carousel/Champions/DA_19_Stage2_Arrangement.DA_19_Stage2_Arrangement"
+    },
+    {
+     "StageNumber": 2,
+     "DataTable": "/Set_19/Carousel/Champions/DA_19_Stage2_Arrangement.DA_19_Stage2_Arrangement"
+    },
+    {
+     "StageNumber": 3,
+     "DataTable": "/Set_19/Carousel/Champions/DA_19_Stage3_Arrangement.DA_19_Stage3_Arrangement"
+    },
+    {
+     "StageNumber": 4,
+     "DataTable": "/Set_19/Carousel/Champions/DA_19_Stage4_Arrangement.DA_19_Stage4_Arrangement"
+    },
+    {
+     "StageNumber": 5,
+     "DataTable": "/Set_19/Carousel/Champions/DA_19_Stage5_Arrangement.DA_19_Stage5_Arrangement"
+    },
+    {
+     "StageNumber": 6,
+     "DataTable": "/Set_19/Carousel/Champions/DA_19_Stage5_Arrangement.DA_19_Stage5_Arrangement"
+    },
+    {
+     "StageNumber": 7,
+     "DataTable": "/Set_19/Carousel/Champions/DA_19_Stage5_Arrangement.DA_19_Stage5_Arrangement"
+    }
+   ],
+   "ItemDataTablesByStage": [
+    {
+     "StageNumber": 1,
+     "DataTable": "/Set_19/Carousel/Items/DA_19_Stage2_Item_Arrangement.DA_19_Stage2_Item_Arrangement"
+    },
+    {
+     "StageNumber": 2,
+     "DataTable": "/Set_19/Carousel/Items/DA_19_Stage2_Item_Arrangement.DA_19_Stage2_Item_Arrangement"
+    },
+    {
+     "StageNumber": 3,
+     "DataTable": "/Set_19/Carousel/Items/DA_19_Stage3_Item_Arrangement.DA_19_Stage3_Item_Arrangement"
+    },
+    {
+     "StageNumber": 4,
+     "DataTable": "/Set_19/Carousel/Items/DA_19_Stage4_Item_Arrangement.DA_19_Stage4_Item_Arrangement"
+    },
+    {
+     "StageNumber": 5,
+     "DataTable": "/Set_19/Carousel/Items/DA_19_Stage5_Item_Arrangement.DA_19_Stage5_Item_Arrangement"
+    },
+    {
+     "StageNumber": 6,
+     "DataTable": "/Set_19/Carousel/Items/DA_19_Stage6_Item_Arrangement.DA_19_Stage6_Item_Arrangement"
+    },
+    {
+     "StageNumber": 7,
+     "DataTable": "/Set_19/Carousel/Items/DA_19_Stage6_Item_Arrangement.DA_19_Stage6_Item_Arrangement"
+    }
+   ],
+   "PrisonChronoDef": "/Carousel_Shared/Prison/CD_Carousel_PrisonPersistent.CD_Carousel_PrisonPersistent",
+   "PrisonCountdownChronoDef": "/Carousel_Shared/Prison/CD_Carousel_PrisonRelease.CD_Carousel_PrisonRelease",
+   "StoreCostChronoDef": "/Carousel_Shared/TFTCharacter/CD_Carousel_Character.CD_Carousel_Character",
+   "HighlightTraitChronoDef": "/Carousel_Shared/TFTCharacter/CD_Carousel_ChampTraitHighlight.CD_Carousel_ChampTraitHighlight",
+   "TetherChronoDef": "/Carousel_Shared/Tether/CD_Carousel_TetherBeam.CD_Carousel_TetherBeam",
+   "PickupCapsuleRelativeScale": {
+    "X": 2.5,
+    "Y": 2.5,
+    "Z": 2.5
+   },
+   "PickupCapsuleRelativeLocation": {
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 100.0
+   },
+   "PickupCapsuleRadius": 20.0,
+   "PickupCapsuleHalfHeight": 44.0
+  },
+  "BP_Config_Income": {
+   "CheatDisableInterestIncomeGE": "BlueprintGeneratedClass:GE_InterestIncomeDisable_C",
+   "CheatDisablePassiveIncomeGE": "BlueprintGeneratedClass:GE_PassiveIncomeDisable_C",
+   "CheatDisableStreakIncomeGE": "BlueprintGeneratedClass:GE_StreakIncomeDisable_C"
+  },
+  "BP_Config_Team_": {
+   "DefaultTeamData": "/Set_Shared/Teams/DA_DefaultTeam.DA_DefaultTeam",
+   "bSyncTeamMemberHealth": false,
+   "TeamDefinitions": [
+    {
+     "TeamColor": {
+      "R": 0.0886560007929802,
+      "G": 0.6239609718322754,
+      "B": 0.04970699921250343,
+      "A": 1.0
+     }
+    },
+    {
+     "TeamColor": {
+      "R": 0.7454040050506592,
+      "G": 0.5332760214805603,
+      "B": 0.04518600180745125,
+      "A": 1.0
+     }
+    },
+    {
+     "TeamColor": {
+      "R": 0.10461600124835968,
+      "G": 0.3613069951534271,
+      "B": 0.791297972202301,
+      "A": 1.0
+     }
+    },
+    {
+     "TeamColor": {
+      "R": 0.08228299766778946,
+      "G": 0.6172069907188416,
+      "B": 0.30498701333999634,
+      "A": 1.0
+     }
+    },
+    {
+     "TeamColor": {
+      "R": 0.7454040050506592,
+      "G": 0.017642000690102577,
+      "B": 0.9130989909172058,
+      "A": 1.0
+     }
+    },
+    {
+     "TeamColor": {
+      "R": 0.2961379885673523,
+      "G": 0.03560100123286247,
+      "B": 0.9046609997749329,
+      "A": 1.0
+     }
+    },
+    {
+     "TeamColor": {
+      "R": 0.6038269996643066,
+      "G": 0.17788800597190857,
+      "B": 0.024157999083399773,
+      "A": 1.0
+     }
+    },
+    {
+     "TeamColor": {
+      "R": 0.05951099842786789,
+      "G": 0.11193200200796127,
+      "B": 0.9046609997749329,
+      "A": 1.0
+     }
+    }
+   ],
+   "bReinforcementsEnabled": false,
+   "MinCombatTimeBeforeReinforcementSecs": 11.0,
+   "ReinforcementTacticianDiveInMovementChrono": null,
+   "ReinforcementTacticianDiveOutMovementChrono": null,
+   "ReinforcementPlayerTransitionFadeOutChrono": null,
+   "ReinforcementPlayerTransitionFadeInChrono": null,
+   "AllyHealthBarColor": {
+    "R": 0.005181000102311373,
+    "G": 1.0,
+    "B": 0.005181000102311373,
+    "A": 1.0
+   },
+   "EnemyPrimaryHealthBarColor": {
+    "R": 0.5149180293083191,
+    "G": 0.009134000167250633,
+    "B": 0.0056050000712275505,
+    "A": 1.0
+   },
+   "EnemySecondaryHealthBarColor": {
+    "R": 0.9473069906234741,
+    "G": 0.11697100102901459,
+    "B": 0.002428000094369054,
+    "A": 1.0
+   },
+   "bApplyTeamHealthBarColorToActors": false
+  },
+  "BP_Config_Scoreboard": {
+   "HotStreakThreshold": 5,
+   "CombatRecapAutoCloseDelaySecs": 5.0,
+   "EliminationProtectionWarningToast": "/UI_Toast/ToastData/DA_Breadcrumb_DU_EliminationWarning.DA_Breadcrumb_DU_EliminationWarning",
+   "ScoreboardNotificationData": [
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationBossesDefeatedScoreData.ScoreboardNotificationBossesDefeatedScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationChampStarLevelScoreData.ScoreboardNotificationChampStarLevelScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationCloseCallScoreData.ScoreboardNotificationCloseCallScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationGoldInterestScoreData.ScoreboardNotificationGoldInterestScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationItemGreedScoreData.ScoreboardNotificationItemGreedScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationLevelUpData.ScoreboardNotificationLevelUpData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationRoundsWonScoreData.ScoreboardNotificationRoundsWonScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationSurvivingDamageScoreData.ScoreboardNotificationSurvivingDamageScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationTimeBonusScoreData.ScoreboardNotificationTimeBonusScoreData",
+    "/UI_Scoreboard/ScoreboardNotificationData/ScoreboardNotificationWinStreakData.ScoreboardNotificationWinStreakData"
+   ],
+   "PlayerMutedMessage": "<TextProperty>",
+   "PlayerUnmutedMessage": "<TextProperty>"
+  }
+ }
+}

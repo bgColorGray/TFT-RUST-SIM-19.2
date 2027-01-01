@@ -1,0 +1,38 @@
+[
+  {
+    "fps": 20,
+    "spec": "yasuo_vs_jinx",
+    "core1": "RESULT fps=20 threads=1 fights=3000 wall_s=0.4938 wall_per_s=6075.1 cpu_per_s=6367.8 us_per_fight_cpu=157.04",
+    "core16": "RESULT fps=20 threads=16 fights=384000 wall_s=3.9814 wall_per_s=96448.2 cpu_per_s=6390.8 us_per_fight_cpu=156.48"
+  },
+  {
+    "fps": 20,
+    "spec": "yasuo_vs_jhin",
+    "core1": "RESULT fps=20 threads=1 fights=3000 wall_s=0.3977 wall_per_s=7543.7 cpu_per_s=8003.9 us_per_fight_cpu=124.94",
+    "core16": "RESULT fps=20 threads=16 fights=384000 wall_s=3.3025 wall_per_s=116274.0 cpu_per_s=8076.7 us_per_fight_cpu=123.81"
+  },
+  {
+    "fps": 20,
+    "spec": "ahri_vs_jhin",
+    "core1": "RESULT fps=20 threads=1 fights=3000 wall_s=0.6008 wall_per_s=4993.6 cpu_per_s=5200.8 us_per_fight_cpu=192.28",
+    "core16": "RESULT fps=20 threads=16 fights=384000 wall_s=5.2553 wall_per_s=73069.0 cpu_per_s=5198.3 us_per_fight_cpu=192.37"
+  },
+  {
+    "fps": 15,
+    "spec": "yasuo_vs_jinx",
+    "core1": "RESULT fps=15 threads=1 fights=3000 wall_s=0.4116 wall_per_s=7288.8 cpu_per_s=7712.0 us_per_fight_cpu=129.67",
+    "core16": "RESULT fps=15 threads=16 fights=384000 wall_s=3.4442 wall_per_s=111493.4 cpu_per_s=7717.2 us_per_fight_cpu=129.58"
+  },
+  {
+    "fps": 15,
+    "spec": "yasuo_vs_jhin",
+    "core1": "RESULT fps=15 threads=1 fights=3000 wall_s=0.4073 wall_per_s=7365.3 cpu_per_s=7809.6 us_per_fight_cpu=128.05",
+    "core16": "RESULT fps=15 threads=16 fights=384000 wall_s=3.5647 wall_per_s=107722.9 cpu_per_s=7746.6 us_per_fight_cpu=129.09"
+  },
+  {
+    "fps": 15,
+    "spec": "ahri_vs_jhin",
+    "core1": "RESULT fps=15 threads=1 fights=3000 wall_s=0.5229 wall_per_s=5736.9 cpu_per_s=6009.2 us_per_fight_cpu=166.41",
+    "core16": "RESULT fps=15 threads=16 fights=384000 wall_s=4.2285 wall_per_s=90812.7 cpu_per_s=5995.6 us_per_fight_cpu=166.79"
+  }
+]

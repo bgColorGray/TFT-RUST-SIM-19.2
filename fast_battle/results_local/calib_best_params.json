@@ -1,0 +1,10 @@
+{
+  "FB_WINDUP_FRAC": 0.3,
+  "FB_CAST_LOCK": 0.6,
+  "FB_MOVE_SCALE": 1.3,
+  "FB_AA_MANA_MULT": 1.0,
+  "FB_TANK_MANA_RATE": 0.015,
+  "FB_SKILL_SCALE": 1.25,
+  "FB_TRAIT_SCALE": 1.4,
+  "FB_FPS": 20.0
+}

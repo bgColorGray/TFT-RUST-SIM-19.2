@@ -1,0 +1,74 @@
+[
+  {
+    "fps": 20,
+    "spec": "yasuo_vs_jinx",
+    "fast_1core_wall": 6075.1,
+    "fast_1core_cpu": 6367.8,
+    "base_1core": 3.35,
+    "speedup_1core_wall": 1813.4626865671642,
+    "speedup_1core_cpu": 1900.8358208955224,
+    "fast_16core_wall": 96448.2,
+    "base_16core": 18.504,
+    "speedup_16core_wall": 5212.289234760051
+  },
+  {
+    "fps": 20,
+    "spec": "yasuo_vs_jhin",
+    "fast_1core_wall": 7543.7,
+    "fast_1core_cpu": 8003.9,
+    "base_1core": 2.62,
+    "speedup_1core_wall": 2879.2748091603053,
+    "speedup_1core_cpu": 3054.9236641221373,
+    "fast_16core_wall": 116274.0,
+    "base_16core": 14.162,
+    "speedup_16core_wall": 8210.281033752295
+  },
+  {
+    "fps": 20,
+    "spec": "ahri_vs_jhin",
+    "fast_1core_wall": 4993.6,
+    "fast_1core_cpu": 5200.8,
+    "base_1core": 1.659,
+    "speedup_1core_wall": 3010.006027727547,
+    "speedup_1core_cpu": 3134.9005424954794,
+    "fast_16core_wall": 73069.0,
+    "base_16core": 8.558,
+    "speedup_16core_wall": 8538.093012386073
+  },
+  {
+    "fps": 15,
+    "spec": "yasuo_vs_jinx",
+    "fast_1core_wall": 7288.8,
+    "fast_1core_cpu": 7712.0,
+    "base_1core": 3.35,
+    "speedup_1core_wall": 2175.7611940298507,
+    "speedup_1core_cpu": 2302.089552238806,
+    "fast_16core_wall": 111493.4,
+    "base_16core": 18.504,
+    "speedup_16core_wall": 6025.367488110678
+  },
+  {
+    "fps": 15,
+    "spec": "yasuo_vs_jhin",
+    "fast_1core_wall": 7365.3,
+    "fast_1core_cpu": 7809.6,
+    "base_1core": 2.62,
+    "speedup_1core_wall": 2811.1832061068703,
+    "speedup_1core_cpu": 2980.763358778626,
+    "fast_16core_wall": 107722.9,
+    "base_16core": 14.162,
+    "speedup_16core_wall": 7606.475074142069
+  },
+  {
+    "fps": 15,
+    "spec": "ahri_vs_jhin",
+    "fast_1core_wall": 5736.9,
+    "fast_1core_cpu": 6009.2,
+    "base_1core": 1.659,
+    "speedup_1core_wall": 3458.0470162748643,
+    "speedup_1core_cpu": 3622.1820373719106,
+    "fast_16core_wall": 90812.7,
+    "base_16core": 8.558,
+    "speedup_16core_wall": 10611.439588688945
+  }
+]

@@ -1,0 +1,116 @@
+{
+ "scaling": [
+  [
+   "\u539f\u7248\u9ed8\u8ba4 (musl \u9759\u6001 + PoolAlloc\uff0c\u672a\u7ed1\u6838)",
+   1,
+   2.1,
+   466,
+   0,
+   0
+  ],
+  [
+   "\u539f\u7248\u9ed8\u8ba4 (musl \u9759\u6001 + PoolAlloc\uff0c\u672a\u7ed1\u6838)",
+   32,
+   17.9,
+   55.7,
+   0,
+   0
+  ],
+  [
+   "\u539f\u7248\u9ed8\u8ba4 (musl \u9759\u6001 + PoolAlloc\uff0c\u672a\u7ed1\u6838)",
+   64,
+   22.6,
+   44.3,
+   0,
+   0
+  ],
+  [
+   "glibc \u539f\u751f + PoolAlloc",
+   96,
+   16.9,
+   2750,
+   899.7,
+   1755.8
+  ],
+  [
+   "glibc \u539f\u751f + PoolAlloc",
+   192,
+   21.1,
+   4740,
+   2190.5,
+   3703.5
+  ],
+  [
+   "PoolAlloc + \u4ec5\u4fee\u590d Name \u5199\u9501",
+   48,
+   78.6,
+   594,
+   76.2,
+   494.6
+  ],
+  [
+   "PoolAlloc + \u4ec5\u4fee\u590d Name \u5199\u9501",
+   96,
+   111.0,
+   906,
+   174.6,
+   620.7
+  ],
+  [
+   "\u5173\u95ed PoolAlloc (system-alloc) + jemalloc + \u7ebf\u7a0b\u672c\u5730 Name",
+   1,
+   2.5,
+   430,
+   17.8,
+   366.8
+  ],
+  [
+   "\u5173\u95ed PoolAlloc (system-alloc) + jemalloc + \u7ebf\u7a0b\u672c\u5730 Name",
+   24,
+   53.7,
+   473,
+   18.2,
+   401.4
+  ],
+  [
+   "\u5173\u95ed PoolAlloc (system-alloc) + jemalloc + \u7ebf\u7a0b\u672c\u5730 Name",
+   48,
+   88.5,
+   577,
+   21.0,
+   474.0
+  ],
+  [
+   "\u5173\u95ed PoolAlloc (system-alloc) + jemalloc + \u7ebf\u7a0b\u672c\u5730 Name",
+   96,
+   165.0,
+   634,
+   22.7,
+   518.2
+  ],
+  [
+   "\u5173\u95ed PoolAlloc (system-alloc) + jemalloc + \u7ebf\u7a0b\u672c\u5730 Name",
+   144,
+   175.0,
+   886,
+   30.8,
+   687.0
+  ],
+  [
+   "\u5173\u95ed PoolAlloc (system-alloc) + jemalloc + \u7ebf\u7a0b\u672c\u5730 Name",
+   192,
+   189.0,
+   1164,
+   38.2,
+   877.9
+  ],
+  [
+   "\u5173\u95ed PoolAlloc + jemalloc + safe5 \u65e9\u505c",
+   96,
+   215.5,
+   472,
+   22.4,
+   389.8
+  ]
+ ]
+}

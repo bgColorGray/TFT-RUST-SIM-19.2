@@ -1,0 +1,38 @@
+{
+ "labels": [
+  "baseline_default",
+  "bilateral_fixed_top0_u1",
+  "bilateral_fixed_top1_u2",
+  "bilateral_fixed_top2_u3",
+  "bilateral_robust_top0_u3",
+  "bilateral_robust_top1_u4",
+  "bilateral_robust_top2_u2",
+  "single_deep_top0_u5",
+  "single_deep_top1_u6",
+  "single_deep_top2_u7"
+ ],
+ "fixed_wr": [
+  0.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  0.98,
+  1.0,
+  1.0
+ ],
+ "hv_mean": [
+  0.0,
+  0.4527777777777778,
+  0.5,
+  0.4875,
+  0.4875,
+  0.41250000000000003,
+  0.5,
+  0.39444444444444443,
+  0.39999999999999997,
+  0.3833333333333333
+ ]
+}
