@@ -669,6 +669,26 @@ class GwenBilateral:
         out['planning'] = self._d2_cache.get('planning')
         return out
 
+    def next_opponent_candidates(self, players, local_id, history=None):
+        """可能的下一局对手（启发式）：存活对手中排除上一轮刚交手的那位。
+
+        TFT 规则：存活玩家 >= 3 人时不会连续两轮打同一名对手，所以下一轮可能对手 =
+        存活对手 − 上一轮对手（duizhanjilu 最后一个非零）；只剩 1 名对手时不排除。
+        返回 (候选列表[按血量降序], 上一轮对手ID 或 None)。
+        """
+        alive = [p for p in players if int(p.get('玩家标识', 0)) != int(local_id)
+                 and not p.get('已淘汰') and p.get('血量', 0) > 0]
+        if not alive:
+            return [], None
+        h = [int(x) for x in (history or []) if x]
+        last_opp = h[-1] if h else None
+        cands = alive
+        if last_opp is not None and len(alive) >= 2:
+            filtered = [p for p in alive if int(p['玩家标识']) != last_opp]
+            if filtered:
+                cands = filtered
+        return sorted(cands, key=lambda p: -p.get('血量', 0)), last_opp
+
     def pick_opponent(self, players, local_id, opponent_id=None, history=None, phase=None):
         alive = [p for p in players if p.get('玩家标识') != local_id and not p.get('已淘汰') and p.get('血量', 0) > 0]
         alive_by_id = {int(p['玩家标识']): p for p in alive}
@@ -677,14 +697,12 @@ class GwenBilateral:
                 return alive_by_id[opponent_id], 'explicit'
             # 指定对手已淘汰 -> 返回 None，由调用方提示
             return None, f'指定对手 {opponent_id} 不存在或已淘汰'
-        # 默认对手推断优先级：
-        # 1) duizhanjilu 最后一个非零（当前/最近交手对手，非野怪即 >8）
-        cand_ids = [h for h in (history or []) if h in alive_by_id]
-        if cand_ids and phase in PLANNING_PHASES:
-            # 回合开始时如果 duizhanjilu 已经写入本轮对手，最后一个就是本轮对手；
-            # 若是备战早期还没刷新，则为上一轮对手 —— 用 auto 模式的多对手混合策略来兼顾
-            return alive_by_id[cand_ids[-1]], 'history_last'
-        # 2) 默认选「存活且血量最高」或第一个（实际最可能对手由外部调用方传入 opponent_id 最准）
+        # 默认对手 = 可能的下一局对手：存活玩家中排除上一轮对手（duizhanjilu 最后一条）。
+        # 有多个可能对手时，默认取血量最高（最强）的那位作为目标。
+        cands, last_opp = self.next_opponent_candidates(players, local_id, history)
+        if cands:
+            return cands[0], 'possible_next'
+        # 2) 极端兜底：存活且血量最高
         if alive:
             return sorted(alive, key=lambda p: -p.get('血量', 0))[0], 'default_first'
         return None, '无存活对手'

@@ -234,9 +234,33 @@ _BILATERAL_STATE = {
 def _bilateral_log(msg):
     import time as _t
     try:
+        # 注意：Windows 的 time.strftime 不支持 %f（Python 3.14 直接 ValueError），自己拼毫秒
+        _now = _t.time()
+        _lt = _t.localtime(_now)
+        _ms = int((_now - int(_now)) * 1000)
         with open(r'C:\TFT_Gwen\log\gwen_bilateral.log', 'a', encoding='utf-8') as _f:
-            _f.write('[%s] %s\n' % (_t.strftime('%H:%M:%S.%f')[:-3], msg))
+            _f.write('[%s.%03d] %s\n' % (_t.strftime('%H:%M:%S', _lt), _ms, msg))
             _f.flush()
+    except Exception:
+        pass
+
+
+def _bilateral_on_event(ev):
+    """把 AutoPositionLoop 的事件写进 gwen_bilateral.log（此前 verbose=False + 无 on_event，出问题完全没日志）。"""
+    try:
+        import json as _json
+        kind = ev.get('event')
+        if kind == 'applied':
+            info = {k: ev.get(k) for k in ('round_seq', 'trigger', 'change', 'budget', 'budget_mode',
+                                           'opp_id', 'remain_est', 'exec_report')}
+            moves = ev.get('moves') or []
+            info['moves'] = [str(m)[:120] for m in moves]
+            _bilateral_log('EVENT applied ' + _json.dumps(info, ensure_ascii=False, default=str)[:1500])
+        elif kind == 'preview':
+            info = {k: ev.get(k) for k in ('round_seq', 'remain_est', 'recommend_change', 'mode', 'predicted')}
+            _bilateral_log('EVENT preview ' + _json.dumps(info, ensure_ascii=False, default=str)[:500])
+        else:
+            _bilateral_log('EVENT %s %s' % (kind, _json.dumps(ev, ensure_ascii=False, default=str)[:800]))
     except Exception:
         pass
 
@@ -345,7 +369,7 @@ def _bilateral_toggle_auto(mode='hp'):
                 pass
             return False
         g = _bilateral_get_g()
-        g.start_auto(mode=mode, apply=True, lead_seconds=1.0)
+        g.start_auto(mode=mode, apply=True, lead_seconds=1.0, on_event=_bilateral_on_event)
         _bilateral_log('已开启「最后一秒自动站位」（mode=%s）' % mode)
         try:
             print('[自动站位] 已开启：每回合最后一秒自动站位（mode=%s），按 End 关闭' % mode, flush=True)
@@ -383,10 +407,23 @@ def _bilateral_keyboard_listener():
         time.sleep(0.06)
 
 
+def _bilateral_start_auto_default():
+    """登录后默认开启「每回合最后一秒自动站位」（不用再按 End；按 End 仍是开关）。"""
+    try:
+        g = _BILATERAL_STATE.get('g')
+        if g is not None and getattr(g, '_auto_loop', None) is not None and g._auto_loop.is_alive():
+            return
+        _bilateral_log('默认开启「最后一秒自动站位」...')
+        _bilateral_toggle_auto('auto')
+    except Exception as _e:
+        _bilateral_log('默认开启自动站位异常: %r' % (_e,))
+
+
 def _start_bilateral_integration():
     if _BILATERAL_STATE.get('listener_started'):
         return
     import threading
     _BILATERAL_STATE['listener_started'] = True
-    _bilateral_log('=== 双边博弈站位模块已加载（Ins=立即站位，End=开关最后一秒自动站位） ===')
+    _bilateral_log('=== 双边博弈站位模块已加载（默认开启每回合最后一秒自动站位；Ins=立即站一次，End=开关自动站位） ===')
     threading.Thread(target=_bilateral_keyboard_listener, daemon=True).start()
+    threading.Thread(target=_bilateral_start_auto_default, daemon=True).start()
