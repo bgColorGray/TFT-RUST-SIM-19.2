@@ -1,0 +1,21 @@
+[package]
+name = "duel"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "duel"
+path = "summit1000.rs"
+
+[dependencies]
+tft-engine = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-engine" }
+tft-match = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-match" }
+tft-rng = { path = "../third_party/TFT-RUST-SIM-19.2/crates/tft-rng" }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+sha2 = { version = "0.10", optional = true }
+rusqlite = { version = "0.32", features = ["bundled"], optional = true }
+
+[features]
+default = ["continuous"]
+continuous = ["dep:rusqlite", "dep:sha2"]

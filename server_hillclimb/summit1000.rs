@@ -2,6 +2,9 @@
 //! search SPEC bilateral_coop|single_deep SECONDS THREADS TRIAL OUTPUT CPUS [INITIAL]
 //! evalpos SPEC POSITIONS AWAY_BOARDS SEEDS SEED_BASE THREADS OUTPUT CPUS
 //! serve WARMUP_SPEC THREADS CPUS   (line-delimited JSON over stdin/stdout)
+#[cfg(feature = "continuous")]
+#[path = "duel/continuous.rs"]
+mod continuous;
 #[path = "duel/curve.rs"]
 mod curve;
 #[path = "duel/strategy.rs"]
@@ -607,7 +610,7 @@ struct Pool {
 
 impl Pool {
     fn start(spec: Arc<Spec>, rules: Arc<Rules>, width: usize, cpus: &[usize]) -> Self {
-        assert!(width > 0 && width <= cpus.len());
+        assert!(width > 0 && (cpus.is_empty() || width <= cpus.len()));
         let data = Arc::new(ShopData::load_default());
         // Image metadata and the static names it references must be global BEFORE
         // any worker switches to thread-local dynamic names.
@@ -629,7 +632,8 @@ impl Pool {
         let (send, recv) = mpsc::channel::<Job>();
         let queue = Arc::new(std::sync::Mutex::new(recv));
         let (ready, acks) = mpsc::channel();
-        for (tid, &cpu) in cpus.iter().take(width).enumerate() {
+        for tid in 0..width {
+            let cpu = cpus.get(tid).copied();
             let (rules, data, spec, queue, ready) = (
                 rules.clone(),
                 data.clone(),
@@ -638,7 +642,9 @@ impl Pool {
                 ready.clone(),
             );
             workers.push(std::thread::spawn(move || {
-                set_affinity(&[cpu], 0);
+                if let Some(cpu) = cpu {
+                    set_affinity(&[cpu], 0);
+                }
                 let mut worker = Worker::new(&rules, &data);
                 worker.eval_full(
                     &spec,
@@ -1305,6 +1311,14 @@ fn main() {
     let start = Instant::now();
     let args: Vec<_> = std::env::args().collect();
     let rules = Arc::new(Rules::load_default());
+    #[cfg(feature = "continuous")]
+    if args.get(1).map(String::as_str) == Some("continuous") {
+        if let Err(e) = continuous::run(rules, &args[2..]) {
+            eprintln!("continuous: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
     let mut v = read_json(&args[2]);
     // Preserve 4-2 as the historical CLI default. Live requests must specify both.
     if v.get("stage").is_none() {
