@@ -34,8 +34,8 @@ def replay(binary, clock, coarse):
                 command = dict(x)
                 if clock:
                     command["remaining_ms"] = (10 - offset) * 1000
-                if coarse:
-                    command["coarse"] = True
+                if coarse is not None:
+                    command["coarse"] = coarse
                 s.call(command)
             time.sleep(max(0, t + 10 - time.monotonic()))
             d = s.call({"op": "pause"})
@@ -98,7 +98,7 @@ def evaluate(files, binary):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", type=Path, default=api.BIN)
-    ap.add_argument("--coarse", action="store_true")
+    ap.add_argument("--coarse", action=argparse.BooleanOptionalAction, default=None)
     ap.add_argument("--clock", action="store_true")
     ap.add_argument("--eval", action="store_true")
     ap.add_argument("files", type=Path, nargs="+")

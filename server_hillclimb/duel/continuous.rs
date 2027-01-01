@@ -6,6 +6,8 @@ mod response;
 use response::Response;
 #[path = "coarse.rs"]
 mod coarse;
+#[path = "pairing.rs"]
+mod pairing;
 use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
 use std::path::Path;
@@ -85,7 +87,9 @@ impl Cache {
        n INTEGER NOT NULL, win REAL NOT NULL, margin REAL NOT NULL,
        PRIMARY KEY(context,away,home)) WITHOUT ROWID;
      CREATE TABLE IF NOT EXISTS samples(context BLOB, away BLOB, home BLOB, seed INTEGER,
-       PRIMARY KEY(context,away,home,seed)) WITHOUT ROWID;")?;
+       PRIMARY KEY(context,away,home,seed)) WITHOUT ROWID;
+     CREATE INDEX IF NOT EXISTS response_rows ON payoff(context,home);
+     CREATE INDEX IF NOT EXISTS wave_cursor ON samples(context,seed);")?;
         Ok(Self(db))
     }
     fn column(&self, ctx: &Key, a: &Pos) -> rusqlite::Result<Column> {
@@ -192,7 +196,7 @@ fn parse_update(v: &Value, rules: &Rules, engine: Key) -> Result<Vec<Rival>, Str
         obj.keys().any(|k| {
             !matches!(
                 k.as_str(),
-                "op" | "spec" | "opponents" | "id" | "remaining_ms" | "coarse"
+                "op" | "spec" | "opponents" | "id" | "remaining_ms" | "coarse" | "last_met"
             )
         })
     }) {
@@ -209,6 +213,9 @@ fn parse_update(v: &Value, rules: &Rules, engine: Key) -> Result<Vec<Rival>, Str
             .as_str()
             .filter(|x| !x.is_empty())
             .ok_or("expected string opponent id")?;
+        if id == "@home" || id == "@ghost" {
+            return Err("reserved opponent id".into());
+        }
         if !seen.insert(id) {
             return Err("duplicate opponent id".into());
         }
@@ -294,6 +301,12 @@ fn parse_update(v: &Value, rules: &Rules, engine: Key) -> Result<Vec<Rival>, Str
             spec: Arc::new(s),
         });
     }
+    if let Some(history) = v.get("last_met") {
+        if entries.iter().any(|e| e.get("weight").is_some()) {
+            return Err("supply last_met or explicit weights, not both".into());
+        }
+        pairing::predict(history, &mut rivals, rules)?;
+    }
     let total = rivals.iter().map(|r| r.weight).sum::<f64>();
     if !total.is_finite() || total <= 0. {
         return Err("expected positive weight sum".into());
@@ -324,6 +337,8 @@ struct Search {
     probed: Vec<Option<Pos>>,
     phase: u8,
     deadline: Option<Instant>,
+    predicted: bool,
+    transferred: usize,
     coarse: bool,
     coarse_games: u64,
     proposals: u64,
@@ -339,6 +354,7 @@ impl Search {
         let recovered = columns.iter().flat_map(|c| c.values()).map(|c| c.n).sum();
         let mut rows = vec![base];
         let mut changes = vec![0; rs.len()];
+        let mut transferred = 0;
         if let Some(old) = prev {
             if old.rivals[0].spec.round.stage == s.round.stage
                 && old.rivals[0].spec.round.number == s.round.number
@@ -359,6 +375,28 @@ impl Search {
                 rows.extend(old.combined);
                 rows.extend(old.best.iter().flatten().copied());
                 rows.extend(&old.rows);
+            } else {
+                let old_spec = &old.rivals[0].spec;
+                let mut seeds = HashSet::new();
+                for p in old
+                    .combined
+                    .iter()
+                    .chain(old.best.iter().flatten())
+                    .chain(std::iter::once(&old.base))
+                {
+                    let q = pairing::transfer(old_spec, s, p);
+                    if seeds.insert(q) {
+                        rows.push(q);
+                    }
+                }
+                transferred = seeds.len();
+                let mut rng = Rng(9898087 + old.wave);
+                let mut joint = rows[1];
+                for i in 0..s.n_home.min(4) {
+                    joint = relocate(joint, s.n_home, i, rng.gen(28) as u8);
+                }
+                rows.insert(1, prior_pos(&mut rng, s));
+                rows.insert(1, joint);
             }
         }
         let wave = db.next_wave(&rs)?;
@@ -367,6 +405,8 @@ impl Search {
             responses: rs.iter().map(|_| None).collect(),
             phase: 0,
             deadline: None,
+            predicted: false,
+            transferred,
             coarse: false,
             coarse_games: prev.map_or(0, |s| s.coarse_games),
             proposals: prev.map_or(0, |s| s.proposals),
@@ -553,6 +593,21 @@ impl Search {
             parents.len() + 3,
             &mut self.rng,
         );
+        if self.transferred > 0 && self.rows.len() >= parents.len() + 3 {
+            let mut multi = self.combined.unwrap_or(self.base);
+            let n = self.rivals[0].spec.n_home;
+            for _ in 0..3 {
+                multi = mutate(multi, n, self.rng.gen(n), &mut self.rng);
+            }
+            for (i, q) in [multi, prior_pos(&mut self.rng, &self.rivals[0].spec)]
+                .into_iter()
+                .enumerate()
+            {
+                if !self.rows.contains(&q) {
+                    self.rows[parents.len() + i] = q
+                }
+            }
+        }
         if self.coarse && self.phase < 2 {
             if let Some(p) = coarse::propose(self, &parents) {
                 if self.rows.len() > parents.len() {
@@ -573,6 +628,12 @@ impl Search {
             out["score"] = json!(self.weighted(&p).unwrap().0);
             out["baseline"] = json!(self.weighted(&self.base).unwrap().0);
         }
+        out["weight_source"] = json!(if self.predicted {
+            "matchmaking"
+        } else {
+            "input"
+        });
+        out["transferred_layouts"] = json!(self.transferred);
         out["coarse_games"] = json!(self.coarse_games);
         out["coarse_proposals"] = json!(self.proposals);
         let mut list = vec![];
@@ -624,7 +685,7 @@ impl Coordinator {
             Some("update") => {
                 let coarse = v
                     .get("coarse")
-                    .map_or(Some(false), Value::as_bool)
+                    .map_or(Some(true), Value::as_bool)
                     .ok_or("expected boolean coarse")?;
                 let deadline = match v.get("remaining_ms") {
                     Some(x) => Some(
@@ -669,6 +730,7 @@ impl Coordinator {
                     self.revision += 1;
                 }
                 let s = self.search.as_mut().unwrap();
+                s.predicted = v.get("last_met").is_some();
                 s.coarse = coarse;
                 s.update_time(deadline);
                 s.prioritize();
@@ -826,7 +888,7 @@ pub(super) fn run(rules: Arc<Rules>, args: &[String]) -> ResultOf<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn request() -> Value {
+    pub(super) fn request() -> Value {
         let mut s: Value = serde_json::from_str(WARMUP).unwrap();
         let mut o = json!({"id":"a"});
         for (k, v) in s.as_object().unwrap().clone() {

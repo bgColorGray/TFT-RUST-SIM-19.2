@@ -75,6 +75,7 @@ def run(db):
         old = wait(s, lambda x: not x["in_flight"])
         time.sleep(0.1)
         assert s.call({"op": "snapshot"})["completed"] == old["completed"]
+        assert old["coarse_games"] > 0 and old["coarse_proposals"] > 0
         assert any("counter" in o for o in old["opponents"])
         late = s.call(dict(req, remaining_ms=2000))
         assert all(o["stay_weight"] > 0.9 for o in late["opponents"])
@@ -156,6 +157,22 @@ def run(db):
         seven = from_specs([ROOT / "results_data/count_first/seven_synthetic.json"])
         s.call(seven)
         check(wait(s, lambda d: d["verified"]), 7)
+        eight = copy.deepcopy(seven)
+        spec = eight["spec"]
+        occupied = {tuple(u[2:4]) for u in spec["home"]}
+        cell = next(
+            (r, c) for r in range(4) for c in range(7) if (r, c) not in occupied
+        )
+        spec["home"].append(["DA_Jhin19", 2, *cell, []])
+        spec["home_items_complete"].append(True)
+        spec["home_level"] = 8
+        spec["round"] = 3
+        switched = s.call(eight)
+        assert switched["transferred_layouts"] and not switched["verified"]
+        assert switched["history_samples"] == 0
+        check(wait(s, lambda d: d["verified"]), 8)
+        assert s.call({"op": "snapshot"})["coarse_games"] == 0
+        metrics["seven_to_eight"] = switched["transferred_layouts"]
         s.call({"op": "pause"})
         total = wait(s, lambda d: not d["in_flight"])["completed"]
     with sqlite3.connect(db) as conn:
@@ -238,6 +255,17 @@ def seven_opponents(db):
         )
     with Solver(db) as solver:
         start = time.monotonic()
+        for row in req["opponents"]:
+            row.pop("weight", None)
+        req["last_met"] = [["@home", req["opponents"][0]["id"], 1]]
+        pred = solver.call(req)
+        assert pred["weight_source"] == "matchmaking"
+        weights = {x["id"]: x["weight"] for x in pred["opponents"]}
+        assert (
+            math.isclose(sum(weights.values()), 1)
+            and weights[req["opponents"][0]["id"]] == 0
+        )
+        req.pop("last_met")
         solver.call(req)
         times = []
         first = None

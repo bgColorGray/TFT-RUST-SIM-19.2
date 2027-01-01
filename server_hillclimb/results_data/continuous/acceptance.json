@@ -1,0 +1,21 @@
+{
+  "first_s": 0.732,
+  "snapshots": 327,
+  "p95_ms": 1.711,
+  "games_10s": 182,
+  "waves": 3,
+  "restored_samples": 182,
+  "restore_missing": 6,
+  "retained": 28,
+  "missing": 14,
+  "seven_to_eight": 2,
+  "restart_samples": 188,
+  "seven": {
+    "first_s": 0.900469750049524,
+    "games_60s": 1307,
+    "waves": 9,
+    "queries": 1099,
+    "p95_ms": 1.5449159545823932
+  },
+  "binary_sha256": "1fac714acb459b20218cd42c3fcd0577c3b2652de87b9712db5e110c71714c42"
+}
