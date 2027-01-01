@@ -14,7 +14,7 @@ python patches/restore_upstreams.py
 方式 B（只恢复 tft-rust-sim-19.2，手动）：
 
 ```bash
-git clone https://github.com/luiisfindme-art/TFT-RUST-SIM-19.2.git third_party/TFT-RUST-SIM-19.2
+git clone https://github.com/bgColorGray/TFT-RUST-SIM-19.2.git third_party/TFT-RUST-SIM-19.2   # 我们 fork 的仓库（main 即上游 8c8c235）
 cd third_party/TFT-RUST-SIM-19.2
 git checkout 8c8c235d99066e78bea146b00432c311a9c6922b      # 若 main 已改历史，可 git fetch origin 8c8c235…
 git apply ../../patches/upstream/tft-rust-sim-19.2/changes.patch

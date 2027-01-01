@@ -1,7 +1,7 @@
 {
   "tft-rust-sim-19.2": {
     "path": "third_party/TFT-RUST-SIM-19.2",
-    "url": "https://github.com/luiisfindme-art/TFT-RUST-SIM-19.2.git",
+    "url": "https://github.com/bgColorGray/TFT-RUST-SIM-19.2.git",
     "commit": "8c8c235d99066e78bea146b00432c311a9c6922b",
     "branch": "main",
     "has_patch": true,
@@ -25,7 +25,7 @@
   },
   "tft-fight-model-19.2": {
     "path": "third_party/TFT-FIGHT-MODEL-19.2",
-    "url": "https://github.com/luiisfindme-art/TFT-FIGHT-MODEL-19.2.git",
+    "url": "https://github.com/bgColorGray/TFT-FIGHT-MODEL-19.2.git",
     "commit": "afc05092506152ff613210219136c4d5bbca91e7",
     "branch": "main",
     "has_patch": false,
@@ -55,7 +55,7 @@
   },
   "fast-battle-sim": {
     "path": "fast_battle/TFT-RUST-SIM",
-    "url": "https://github.com/luiisfindme-art/TFT-RUST-SIM-19.2.git",
+    "url": "https://github.com/bgColorGray/TFT-RUST-SIM-19.2.git",
     "commit": "8c8c235d99066e78bea146b00432c311a9c6922b",
     "branch": "main",
     "has_patch": true,
