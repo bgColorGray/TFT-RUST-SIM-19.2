@@ -215,19 +215,22 @@ def _wrapped_import(name, globals=None, locals=None, fromlist=(), level=0):
 _builtins.__import__ = _wrapped_import
 
 
-# ================= 双边博弈站位搜索集成 =================
-# 状态文件：C:\TFT_Gwen\me\gwen_bilateral_state.json
-# 热键（避开原软件 F1-F12 占用）：
-#   Insert（小键盘 0 / Ins 键） : 立即搜索一次当前最佳站位并摆位（默认 hp 模式，8 秒预算）
-#   End   （End 键）            : 开启/关闭「每回合最后一秒自动站最佳位置」
-# 状态与日志：
-#   C:\TFT_Gwen\log\gwen_bilateral.log
+# ================= 双边博弈站位搜索集成（手动按钮版） =================
+# 登录后在 TFT_Gwen 旁弹一个置顶小窗口，两个按钮：
+#   「开始搜索」: 按当前棋盘 / 对手做双边博弈搜索（hp 模式，8 秒预算），只算不落子
+#   「应用最佳」: 把上一次搜索结果摆到棋盘上（按棋子对象地址调用 Server_MoveActor）
+# 热键：Insert = 开始搜索（可选）。
+# 日志：C:\TFT_Gwen\log\gwen_bilateral.log
 
 _BILATERAL_STATE = {
     'g': None,
-    'started': False,
-    'busy_once': False,
-    'last_key_t': 0.0,
+    'searching': False,
+    'applying': False,
+    'last': None,          # 上次搜索的结果（positions + moves_detail）
+    'status_text': '就绪：点「开始搜索」',
+    'listener_started': False,
+    'win': None,
+    'timer': None,
 }
 
 
@@ -241,26 +244,6 @@ def _bilateral_log(msg):
         with open(r'C:\TFT_Gwen\log\gwen_bilateral.log', 'a', encoding='utf-8') as _f:
             _f.write('[%s.%03d] %s\n' % (_t.strftime('%H:%M:%S', _lt), _ms, msg))
             _f.flush()
-    except Exception:
-        pass
-
-
-def _bilateral_on_event(ev):
-    """把 AutoPositionLoop 的事件写进 gwen_bilateral.log（此前 verbose=False + 无 on_event，出问题完全没日志）。"""
-    try:
-        import json as _json
-        kind = ev.get('event')
-        if kind == 'applied':
-            info = {k: ev.get(k) for k in ('round_seq', 'trigger', 'change', 'budget', 'budget_mode',
-                                           'opp_id', 'remain_est', 'exec_report')}
-            moves = ev.get('moves') or []
-            info['moves'] = [str(m)[:120] for m in moves]
-            _bilateral_log('EVENT applied ' + _json.dumps(info, ensure_ascii=False, default=str)[:1500])
-        elif kind == 'preview':
-            info = {k: ev.get(k) for k in ('round_seq', 'remain_est', 'recommend_change', 'mode', 'predicted')}
-            _bilateral_log('EVENT preview ' + _json.dumps(info, ensure_ascii=False, default=str)[:500])
-        else:
-            _bilateral_log('EVENT %s %s' % (kind, _json.dumps(ev, ensure_ascii=False, default=str)[:800]))
     except Exception:
         pass
 
@@ -338,92 +321,193 @@ def _bilateral_get_g():
 
 
 def _bilateral_do_once(seconds=8.0):
-    import time
-    if _BILATERAL_STATE['busy_once']:
-        _bilateral_log('单次搜索正在运行中，忽略本次触发')
+    """「开始搜索」：只搜索不落子；结果存下来给「应用最佳」用。"""
+    import traceback
+    st = _BILATERAL_STATE
+    if st.get('searching') or st.get('applying'):
         return
-    _BILATERAL_STATE['busy_once'] = True
+    st['searching'] = True
+    st['status_text'] = '正在搜索（约 %d 秒）...' % int(seconds)
+    _bilateral_log('开始手动搜索（%d 秒预算，只算不落子）...' % int(seconds))
     try:
-        _bilateral_log('触发手动站位搜索（8 秒预算）...')
         g = _bilateral_get_g()
-        res = g.solve_once(mode='hp', seconds=seconds, apply=True)
-        _bilateral_log('手动搜索完成: ok=%s summary=%s' % (
-            res.get('ok') if isinstance(res, dict) else None,
-            str(res.get('summary', res))[:400]))
+        res = g.solve_once(mode='hp', seconds=seconds, apply=False)
+        st['last'] = {
+            'positions': res.get('positions'),
+            'moves_detail': res.get('moves_detail'),
+            'recommend_change': res.get('recommend_change'),
+        }
+        pred = res.get('predicted') or {}
+        wr = pred.get('win_draw_rate')
+        if wr is None:
+            wr = res.get('win_rate')
+        parts = []
+        if wr is not None:
+            parts.append('预测胜率/平 %.0f%%' % (float(wr) * 100.0))
+        if pred.get('net_hp') is not None:
+            parts.append('净血量 %+.1f' % float(pred['net_hp']))
+        if res.get('recommend_change') is not None:
+            parts.append('建议换位' if res.get('recommend_change') else '当前站位即最佳')
+        if res.get('reason'):
+            parts.append(str(res.get('reason'))[:60])
+        msg = '搜索完成：' + ('，'.join(parts) if parts else 'ok')
+        st['status_text'] = msg + '，可点「应用最佳」'
+        _bilateral_log(msg + ' | opponent=%s | moves=%s | recommend=%s' % (
+            res.get('opponent_name'), res.get('move_count'), res.get('recommend_change')))
     except Exception as _e:
-        import traceback
+        st['status_text'] = '搜索失败：%s' % (_e,)
         _bilateral_log('手动搜索异常: %r\n%s' % (_e, traceback.format_exc()))
     finally:
-        _BILATERAL_STATE['busy_once'] = False
+        st['searching'] = False
 
 
-def _bilateral_toggle_auto(mode='hp'):
+def _bilateral_apply_best_impl():
+    import struct
+    st = _BILATERAL_STATE
+    res = st.get('last')
+    if not res or not res.get('positions'):
+        return '尚未搜索，请先点「开始搜索」'
+    g = _bilateral_get_g()
+    local_now, snap_now, _, _ = g.read_raw()
+    if not local_now or not snap_now:
+        return '读不到共享内存快照（不在对局 / 未注入？）'
+    if snap_now.get('游戏状态') not in (4, 5, 6, 7):
+        return '当前不在备战阶段（游戏状态=%s），请等回到棋盘再应用' % (snap_now.get('游戏状态'),)
+    local_id = local_now['玩家id']
+    lp_now = next((p for p in snap_now['玩家列表'] if int(p['玩家标识']) == local_id), None)
+    if lp_now is None:
+        return '找不到本地玩家数据'
+    latest_by_addr = {u.get('地址'): u for u in lp_now.get('棋子', []) if u.get('在场上')}
+    res_pos = res.get('positions', [])
+    aligned_home_b = []
+    pos_now = []
+    for i, x in enumerate(res.get('moves_detail') or []):
+        u_now = latest_by_addr.get(x['地址'])
+        if u_now is not None and g.normalize_unit(u_now.get('名称', '')) and i < len(res_pos):
+            r0, c0 = int(u_now['行']), int(u_now['列'])
+            aligned_home_b.append({'id': x['名称'], 'star': x['星级'], 'r': r0, 'c': c0,
+                                   'items': x['装备'], 'addr': x['地址']})
+            pos_now.append(res_pos[i])
+    if not aligned_home_b:
+        return '场上找不到上次搜索的棋子（可能换了阵容或已进入战斗）'
+    field_grid_now = struct.unpack_from('<Q', g.client.read_block('wanjiadata', 32) or b'\x00' * 32, 8)[0]
+    meta_now = {'home_b': aligned_home_b, 'field_grid': field_grid_now, 'local_player': lp_now}
+    calls = g.build_moves_from_positions(meta_now, pos_now)
+    if not calls:
+        return '当前站位已是推荐站位，无需移动'
+    rep = g.execute_moves(calls, timeout_per_call=0.6, verify=True)
+    return '已应用：成功 %s / %s 步' % (rep.get('ok'), rep.get('planned', len(calls)))
+
+
+def _bilateral_apply_best():
+    """「应用最佳」：把上次搜索结果摆到棋盘上。"""
+    import traceback
+    st = _BILATERAL_STATE
+    if st.get('searching') or st.get('applying'):
+        return
+    st['applying'] = True
+    st['status_text'] = '正在应用最佳站位...'
     try:
-        g = _BILATERAL_STATE['g']
-        if g is not None and getattr(g, '_auto_loop', None) is not None and g._auto_loop.is_alive():
-            g.stop_auto()
-            _bilateral_log('已关闭「最后一秒自动站位」')
-            try:
-                print('[自动站位] 已关闭（按 End 重新开启）', flush=True)
-            except Exception:
-                pass
-            return False
-        g = _bilateral_get_g()
-        g.start_auto(mode=mode, apply=True, lead_seconds=1.0, on_event=_bilateral_on_event)
-        _bilateral_log('已开启「最后一秒自动站位」（mode=%s）' % mode)
-        try:
-            print('[自动站位] 已开启：每回合最后一秒自动站位（mode=%s），按 End 关闭' % mode, flush=True)
-        except Exception:
-            pass
-        return True
+        msg = _bilateral_apply_best_impl()
     except Exception as _e:
-        _bilateral_log('切换自动站位异常: %r' % (_e,))
-        return False
+        msg = '应用失败：%s' % (_e,)
+        _bilateral_log('应用最佳异常: %r\n%s' % (_e, traceback.format_exc()))
+    _bilateral_log(msg)
+    st['status_text'] = msg
+    st['applying'] = False
 
 
 def _bilateral_keyboard_listener():
-    """后台键盘轮询（GetAsyncKeyState，不依赖 keyboard 库），监听 Insert / End。"""
+    """后台键盘轮询（GetAsyncKeyState）：Insert = 开始搜索。"""
     import ctypes
     import time
     u32 = ctypes.windll.user32
     VK_INSERT = 0x2D
-    VK_END = 0x23
     prev_ins = False
-    prev_end = False
     while True:
         try:
             ins = bool(u32.GetAsyncKeyState(VK_INSERT) & 0x8000)
-            end = bool(u32.GetAsyncKeyState(VK_END) & 0x8000)
-            if ins and not prev_ins:
+            if ins and not prev_ins and not _BILATERAL_STATE.get('searching'):
                 import threading
                 threading.Thread(target=_bilateral_do_once, kwargs={'seconds': 8.0}, daemon=True).start()
-            if end and not prev_end:
-                import threading
-                threading.Thread(target=_bilateral_toggle_auto, args=('auto',), daemon=True).start()
             prev_ins = ins
-            prev_end = end
         except Exception:
             pass
         time.sleep(0.06)
 
 
-def _bilateral_start_auto_default():
-    """登录后默认开启「每回合最后一秒自动站位」（不用再按 End；按 End 仍是开关）。"""
+def _bilateral_refresh_ui():
+    st = _BILATERAL_STATE
+    if st.get('win') is None:
+        return
     try:
-        g = _BILATERAL_STATE.get('g')
-        if g is not None and getattr(g, '_auto_loop', None) is not None and g._auto_loop.is_alive():
-            return
-        _bilateral_log('默认开启「最后一秒自动站位」...')
-        _bilateral_toggle_auto('auto')
+        st['status_label'].setText(st.get('status_text') or '')
+        busy = bool(st.get('searching') or st.get('applying'))
+        st['btn_search'].setEnabled(not busy)
+        st['btn_apply'].setEnabled((not busy) and (st.get('last') is not None))
+    except Exception:
+        pass
+
+
+def _bilateral_make_ui():
+    """创建手动操作小窗口：开始搜索 / 应用最佳。"""
+    try:
+        from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLabel, QVBoxLayout, QHBoxLayout
+        from PySide6.QtCore import Qt, QTimer
     except Exception as _e:
-        _bilateral_log('默认开启自动站位异常: %r' % (_e,))
+        _bilateral_log('导入 PySide6 失败，无法创建手动按钮窗口: %r' % (_e,))
+        return None
+    if QApplication.instance() is None:
+        _bilateral_log('没有 QApplication，无法创建手动按钮窗口')
+        return None
+    win = QWidget()
+    win.setWindowTitle('双边博弈站位（手动）')
+    win.setWindowFlags(win.windowFlags() | Qt.WindowStaysOnTopHint)
+    layout = QVBoxLayout(win)
+    status = QLabel('就绪：点「开始搜索」')
+    status.setWordWrap(True)
+    status.setMinimumWidth(280)
+    status.setMaximumWidth(380)
+    btn_search = QPushButton('开始搜索')
+    btn_apply = QPushButton('应用最佳')
+    btn_apply.setEnabled(False)
+    row = QHBoxLayout()
+    row.addWidget(btn_search)
+    row.addWidget(btn_apply)
+    layout.addWidget(status)
+    layout.addLayout(row)
+
+    def on_search():
+        import threading
+        threading.Thread(target=_bilateral_do_once, kwargs={'seconds': 8.0}, daemon=True).start()
+
+    def on_apply():
+        import threading
+        threading.Thread(target=_bilateral_apply_best, daemon=True).start()
+
+    btn_search.clicked.connect(on_search)
+    btn_apply.clicked.connect(on_apply)
+    timer = QTimer(win)
+    timer.timeout.connect(_bilateral_refresh_ui)
+    timer.start(200)
+    _BILATERAL_STATE['win'] = win
+    _BILATERAL_STATE['timer'] = timer
+    _BILATERAL_STATE['status_label'] = status
+    _BILATERAL_STATE['btn_search'] = btn_search
+    _BILATERAL_STATE['btn_apply'] = btn_apply
+    win.show()
+    _bilateral_log('已创建手动窗口（开始搜索 / 应用最佳）')
+    return win
 
 
 def _start_bilateral_integration():
     if _BILATERAL_STATE.get('listener_started'):
         return
-    import threading
     _BILATERAL_STATE['listener_started'] = True
-    _bilateral_log('=== 双边博弈站位模块已加载（默认开启每回合最后一秒自动站位；Ins=立即站一次，End=开关自动站位） ===')
+    _bilateral_log('=== 双边博弈站位模块已加载（手动版：开始搜索 / 应用最佳 按钮；Insert=开始搜索） ===')
+    try:
+        _bilateral_make_ui()
+    except Exception as _e:
+        _bilateral_log('创建手动窗口异常: %r' % (_e,))
+    import threading
     threading.Thread(target=_bilateral_keyboard_listener, daemon=True).start()
-    threading.Thread(target=_bilateral_start_auto_default, daemon=True).start()
